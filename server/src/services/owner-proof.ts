@@ -10,6 +10,7 @@ import {
   PROCESS_START_PRECISION_MS,
   UNKNOWN_PROCESS_SPACE,
 } from "./controller-process-identity.js";
+import { endedByKernelReboot } from "./kernel-boot-ledger.js";
 import type { WorkspaceWorker } from "./native-runtime/native-workspace-platform-proof.js";
 import { ephemeralServerEnabled } from "./ephemeral-server-mode.js";
 import { proveControllerInstance, registeredControllerInstanceDb, type ControllerInstanceState } from "./controller-instance-lease.js";
@@ -92,6 +93,8 @@ export type OwnerProofReason =
   | "provider_stopped"
   | "deployment_replaced"
   | "operator_attested"
+  /** The owner ran in a kernel boot of this machine that has ended (kernel-boot-ledger.ts). */
+  | "kernel_rebooted"
   /** The owner's server boot stopped cleanly, or a newer boot fenced it after its lease expired. */
   | "controller_stopped"
   | "controller_fenced"
@@ -147,6 +150,9 @@ export type ProcessProbe = {
   controllerInstance?: (bootId: string, touchedAt: Date | null) => Promise<ControllerInstanceState | null>;
   /** Report without changing any lease row (a read-only reconciliation pass). */
   readOnly?: boolean;
+  /** Whether a PID space belongs to a kernel boot of this machine that has ended
+   * (kernel-boot-ledger.ts). A reboot ends every process of the earlier boot. */
+  endedProcessSpace?: (processSpace: string) => boolean;
 };
 
 function processGroupExists(processGroupId: number): boolean {
@@ -173,6 +179,7 @@ export function currentProcessProbe(): ProcessProbe {
     bootId: currentControllerBootId(),
     host: hostname(),
     processSpace: currentProcessSpaceHash(),
+    endedProcessSpace: endedByKernelReboot,
     pidExists: processExists,
     processGroupExists,
     controllerInstance: async function (this: ProcessProbe, bootId, touchedAt) {
@@ -283,7 +290,11 @@ async function proveLocalProcessGone(stamp: LocalOwnerStamp, probe: ProcessProbe
     return { verdict: "unprovable", reason: "unknown_process_space" };
   }
   if (stamp.host && stamp.host !== probe.host) return { verdict: "unprovable", reason: "different_host" };
-  if (stamp.processSpace !== probe.processSpace) return { verdict: "unprovable", reason: "different_process_space" };
+  if (stamp.processSpace !== probe.processSpace) {
+    // A kernel boot of this machine that has ended took every one of its processes with it.
+    if (stamp.processSpace && probe.endedProcessSpace?.(stamp.processSpace)) return { verdict: "gone", reason: "kernel_rebooted" };
+    return { verdict: "unprovable", reason: "different_process_space" };
+  }
 
   let processReason: "pid_dead" | "pid_reused";
   if (!probe.pidExists(stamp.pid)) {

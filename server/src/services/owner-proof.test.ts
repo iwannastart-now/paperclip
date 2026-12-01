@@ -76,6 +76,15 @@ describe("proveOwnerGone: local owners", () => {
       .toEqual({ verdict: "unprovable", reason: "unknown_process_space" });
   });
 
+  it("proves a PID space of an ended kernel boot of this machine gone, whatever its PID shows now", async () => {
+    const ended = probe({ endedProcessSpace: space => space === "space-b", alive: [4242], starts: { 4242: at(0) } });
+    expect(await proveOwnerGone(stamp({ processSpace: "space-b" }), ended)).toEqual({ verdict: "gone", reason: "kernel_rebooted" });
+    expect(await proveOwnerGone(stamp({ processSpace: "space-c" }), ended))
+      .toEqual({ verdict: "unprovable", reason: "different_process_space" });
+    // The current space is still judged by its PID.
+    expect(await proveOwnerGone(stamp(), ended)).toEqual({ verdict: "alive", reason: "pid_alive" });
+  });
+
   it("treats a stamp without a PID or process space as unprovable", async () => {
     expect(await proveOwnerGone(stamp({ pid: null }), probe())).toEqual({ verdict: "unprovable", reason: "missing_identity" });
     expect(await proveOwnerGone(stamp({ processSpace: null }), probe())).toEqual({ verdict: "unprovable", reason: "missing_identity" });

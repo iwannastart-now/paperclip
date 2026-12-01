@@ -79,6 +79,7 @@ import { chatCompletionDeliveryService } from "./services/chat-completion-delive
 // instrumentationReady before opening DB connections or constructing the
 // HTTP server, so trace coverage does not depend on incidental timing.
 import { instrumentationReady, shutdownInstrumentation } from "./instrumentation.js";
+import { recordCurrentKernelBoot } from "./services/kernel-boot-ledger.js";
 import { controllerInstanceLeaseEnabled, registerControllerInstanceDb, registerControllerInstanceLeaseWork,
   stopControllerInstanceLease } from "./services/controller-instance-lease.js";
 import { sentryReady, shutdownSentry, captureException } from "./sentry.js";
@@ -1103,6 +1104,10 @@ async function startServerWithDatabaseTeardown(
   } catch (err) {
     logger.error({ err }, "startup reconciliation of managed runtime control operations failed");
   }
+
+  // Remember this kernel boot so records stamped in it can be proven gone after the machine reboots.
+  const kernelBoot = recordCurrentKernelBoot();
+  if (kernelBoot) logger.info({ processSpace: kernelBoot.processSpace }, "kernel boot recorded for restart recovery");
 
   // Records this boot owns are stamped with its boot id; the lease lets a server on
   // another host or container prove this boot gone after it is replaced.

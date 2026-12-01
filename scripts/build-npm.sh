@@ -25,6 +25,15 @@ done
 
 echo "==> Building paperclipai for npm"
 
+# Git-ref installs (paperclipai install --ref) pack the server and local adapters straight from
+# this checkout, without release.sh. Stage the bundled skills exactly like release.sh step 2 so
+# those packages carry skills/ (otherwise pack silently omits it).
+for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
+  rm -rf "$REPO_ROOT/$pkg_dir/skills"
+  cp -r "$REPO_ROOT/skills" "$REPO_ROOT/$pkg_dir/skills"
+done
+echo "  [0/6] Staged skills into server and local adapters"
+
 # ── Step 1: Forbidden token check ──────────────────────────────────────────────
 if [ "$skip_checks" = false ]; then
   echo "  [1/5] Running forbidden token check..."

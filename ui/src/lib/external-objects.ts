@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   AlertCircle,
   AlertOctagon,
@@ -77,18 +78,18 @@ export function externalObjectIconForLiveness(liveness: string): LucideIcon | nu
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  unknown: "Not yet resolved",
-  open: "Open",
-  waiting: "Waiting",
-  running: "Running",
-  succeeded: "Succeeded",
-  failed: "Failed",
-  blocked: "Blocked",
-  closed: "Closed",
-  archived: "Archived",
-  auth_required: "Authorization required",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
+  get unknown() { return t("externalObjects.notYetResolved"); },
+  get open() { return t("externalObjects.open"); },
+  get waiting() { return t("externalObjects.waiting"); },
+  get running() { return t("externalObjects.running"); },
+  get succeeded() { return t("externalObjects.succeeded"); },
+  get failed() { return t("externalObjects.failed"); },
+  get blocked() { return t("externalObjects.blocked"); },
+  get closed() { return t("externalObjects.closed"); },
+  get archived() { return t("externalObjects.archived"); },
+  get auth_required() { return t("externalObjects.authorizationRequired"); },
+  get rate_limited() { return t("externalObjects.rateLimited"); },
+  get unreachable() { return t("externalObjects.unreachable"); },
 };
 
 export function externalObjectCategoryLabel(category: string): string {
@@ -96,12 +97,12 @@ export function externalObjectCategoryLabel(category: string): string {
 }
 
 const LIVENESS_LABELS: Record<string, string> = {
-  unknown: "Not yet refreshed",
-  fresh: "Fresh",
-  stale: "Stale",
-  auth_required: "Requires auth",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
+  get unknown() { return t("externalObjects.notYetRefreshed"); },
+  get fresh() { return t("externalObjects.fresh"); },
+  get stale() { return t("externalObjects.stale"); },
+  get auth_required() { return t("externalObjects.requiresAuth"); },
+  get rate_limited() { return t("externalObjects.rateLimited"); },
+  get unreachable() { return t("externalObjects.unreachable"); },
 };
 
 export function externalObjectLivenessLabel(liveness: string): string {
@@ -120,7 +121,7 @@ export function externalObjectDisplayStatusLabel(input: {
   const isGenericUrl = input.providerKey === "url" && input.objectType === "link";
   const hasKnownObjectType = Boolean(input.providerKey && input.objectType);
   if (input.statusCategory === "unknown" && hasKnownObjectType && !isGenericUrl) {
-    if (input.liveness === "fresh") return "Status unavailable";
+    if (input.liveness === "fresh") return t("externalObjects.statusUnavailable");
     return externalObjectLivenessLabel(input.liveness);
   }
   return externalObjectCategoryLabel(input.statusCategory);
@@ -177,7 +178,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 };
 
 export function externalObjectProviderLabel(providerKey: string | null | undefined): string {
-  if (!providerKey) return "External";
+  if (!providerKey) return t("externalObjects.external");
   const lookup = PROVIDER_LABELS[providerKey];
   if (lookup) return lookup;
   return providerKey
@@ -187,10 +188,10 @@ export function externalObjectProviderLabel(providerKey: string | null | undefin
 }
 
 const OBJECT_TYPE_LABELS: Record<string, string> = {
-  pull_request: "pull request",
+  get pull_request() { return t("externalObjects.pullRequest"); },
   issue: "issue",
   deployment: "deployment",
-  workflow_run: "workflow run",
+  get workflow_run() { return t("externalObjects.workflowRun"); },
   ticket: "ticket",
   lead: "lead",
   url_link: "URL",

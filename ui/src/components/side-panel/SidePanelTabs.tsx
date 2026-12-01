@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import {
   useEffect,
   useLayoutEffect,
@@ -164,10 +165,11 @@ export function SidePanelTabs({
   onReorderTabs,
   onAddTab,
   addControl,
-  addLabel = "Open a new tab",
+  addLabel = t("taskPanels.main.openANewTab"),
   appearance = "default",
   className,
 }: SidePanelTabsProps) {
+  const { t } = useTranslation();
   const [announcement, setAnnouncement] = useState("");
   const [showEndFade, setShowEndFade] = useState(false);
   const [useWideTabs, setUseWideTabs] = useState(false);
@@ -260,7 +262,7 @@ export function SidePanelTabs({
     const index = tabIds.indexOf(tabId);
     const nextFocus = tabIds[index + 1] ?? tabIds[index - 1] ?? null;
     onCloseTab(tabId);
-    setAnnouncement(nextFocus ? "Tab closed." : "Last tab closed. Choose something to open.");
+    setAnnouncement(nextFocus ? t("remainingUi.tabClosed") : t("remainingUi.lastTabClosedChooseSomethingToOpen"));
     focusTab(nextFocus);
   }
 
@@ -276,7 +278,7 @@ export function SidePanelTabs({
       const [moved] = ordered.splice(index, 1);
       ordered.splice(target, 0, moved!);
       onReorderTabs(ordered);
-      setAnnouncement(`Moved ${tabs[index]?.label ?? "tab"} to position ${target + 1} of ${tabs.length}.`);
+      setAnnouncement(t("lastDynamic.text7", { value0: tabs[index]?.label ?? "tab", value1: target + 1, value2: tabs.length }));
       focusTab(tabId);
       return;
     }
@@ -305,7 +307,7 @@ export function SidePanelTabs({
     const [moved] = ordered.splice(from, 1);
     ordered.splice(to, 0, moved!);
     onReorderTabs(ordered);
-    setAnnouncement(`Moved ${tabs[from]?.label ?? "tab"} to position ${to + 1} of ${tabs.length}.`);
+    setAnnouncement(t("lastDynamic.text7", { value0: tabs[from]?.label ?? "tab", value1: to + 1, value2: tabs.length }));
   }
 
   function handleDragStart(event: DragStartEvent) {

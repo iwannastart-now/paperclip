@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { brandChipBadge, type BrandChipColor } from "@/lib/status-colors";
@@ -33,40 +34,40 @@ interface VariantSpec {
 }
 
 const VARIANTS: Record<ResourceStatusVariant, VariantSpec> = {
-  ready: { color: "green", glyph: "●", label: "Ready", title: "Materialized and matches the shipped default" },
-  needs_setup: { color: "amber", glyph: "⚠", label: "Needs setup", title: "Present but not usable yet" },
-  missing: { color: "amber", glyph: "⚠", label: "Missing", title: "Expected resource absent; reconcile will recreate it" },
-  error: { color: "red", glyph: "✕", label: "Error", title: "Failed to load or reconcile" },
+  ready: { color: "green", glyph: "●", get label() { return t("resourceStatus.ready"); }, get title() { return t("resourceStatus.materializedAndMatchesTheShippedDefault"); } },
+  needs_setup: { color: "amber", glyph: "⚠", get label() { return t("resourceStatus.needsSetup"); }, get title() { return t("resourceStatus.presentButNotUsableYet"); } },
+  missing: { color: "amber", glyph: "⚠", get label() { return t("resourceStatus.missing"); }, get title() { return t("resourceStatus.expectedResourceAbsentReconcileWillRecreateIt"); } },
+  error: { color: "red", glyph: "✕", get label() { return t("resourceStatus.error"); }, get title() { return t("resourceStatus.failedToLoadOrReconcile"); } },
   update_available: {
     color: "blue",
     glyph: "↑",
-    label: "Update available",
-    title: "Unedited — a newer shipped default can be applied",
+    get label() { return t("resourceStatus.updateAvailable"); },
+    get title() { return t("resourceStatus.uneditedANewerShippedDefaultCanBeApplied"); },
   },
   drifted: {
     color: "gray",
     glyph: "✎",
-    label: "Drifted",
-    title: "You've edited this; your changes are kept, not overwritten",
+    get label() { return t("resourceStatus.drifted"); },
+    get title() { return t("resourceStatus.youVeEditedThisYourChangesAreKeptNotOverwritten"); },
   },
   schedule_off: {
     color: "gray",
     glyph: "◌",
-    label: "Schedule off",
-    title: "No background work runs until you enable it — costs zero tokens",
+    get label() { return t("resourceStatus.scheduleOff"); },
+    get title() { return t("resourceStatus.noBackgroundWorkRunsUntilYouEnableItCostsZeroTokens"); },
   },
-  schedule_on: { color: "green", glyph: "●", label: "Weekly", title: "Runs on the weekly schedule" },
+  schedule_on: { color: "green", glyph: "●", get label() { return t("resourceStatus.weekly"); }, get title() { return t("resourceStatus.runsOnTheWeeklySchedule"); } },
   pending_approval: {
     color: "amber",
     glyph: "⚠",
-    label: "Pending approval",
-    title: "Waiting on board hire approval before it can run",
+    get label() { return t("resourceStatus.pendingApproval"); },
+    get title() { return t("resourceStatus.waitingOnBoardHireApprovalBeforeItCanRun"); },
   },
   proposal_pending: {
     color: "blue",
     glyph: "↑",
-    label: "Proposal pending",
-    title: "A proposed update is waiting for your review",
+    get label() { return t("resourceStatus.proposalPending"); },
+    get title() { return t("resourceStatus.aProposedUpdateIsWaitingForYourReview"); },
   },
 };
 

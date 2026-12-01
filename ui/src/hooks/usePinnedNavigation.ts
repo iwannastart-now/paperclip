@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 const UPDATED = "paperclip:pinned-navigation-updated";
@@ -36,7 +37,7 @@ export function usePinnedNavigation(userId: string | null | undefined) {
       setFailure(null);
       window.dispatchEvent(new CustomEvent(UPDATED, { detail: key }));
     } catch {
-      setFailure({ key, message: "Couldn’t save pinned items. Allow browser storage and try again." });
+      setFailure({ key, message: t("remainingMetadata.couldnTSavePinnedItemsAllowBrowserStorageAndTryAgain") });
     }
   }
 

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { describeError } from "../api/errors";
 import type { IssueRelationIssueSummary, TaskInterruptionPresentation } from "@paperclipai/shared";
 import { AlertCircle } from "lucide-react";
@@ -11,15 +12,15 @@ import { ProviderFailureNotice } from "./ProviderFailureNotice";
 import { LockedIssueChip, isLockedIssueStub } from "./LockedIssueChip";
 
 const recoveryStepText: Record<NonNullable<TaskInterruptionPresentation["recoveryStep"]>, string> = {
-  checking_previous_run: "Checking that the previous attempt stopped",
-  saving_previous_files: "Saving files from the previous attempt",
-  finishing_recovery: "Finishing recovery of saved work",
+  get checking_previous_run() { return t("blocker.ui.checkingThatThePreviousAttemptStopped"); },
+  get saving_previous_files() { return t("blocker.ui.savingFilesFromThePreviousAttempt"); },
+  get finishing_recovery() { return t("blocker.ui.finishingRecoveryOfSavedWork"); },
 };
 
 const blockerAction: Record<string, string> = {
-  blocked: "Blocked: open it to Retry",
-  cancelled: "Cancelled: remove or replace it",
-  done: "Saving its files",
+  get blocked() { return t("blocker.ui.blockedOpenItToRetry"); },
+  get cancelled() { return t("blocker.ui.cancelledRemoveOrReplaceIt"); },
+  get done() { return t("blocker.ui.savingItsFiles"); },
 };
 
 /** One ordinary interruption surface. Technical records remain in diagnostics. */
@@ -36,32 +37,33 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
   agentName?: string;
   projectName?: string;
 }) {
+  const { t } = useTranslation();
   useSecondTick(presentation?.state === "retry_scheduled");
   if (presentation?.projectAccess && !optimistic && !takingLonger) return <TaskProjectAccessNotice
     access={presentation.projectAccess} issueId={issueId} agentName={agentName} projectName={projectName}
     canRetry={canRetry && presentation.canRetry} onRetry={onRetry} error={error} className={className} />;
-  if (error && !optimistic && !takingLonger) return <div role="alert" className={cn("flex items-center justify-between gap-2 text-sm text-destructive", className)}><span>{describeError(error).body}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}</div>;
-  if (takingLonger) return <div role="status" className={cn("flex items-center justify-between gap-2 text-sm text-muted-foreground", className)}><span>Taking longer than usual…</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}</div>;
+  if (error && !optimistic && !takingLonger) return <div role="alert" className={cn("flex items-center justify-between gap-2 text-sm text-destructive", className)}><span>{describeError(error).body}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry}>{t("blocker.ui.retry")}</Button>}</div>;
+  if (takingLonger) return <div role="status" className={cn("flex items-center justify-between gap-2 text-sm text-muted-foreground", className)}><span>{t("blocker.ui.takingLongerThanUsual")}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry}>{t("blocker.ui.retry")}</Button>}</div>;
   const step = !optimistic && presentation?.responsibility === "system" && presentation.recoveryStep
     && ["working", "retry_scheduled"].includes(presentation.state) ? recoveryStepText[presentation.recoveryStep] : null;
   const seconds = Math.max(0, Math.ceil((Date.parse(presentation?.nextRetryAt ?? "") - Date.now()) / 1000));
-  const retryIn = `Trying again in ${seconds > 60 ? `${Math.ceil(seconds / 60)}m` : `${seconds}s`}…`;
+  const retryIn = t("blocker.retryIn", { time: seconds > 60 ? `${Math.ceil(seconds / 60)}m` : `${seconds}s` });
   if (!optimistic && !presentation?.retryWait && presentation?.providerFailure && ["failed", "retry_scheduled", "waiting_for_user"].includes(presentation.state)) {
     // Saved-work recovery is what the task waits for, so name it over the
     // generic automatic-retry line while keeping the provider explanation.
     return <ProviderFailureNotice failure={presentation.providerFailure} className={className}
-      actions={canRetry && presentation.canRetry ? <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button> : undefined}>
-      {presentation.state === "retry_scheduled" && <p>{step ? `${step}. ${retryIn}` : "Paperclip will retry automatically."}</p>}
+      actions={canRetry && presentation.canRetry ? <Button variant="outline" size="sm" onClick={onRetry}>{t("blocker.ui.retry")}</Button> : undefined}>
+      {presentation.state === "retry_scheduled" && <p>{step ? `${step}. ${retryIn}` : t("blocker.ui.paperclipWillRetryAutomatically")}</p>}
     </ProviderFailureNotice>;
   }
-  if (step && presentation?.state === "working") return <div role="status" aria-label="Task status"
+  if (step && presentation?.state === "working") return <div role="status" aria-label={t("blocker.ui.taskStatus")}
     className={cn("text-sm text-muted-foreground", className)}>{`${step}…`}</div>;
   // A task that has not started yet names the admission hold it waits for.
   if (!optimistic && presentation?.state === "working" && presentation.retryWait) {
     const dependencies = presentation.retryWait.reason === "dependency_blocked" ? blockers ?? [] : [];
     const unfinished = dependencies.filter(blocker => isLockedIssueStub(blocker) || blocker.status !== "done");
     const waitingOn = unfinished.length ? unfinished : dependencies;
-    return <div role="status" aria-label="Task status" className={cn("text-sm text-muted-foreground", className)}>
+    return <div role="status" aria-label={t("blocker.ui.taskStatus")} className={cn("text-sm text-muted-foreground", className)}>
       <p>{presentation.retryWait.message}</p>
       {waitingOn.length ? <ul className="mt-1 space-y-0.5" data-testid="retry-waiting-on">
         {waitingOn.map(blocker => isLockedIssueStub(blocker)
@@ -69,7 +71,7 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
           : <li key={blocker.id} className="flex min-w-0 items-center gap-2">
           <Link to={createIssueDetailPath(blocker.identifier ?? blocker.id)}
             className="font-mono text-xs text-foreground underline-offset-2 hover:underline">
-            {blocker.identifier ?? "Task"}
+            {blocker.identifier ?? t("blocker.ui.task")}
           </Link>
           <span className="min-w-0 truncate">{blocker.title}</span>
           <span className="shrink-0 text-xs">{blockerAction[blocker.status] ?? blocker.status.replace(/_/g, " ")}</span>
@@ -81,7 +83,7 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
       !["failed", "retry_scheduled"].includes(presentation.state)) return null;
   return (
     <div className={cn(presentation.state === "failed" && "pt-4", className)}>
-      <div role="status" aria-label="Task status" className={cn(
+      <div role="status" aria-label={t("blocker.ui.taskStatus")} className={cn(
         "flex items-center justify-between gap-3 text-sm",
         presentation.state === "failed" ? "rounded-lg bg-destructive/10 p-4 text-foreground" : "text-muted-foreground",
       )}>
@@ -90,9 +92,9 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
           ? step ? `${step}. ${retryIn}` : retryIn
           : presentation.retryWait ? presentation.retryWait.message
           : presentation.workspaceFailure
-            ? <>Couldn’t prepare the task folders. {presentation.workspaceFailure.message}</>
-            : "Couldn’t finish this attempt. Your message is saved."}</span>
-        {canRetry && presentation.canRetry && <Button variant="outline" size="sm" className="shrink-0" onClick={onRetry}>Retry</Button>}
+            ? <>{t("blocker.ui.couldnTPrepareTheTaskFolders")} {presentation.workspaceFailure.message}</>
+            : t("blocker.ui.couldnTFinishThisAttemptYourMessageIsSaved")}</span>
+        {canRetry && presentation.canRetry && <Button variant="outline" size="sm" className="shrink-0" onClick={onRetry}>{t("blocker.ui.retry")}</Button>}
       </div>
     </div>
   );

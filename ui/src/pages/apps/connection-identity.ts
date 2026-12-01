@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type {
   ConnectionGrantKind,
   ConnectionAudienceMember,
@@ -73,15 +74,15 @@ export function connectionNameForCredentialPolicy(
 export function grantStatusLabel(status: ConnectionGrantStatus | null): string {
   switch (status) {
     case "active":
-      return "Connected";
+      return t("apps.identityLabels.connected");
     case "needs_reauthorization":
-      return "Needs attention";
+      return t("apps.identityLabels.needsAttention");
     case "expired":
-      return "Expired";
+      return t("apps.identityLabels.expired");
     case "revoked":
-      return "Revoked";
+      return t("apps.identityLabels.revoked");
     default:
-      return "Not connected";
+      return t("apps.identityLabels.notConnected");
   }
 }
 
@@ -112,9 +113,9 @@ export function grantAccountLabel(
 ): string {
   const tenantName = grant?.providerTenant?.name?.trim();
   if (tenantName) return tenantName;
-  if (grant?.kind === "user") return options.subjectLabel?.trim() || "Connected account";
-  if (grant?.kind === "agent") return options.subjectLabel?.trim() || "Dedicated account";
-  return "Shared credential";
+  if (grant?.kind === "user") return options.subjectLabel?.trim() || t("apps.identityLabels.connectedAccount");
+  if (grant?.kind === "agent") return options.subjectLabel?.trim() || t("apps.identityLabels.dedicatedAccount");
+  return t("apps.identityLabels.sharedCredential");
 }
 
 /**
@@ -124,8 +125,8 @@ export function grantAccountLabel(
  */
 export function audienceSummary(grant: Pick<ConnectionGrant, "members"> | null): string {
   const count = grant?.members?.length ?? 0;
-  if (count === 0) return "All organization members";
-  return `${count} selected ${count === 1 ? "member" : "members"}`;
+  if (count === 0) return t("apps.identityLabels.allOrganizationMembers");
+  return t("apps.identityLabels.selectedMembers", { count });
 }
 
 export function audienceUserIds(grant: Pick<ConnectionGrant, "members"> | null): Set<string> {

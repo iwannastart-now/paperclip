@@ -1,41 +1,42 @@
+import { t, useTranslation } from "@/i18n";
 import { Database, Gauge, ReceiptText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 const SURFACES = [
   {
-    title: "Inference ledger",
-    description: "Request-scoped usage and billed runs from cost_events.",
+    get title() { return t("accountingModel.inferenceLedger"); },
+    get description() { return t("accountingModel.requestScopedUsageAndBilledRunsFromCostEvents"); },
     icon: Database,
-    points: ["tokens + billed dollars", "provider, biller, model", "subscription and overage aware"],
+    points: ["accountingModel.tokensBilledDollars", "accountingModel.providerBillerModel", "accountingModel.subscriptionAndOverageAware"],
     tone: "from-sky-500/12 via-sky-500/6 to-transparent",
   },
   {
-    title: "Finance ledger",
-    description: "Account-level charges that are not one prompt-response pair.",
+    get title() { return t("accountingModel.financeLedger"); },
+    get description() { return t("accountingModel.accountLevelChargesThatAreNotOnePromptResponsePair"); },
     icon: ReceiptText,
-    points: ["top-ups, refunds, fees", "Bedrock provisioned or training charges", "credit expiries and adjustments"],
+    points: ["accountingModel.topUpsRefundsFees", "accountingModel.bedrockProvisionedOrTrainingCharges", "accountingModel.creditExpiriesAndAdjustments"],
     tone: "from-amber-500/14 via-amber-500/6 to-transparent",
   },
   {
-    title: "Live quotas",
-    description: "Provider or biller windows that can stop traffic in real time.",
+    get title() { return t("accountingModel.liveQuotas"); },
+    get description() { return t("accountingModel.providerOrBillerWindowsThatCanStopTrafficInRealTime"); },
     icon: Gauge,
-    points: ["provider quota windows", "biller credit systems", "errors surfaced directly"],
+    points: ["accountingModel.providerQuotaWindows", "accountingModel.billerCreditSystems", "accountingModel.errorsSurfacedDirectly"],
     tone: "from-emerald-500/14 via-emerald-500/6 to-transparent",
   },
 ] as const;
 
 export function AccountingModelCard() {
+  const { t } = useTranslation();
   return (
     <Card className="relative overflow-hidden border-border/70">
       <div className="absolute inset-0 bg-(image:--gradient-extract-3)" />
       <CardHeader className="relative px-5 pt-5 pb-2">
         <CardTitle className="text-sm font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Accounting model
+          {t("accountingModel.accountingModel")}
         </CardTitle>
         <CardDescription className="max-w-2xl text-sm leading-6">
-          Paperclip now separates request-level inference usage from account-level finance events.
-          That keeps provider reporting honest when the biller is OpenRouter, Cloudflare, Bedrock, or another intermediary.
+          {t("accountingModel.paperclipNowSeparatesRequestLevelInferenceUsageFromAccountLevelFinanceaa0376")}
         </CardDescription>
       </CardHeader>
       <CardContent className="relative grid gap-3 px-5 pb-5 md:grid-cols-3">
@@ -57,7 +58,7 @@ export function AccountingModelCard() {
               </div>
               <div className="space-y-1.5 text-xs text-muted-foreground">
                 {surface.points.map((point) => (
-                  <div key={point}>{point}</div>
+                  <div key={point}>{t(point)}</div>
                 ))}
               </div>
             </div>

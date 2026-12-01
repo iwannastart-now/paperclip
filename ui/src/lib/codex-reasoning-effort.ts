@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   codexLocalReasoningEffortsForModel,
   type CodexLocalReasoningEffort,
@@ -15,7 +16,7 @@ const CODEX_REASONING_EFFORT_LABELS: Record<CodexLocalReasoningEffort, string> =
 
 export function codexReasoningEffortOptions(
   model: string | null | undefined,
-  defaultLabel = "Default",
+  defaultLabel = t("agents.config.default"),
 ) {
   return [
     { value: "", label: defaultLabel },

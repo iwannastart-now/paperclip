@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import {
   Inbox,
   ListChecks,
@@ -226,7 +226,7 @@ export function Sidebar() {
 
         <SidebarAgents streamlined={streamlined} />
 
-        <SidebarSection label="Company" collapsible={{ open: companyOpen, onOpenChange: setCompanyOpen }}>
+        <SidebarSection label={t("uiAttributes.company")} collapsible={{ open: companyOpen, onOpenChange: setCompanyOpen }}>
           <SidebarNavItem to="/org" label={t("nav.orgChart")} icon={Network} />
           {showApps ? <SidebarNavItem to="/apps" label={t("nav.connectors")} icon={Unplug} /> : null}
           <SidebarNavItem to="/timeline" label={t("nav.timeline")} icon={GanttChartSquare} />

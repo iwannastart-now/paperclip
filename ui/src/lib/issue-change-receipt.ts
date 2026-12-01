@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { IssueChangeReceiptEntry } from "@paperclipai/shared";
 import { formatReviewPolicyValue } from "./review-policy";
 
@@ -17,28 +18,28 @@ import { formatReviewPolicyValue } from "./review-policy";
 
 /** Field names whose raw ids carry no meaning in a scannable summary. */
 const FIELD_LABELS: Record<string, string> = {
-  assigneeAgentId: "Assignee",
-  assigneeUserId: "Assignee (user)",
-  responsibleUserId: "Responsible user",
-  blockedByIssueIds: "Blockers",
-  labelIds: "Labels",
-  parentId: "Parent",
-  projectId: "Project",
-  goalId: "Goal",
-  workMode: "Work mode",
-  reviewPolicy: "Who can approve",
-  billingCode: "Billing code",
-  checkoutRunId: "Checkout run",
-  executionRunId: "Execution run",
-  hiddenAt: "Hidden",
-  startedAt: "Started",
-  completedAt: "Completed",
-  cancelledAt: "Cancelled",
-  requestDepth: "Request depth",
-  sourceTrust: "Source trust",
-  executionPolicy: "Execution policy",
-  executionWorkspaceId: "Execution workspace",
-  projectWorkspaceId: "Project workspace",
+  get assigneeAgentId() { return t("changeReceipt.assignee"); },
+  get assigneeUserId() { return t("changeReceipt.assigneeUser"); },
+  get responsibleUserId() { return t("changeReceipt.responsibleUser"); },
+  get blockedByIssueIds() { return t("changeReceipt.blockers"); },
+  get labelIds() { return t("changeReceipt.labels"); },
+  get parentId() { return t("changeReceipt.parent"); },
+  get projectId() { return t("changeReceipt.project"); },
+  get goalId() { return t("changeReceipt.goal"); },
+  get workMode() { return t("changeReceipt.workMode"); },
+  get reviewPolicy() { return t("changeReceipt.whoCanApprove"); },
+  get billingCode() { return t("changeReceipt.billingCode"); },
+  get checkoutRunId() { return t("changeReceipt.checkoutRun"); },
+  get executionRunId() { return t("changeReceipt.executionRun"); },
+  get hiddenAt() { return t("changeReceipt.hidden"); },
+  get startedAt() { return t("changeReceipt.started"); },
+  get completedAt() { return t("changeReceipt.completed"); },
+  get cancelledAt() { return t("changeReceipt.cancelled"); },
+  get requestDepth() { return t("changeReceipt.requestDepth"); },
+  get sourceTrust() { return t("changeReceipt.sourceTrust"); },
+  get executionPolicy() { return t("changeReceipt.executionPolicy"); },
+  get executionWorkspaceId() { return t("changeReceipt.executionWorkspace"); },
+  get projectWorkspaceId() { return t("changeReceipt.projectWorkspace"); },
 };
 
 /** Human label for a changed field, e.g. `assigneeAgentId` → "Assignee". */
@@ -76,10 +77,10 @@ export function formatIssueChangeValue(
   if (Array.isArray(value)) {
     if (value.length === 0) return "none";
     const strings = value.filter((entry): entry is string => typeof entry === "string");
-    if (strings.length !== value.length) return `${value.length} items`;
+    if (strings.length !== value.length) return t("changeReceipt.itemCount", { count: value.length });
     return strings.length <= 3
       ? strings.map((id) => shortenId(id)).join(", ")
-      : `${strings.length} items`;
+      : t("changeReceipt.itemCount", { count: strings.length });
   }
 
   if (value instanceof Date) return value.toLocaleString();
@@ -165,17 +166,17 @@ export function readIssueChangeReceipt(
 
 /** Authorization reasons, as recorded by the server's write-policy decision. */
 const AUTHORIZATION_REASON_LABELS: Record<string, string> = {
-  allow_visible_issue_write: "default-open write on a visible task",
-  allow_scoped_agent_write: "scoped agent write",
-  allow_board_actor: "board actor",
-  allow_self: "own task",
-  allow_issue_mention_grant: "mention grant",
-  allow_direct_parent_report: "direct parent report",
-  allow_low_trust_boundary: "low-trust boundary allowance",
-  allow_explicit_grant: "explicit permission grant",
-  allow_instance_admin: "instance admin",
-  allow_local_board: "local board",
-  internal_agent_write: "internal agent write",
+  get allow_visible_issue_write() { return t("changeReceipt.defaultOpenWriteOnAVisibleTask"); },
+  get allow_scoped_agent_write() { return t("changeReceipt.scopedAgentWrite"); },
+  get allow_board_actor() { return t("changeReceipt.boardActor"); },
+  get allow_self() { return t("changeReceipt.ownTask"); },
+  get allow_issue_mention_grant() { return t("changeReceipt.mentionGrant"); },
+  get allow_direct_parent_report() { return t("changeReceipt.directParentReport"); },
+  get allow_low_trust_boundary() { return t("changeReceipt.lowTrustBoundaryAllowance"); },
+  get allow_explicit_grant() { return t("changeReceipt.explicitPermissionGrant"); },
+  get allow_instance_admin() { return t("changeReceipt.instanceAdmin"); },
+  get allow_local_board() { return t("changeReceipt.localBoard"); },
+  get internal_agent_write() { return t("changeReceipt.internalAgentWrite"); },
 };
 
 /**

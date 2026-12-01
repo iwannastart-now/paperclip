@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import type { LabGroup } from "../../kit";
 import { KindTally } from "./KindTally";
@@ -44,6 +45,7 @@ import { countReview } from "./panel-model";
  * so it never merges with the back panel.
  */
 export function StackFolder({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const faces = useMemo(() => stackFaces(group, failed), [group, failed]);
   const action = stackAction(group);
@@ -74,7 +76,7 @@ export function StackFolder({ group }: { group: LabGroup }) {
               {group.title}
             </TitleAction>
           </h3>
-          <MetaLine wrap parts={[artifactCount(group.count), `Updated ${group.updatedLabel}`]} className="mt-1" />
+          <MetaLine wrap parts={[artifactCount(group.count), t("artifactLab.dynamic.updatedValue0", { value0: group.updatedLabel })]} className="mt-1" />
           {/* Directly under the meta line: a row's spare height goes to the mouth, not to a gap in the pocket. */}
           <div className="flex min-w-0 items-center gap-3 pt-2.5">
             <KindTally artifacts={group.artifacts} className="flex-1" />

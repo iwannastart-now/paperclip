@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryView } from "../components/QueryView";
@@ -35,19 +36,19 @@ export async function fetchIssueExternalObjectSummariesInBatches(
 function formatMentionSourceLabel(mention: ExternalObjectMention): string {
   switch (mention.sourceKind) {
     case "title":
-      return "Title";
+      return t("finalCopy.title");
     case "description":
-      return "Description";
+      return t("finalCopy.description");
     case "comment":
-      return "Comment";
+      return t("finalCopy.comment");
     case "document":
-      return mention.documentKey ? `Document: ${mention.documentKey}` : "Document";
+      return mention.documentKey ? t("finalDynamic.documentKey", { key: mention.documentKey }) : t("finalCopy.document");
     case "property":
-      return mention.propertyKey ? `Property: ${mention.propertyKey}` : "Property";
+      return mention.propertyKey ? t("finalDynamic.propertyKey", { key: mention.propertyKey }) : t("finalCopy.property");
     case "plugin":
-      return "Plugin";
+      return t("finalCopy.plugin");
     default:
-      return "Source";
+      return t("finalCopy.source");
   }
 }
 
@@ -89,6 +90,7 @@ function useExternalObjectsFeature() {
  * surface reads from the same query result.
  */
 export function useIssueExternalObjects(issueId: string | null | undefined): IssueExternalObjectsResult {
+  const { t } = useTranslation();
   const externalObjectsFeature = useExternalObjectsFeature();
   const enabled = externalObjectsFeature.isEnabled && Boolean(issueId);
   const query = useQuery({
@@ -125,7 +127,7 @@ export function useIssueExternalObjects(issueId: string | null | undefined): Iss
           },
         };
       });
-  }, [query.data]);
+  }, [query.data, t]);
 
   const markdownReferences = useMemo<MarkdownExternalReferenceMap>(() => {
     const result: MarkdownExternalReferenceMap = {};

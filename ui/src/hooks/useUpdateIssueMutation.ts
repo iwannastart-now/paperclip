@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useCallback, useMemo, useRef } from "react";
 import {
   useQueryClient,
@@ -185,7 +186,7 @@ export function useUpdateIssueMutation(options: UseUpdateIssueMutationOptions): 
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const connectivity = useConnectivityStore();
-  const { companyId, invalidateKeys, onSuccess, onSettled, action = "update the task" } = options;
+  const { companyId, invalidateKeys, onSuccess, onSettled, action = t("finalCopy.updateTheTask") } = options;
 
   const mutationOptions = {
     waitForTurn: (variables: UpdateIssueVariables) => issueWriteTurns.get(variables)?.ready,

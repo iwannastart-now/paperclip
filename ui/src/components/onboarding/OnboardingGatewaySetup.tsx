@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import type { AiConnectionBinding } from "@paperclipai/shared";
 import { AiProviderSetup } from "../ai-connections/AiProviderSetup";
@@ -21,20 +22,21 @@ export function OnboardingGatewaySetup({
   className?: string;
   onComplete: (binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>) => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return <>
     <Button type="button" variant="ghost" className={className} disabled={disabled} onClick={() => setOpen(true)}>
-      Use a custom gateway
+      {t("onboarding.gateway.useACustomGateway")}
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl" onKeyDown={event => event.stopPropagation()}>
         <DialogHeader>
-          <DialogTitle>Custom gateway connection</DialogTitle>
-          <DialogDescription>Save the connection, then choose a model and test it with your agent.</DialogDescription>
+          <DialogTitle>{t("onboarding.gateway.customGatewayConnection")}</DialogTitle>
+          <DialogDescription>{t("onboarding.gateway.saveTheConnectionThenChooseAModelAndTestItWithYourAgent")}</DialogDescription>
         </DialogHeader>
         <AiProviderSetup companyId={companyId} agentId={agentId} environmentId={environmentId}
           initialProvider="gateway" initialProtocol={adapterType === "codex_local" ? "responses" : "messages"}
-          submitLabel="Save connection" onCancel={() => setOpen(false)}
+          submitLabel={t("skills.sources.saveConnection")} onCancel={() => setOpen(false)}
           onComplete={binding => { setOpen(false); onComplete(binding); }} />
       </DialogContent>
     </Dialog>

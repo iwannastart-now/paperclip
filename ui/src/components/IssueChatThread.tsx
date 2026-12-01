@@ -1,3 +1,4 @@
+import { activityDetailLabel } from "./task-chat/activity-detail-label";
 import { Trans } from "react-i18next";
 import { t, useTranslation } from "@/i18n";
 import { useCurrentAccountGuard } from "../hooks/useAccountBoundMutation";
@@ -1749,7 +1750,7 @@ function IssueChatToolPart({
                   {nonIntentDetails.map((detail) => (
                     <div key={`${detail.label}:${detail.value}`}>
                       <dt className="text-(length:--text-nano) font-medium text-muted-foreground/60">
-                        {detail.label}
+                        {activityDetailLabel(detail.label)}
                       </dt>
                       <dd
                         className={cn(
@@ -5472,7 +5473,7 @@ const IssueChatComposer = forwardRef<
       hasActiveRun,
       mentionedAgentIds,
       plainNameCandidate,
-    ],
+     t],
   );
   const coachVisible = Boolean(
     plainNameCandidate &&
@@ -6122,6 +6123,7 @@ export function IssueChatThread({
       currentUserId,
       userLabelMap,
       issueStatus,
+      t,
     ],
   );
   const stableMessagesRef = useRef<readonly ThreadMessage[]>([]);

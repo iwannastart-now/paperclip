@@ -508,7 +508,7 @@ function ApproveDialog({
               </Button>
               <Button onClick={onConfirm} disabled={pending || !canConfirm}>
                 {pending
-                  ? "Approving…"
+                  ? t("issues.interactions.approving")
                   : isSecret
                     ? t("settings.proposalReview.approveCreate")
                     : draft.cascade
@@ -635,7 +635,7 @@ function RejectDialog({
                 {t("settings.proposalReview.cancel")}
               </Button>
               <Button variant="destructive" onClick={onConfirm} disabled={pending || !canConfirm}>
-                {pending ? "Rejecting…" : t("settings.proposalReview.reject")}
+                {pending ? t("issues.interactions.rejecting") : t("settings.proposalReview.reject")}
               </Button>
             </DialogFooter>
           </>

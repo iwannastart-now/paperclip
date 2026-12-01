@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { Download, ExternalLink, Maximize2, MessageSquare, PanelRight, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ function IconAction({ action, title }: { action: ArtifactAction; title: string }
 }
 
 export function PanelActions({ artifact, overSlot }: { artifact: LabArtifact; /** The object lies in a slot beside the caption (not across the desk). */ overSlot: boolean }) {
+  const { t } = useTranslation();
   const [primary, ...rest] = panelActions(artifact);
   const icons = panelIconActions(artifact);
   const comments = artifact.commentCount;
@@ -72,7 +74,7 @@ export function PanelActions({ artifact, overSlot }: { artifact: LabArtifact; /*
               variant="ghost"
               size="xs"
               className={cn("relative px-1.5 text-(--tac-meta) hover:text-foreground", BUTTON_RING)}
-              aria-label={`${comments} ${comments === 1 ? "comment" : "comments"}: ${artifact.title}`}
+              aria-label={t("artifactLab.commentsWithTitle", { comments: t("artifactLab.units.comment", { count: comments }), title: artifact.title })}
             >
               <MessageSquare aria-hidden />
               <span className="font-mono">{comments}</span>

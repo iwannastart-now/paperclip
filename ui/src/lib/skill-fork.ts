@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type {
   CompanySkillForkSummary,
   CompanySkillOriginalSummary,
@@ -33,13 +34,13 @@ function sourceTypeFallbackLabel(sourceType: CompanySkillSourceType): string {
     case "skills_sh":
       return "skills.sh";
     case "url":
-      return "a URL";
+      return t("skills.sources.aURL");
     case "catalog":
-      return "the catalog";
+      return t("skills.sources.theCatalog");
     case "local_path":
-      return "a local path";
+      return t("skills.sources.aLocalPath");
     default:
-      return "its source";
+      return t("skills.sources.itsSource");
   }
 }
 
@@ -98,8 +99,8 @@ export function pickReusableFork(
 
 /** Unmissable agent-usage sentence for the dialog body (P3 hard requirement). */
 export function agentUsageSentence(count: number): string {
-  if (count <= 0) return "No agents currently use this skill";
-  return `${count} ${count === 1 ? "agent" : "agents"} currently use${count === 1 ? "s" : ""} this skill`;
+  if (count <= 0) return t("skills.sources.noAgentsCurrentlyUseThisSkill");
+  return t("skills.dynamic.agentUsage", { count });
 }
 
 /** Agent ids to reassign when the "Switch these agents to the copy" toggle is on. */

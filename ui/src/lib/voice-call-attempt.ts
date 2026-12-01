@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { voiceSessionsApi } from "@/api/voiceSessions";
 import { ApiError } from "@/api/client";
 import { VoiceSessionStartError } from "./voice-session-controller";
@@ -17,10 +18,10 @@ export function voiceCallJournal(storage: Pick<Storage, "getItem" | "setItem" | 
     read() {
       const raw = storage.getItem(key);
       if (!raw) return undefined;
-      if (raw.length > 4096) throw new Error("Invalid voice recovery identity");
+      if (raw.length > 4096) throw new Error(t("frontendErrors.invalidVoiceRecoveryIdentity"));
       const value = JSON.parse(raw) as VoiceCallAttempt;
       if (!value || typeof value.request?.endpointId !== "string" || typeof value.request.idempotencyKey !== "string"
-        || value.sessionId !== undefined && typeof value.sessionId !== "string") throw new Error("Invalid voice recovery identity");
+        || value.sessionId !== undefined && typeof value.sessionId !== "string") throw new Error(t("frontendErrors.invalidVoiceRecoveryIdentity"));
       return value;
     },
     write({ request, sessionId }) {
@@ -71,7 +72,7 @@ export function createVoiceCallAttempt(companyId: string, client: typeof voiceSe
     },
     async end(sessionId: string) {
       const result = await client.end(companyId, sessionId);
-      if (!["ended", "failed", "expired"].includes(result.state)) throw new Error("Speko has not confirmed hangup yet");
+      if (!["ended", "failed", "expired"].includes(result.state)) throw new Error(t("frontendErrors.spekoHasNotConfirmedHangupYet"));
       const saved = journal?.read();
       if (!saved || saved.sessionId === sessionId || saved.request.idempotencyKey === attempt?.request.idempotencyKey) journal?.clear();
       attempt = undefined; recovering = false;

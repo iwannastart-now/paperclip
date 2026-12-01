@@ -17,7 +17,7 @@ type LoadState =
   | { kind: "error"; field: Field | null; message: string };
 
 export function checkExternalProfile(root: string, entry: string): { field: Field; message: string } | null {
-  if (!root.startsWith("/") && !root.startsWith("~")) return { field: "root", message: "Use an absolute path that starts with / or ~." };
+  if (!root.startsWith("/") && !root.startsWith("~")) return { field: "root", message: t("remainingMetadata.useAnAbsolutePathThatStartsWithOr") };
   if (entry.startsWith("/") || entry.split(/[\\/]/).includes("..")) {
     return { field: "entry", message: t("agents.instructionsSettings.theEntryFileHasToSitInsideTheRootPath") };
   }
@@ -154,7 +154,7 @@ export function InstructionsBundleSettings({
             </p>
             <Button size="sm" onClick={() => void loadProfile()} disabled={!trimmedRoot || !trimmedEntry || busy || blocked || unchanged}>
               {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
-              {busy ? "Loading…" : t("agents.instructionsSettings.loadProfile")}
+              {busy ? t("common.loading") : t("agents.instructionsSettings.loadProfile")}
             </Button>
           </div>
         </AgentPanel>

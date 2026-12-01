@@ -1,3 +1,4 @@
+import { activityDetailLabel } from "./activity-detail-label";
 import { t, useTranslation } from "@/i18n";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { TaskChatImageGrid } from "./TaskChatImageGrid";
@@ -390,7 +391,7 @@ function ProviderActivityCard({
                   key={`${detail.label}:${detail.value}`}
                   className="grid min-w-0 grid-cols-1 gap-0.5 sm:grid-cols-(--gtc-task-chat-details) sm:gap-3"
                 >
-                  <dt className="text-muted-foreground">{detail.label}</dt>
+                  <dt className="text-muted-foreground">{activityDetailLabel(detail.label)}</dt>
                   <dd
                     className={cn(
                       "min-w-0 break-words text-foreground",

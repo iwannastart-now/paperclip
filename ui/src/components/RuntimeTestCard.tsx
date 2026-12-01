@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import {
   CircleCheck,
   CircleAlert,
@@ -12,38 +13,38 @@ export type TestState = "idle" | "running" | "pass" | "fail";
 
 const copy = {
   idle: {
-    title: "Test your agent",
-    description: "Check that your runtime and model can respond.",
-    action: "Run test",
+    get title() { return t("runtimeTestCard.testYourAgent"); },
+    get description() { return t("runtimeTestCard.checkThatYourRuntimeAndModelCanRespond"); },
+    get action() { return t("runtimeTestCard.runTest"); },
   },
   running: {
-    title: "Testing connection",
-    description: "Checking the runtime and waiting for a model response…",
-    action: "Testing…",
+    get title() { return t("runtimeTestCard.testingConnection"); },
+    get description() { return t("runtimeTestCard.checkingTheRuntimeAndWaitingForAModelResponse"); },
+    get action() { return t("runtimeTestCard.testing"); },
   },
   pass: {
-    title: "Connection successful",
-    description: "Your runtime checks passed. Review the details below.",
-    action: "Test again",
+    get title() { return t("runtimeTestCard.connectionSuccessful"); },
+    get description() { return t("runtimeTestCard.yourRuntimeChecksPassedReviewTheDetailsBelow"); },
+    get action() { return t("runtimeTestCard.testAgain"); },
   },
   warn: {
-    title: "Connection needs attention",
-    description: "Review the test details before running your agent.",
-    action: "Test again",
+    get title() { return t("runtimeTestCard.connectionNeedsAttention"); },
+    get description() { return t("runtimeTestCard.reviewTheTestDetailsBeforeRunningYourAgent"); },
+    get action() { return t("runtimeTestCard.testAgain"); },
   },
   fail: {
-    title: "Couldn't connect",
-    description: "Check your model and provider connection, then try again.",
-    action: "Retry test",
+    get title() { return t("runtimeTestCard.couldnTConnect"); },
+    get description() { return t("runtimeTestCard.checkYourModelAndProviderConnectionThenTryAgain"); },
+    get action() { return t("runtimeTestCard.retryTest"); },
   },
 } as const;
 
 const prerequisiteCopy = {
-  idle: { title: "Check prerequisites", description: "Check instance settings and public connection configuration.", action: "Check setup" },
-  running: { title: "Checking prerequisites", description: "Checking instance settings and public connection configuration…", action: "Checking…" },
-  pass: { title: "Setup checks passed", description: "Review the setup details before assigning work.", action: "Check again" },
-  warn: { title: "Pairing required", description: "Create this agent, then pair it and verify event delivery.", action: "Check again" },
-  fail: { title: "Prerequisite check failed", description: "Review the setup details and retry.", action: "Retry check" },
+  idle: { get title() { return t("runtimeTestCard.checkPrerequisites"); }, get description() { return t("runtimeTestCard.checkInstanceSettingsAndPublicConnectionConfiguration"); }, get action() { return t("runtimeTestCard.checkSetup"); } },
+  running: { get title() { return t("runtimeTestCard.checkingPrerequisites"); }, get description() { return t("runtimeTestCard.checkingInstanceSettingsAndPublicConnectionConfiguration"); }, get action() { return t("runtimeTestCard.checking"); } },
+  pass: { get title() { return t("runtimeTestCard.setupChecksPassed"); }, get description() { return t("runtimeTestCard.reviewTheSetupDetailsBeforeAssigningWork"); }, get action() { return t("runtimeTestCard.checkAgain"); } },
+  warn: { get title() { return t("runtimeTestCard.pairingRequired"); }, get description() { return t("runtimeTestCard.createThisAgentThenPairItAndVerifyEventDelivery"); }, get action() { return t("runtimeTestCard.checkAgain"); } },
+  fail: { get title() { return t("runtimeTestCard.prerequisiteCheckFailed"); }, get description() { return t("runtimeTestCard.reviewTheSetupDetailsAndRetry"); }, get action() { return t("runtimeTestCard.retryCheck"); } },
 } as const;
 
 export function RuntimeTestCard({
@@ -65,16 +66,17 @@ export function RuntimeTestCard({
   metadataOnly?: boolean;
   tone?: "card" | "tile";
 }) {
+  const { t } = useTranslation();
   const missingRuntime = state === "fail"
     ? result?.checks.find(check => check.code === "acpx_runtime_package_missing")
     : undefined;
   const content = missingRuntime
-    ? { ...copy.fail, title: "Runtime missing", description: missingRuntime.message }
+    ? { ...copy.fail, title: t("runtimeTestCard.runtimeMissing"), description: missingRuntime.message }
     : (variant === "prerequisites" ? prerequisiteCopy : copy)[state];
   const description = metadataOnly && state === "idle"
-    ? "Verify your saved token, runtime installation, and selected model without sending a model prompt."
+    ? t("runtimeTestCard.verifyYourSavedTokenRuntimeInstallationAndSelectedModelWithoutSendingAModelPrompt")
     : metadataOnly && state === "running"
-      ? "Checking the saved token, runtime, and selected model…"
+      ? t("runtimeTestCard.checkingTheSavedTokenRuntimeAndSelectedModel")
       : content.description;
   const Icon =
     state === "running"
@@ -86,7 +88,7 @@ export function RuntimeTestCard({
           : Play;
   return (
     <section
-      aria-label="Runtime test"
+      aria-label={t("uiAttributes.runtimeTest")}
       data-agent-tile={tone === "tile" ? "" : undefined}
       className={tone === "tile" ? "rounded-lg bg-(--agent-detail-tile)" : "rounded-lg border border-border bg-card"}
     >
@@ -142,7 +144,7 @@ export function RuntimeTestCard({
               aria-hidden="true"
               className="size-3 transition-transform group-open:rotate-90"
             />
-            Test details
+            {t("remainingUi.testDetails")}
           </summary>
           <ul className="space-y-3 px-4 pb-4">
             {result.checks.map((check) => (

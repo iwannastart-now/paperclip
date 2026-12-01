@@ -275,7 +275,7 @@ export function NewGoalDialog() {
             disabled={!title.trim() || createGoal.isPending}
             onClick={handleSubmit}
           >
-            {createGoal.isPending ? "Creating…" : newGoalDefaults.parentId ? t("goals.new.createSubGoal") : t("goals.new.createGoal")}
+            {createGoal.isPending ? t("apps.gateways.creating") : newGoalDefaults.parentId ? t("goals.new.createSubGoal") : t("goals.new.createGoal")}
           </Button>
         </div>
       </DialogContent>

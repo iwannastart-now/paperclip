@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { TranscriptSequence } from "../../lib/transcript-sequence";
 import { useTranscriptLiveStream } from "../../context/LiveUpdatesProvider";
 import { usePageVisibility } from "../../lib/page-visibility";
@@ -99,6 +100,8 @@ export function useLiveRunTranscripts({
   enableRealtimeUpdates = true,
   enabled = true,
 }: UseLiveRunTranscriptsOptions) {
+  const { i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   // Ticker consumers opt into the silent chunk-count cap; full task views use a
   // byte budget that collapses (not discards) the oldest output when exceeded.
   const { visible } = usePageVisibility();
@@ -192,6 +195,7 @@ export function useLiveRunTranscripts({
     chunks: RunLogChunk[];
     censorUsernameInLogs: boolean;
     parserTick: number;
+    locale: string;
     transcript: TranscriptEntry[];
   }>());
   const previousCompanyRef = useRef(companyId);
@@ -503,7 +507,7 @@ export function useLiveRunTranscripts({
           setErrorsByRun((previous) => {
             if (previous.has(run.id)) return previous;
             const next = new Map(previous);
-            next.set(run.id, error instanceof Error ? error : new Error("Run history could not be loaded"));
+            next.set(run.id, error instanceof Error ? error : new Error(t("finalCopy.runHistoryCouldNotBeLoaded")));
             return next;
           });
         }
@@ -554,7 +558,7 @@ export function useLiveRunTranscripts({
       for (const timer of retryTimers.values()) window.clearTimeout(timer);
       if (interval !== null) window.clearInterval(interval);
     };
-  }, [visible, enableRealtimeUpdates, logPollIntervalMs, logReadLimitBytes, normalizedRuns, runIdsKey, retryGeneration, enabled, companyId, stream.healthy, stream.epoch]);
+  }, [visible, enableRealtimeUpdates, logPollIntervalMs, logReadLimitBytes, normalizedRuns, runIdsKey, retryGeneration, enabled, companyId, stream.healthy, stream.epoch, t]);
 
 
   const transcriptByRun = useMemo(() => {
@@ -571,7 +575,7 @@ export function useLiveRunTranscripts({
         cached.adapterType === run.adapterType &&
         cached.chunks === chunks &&
         cached.censorUsernameInLogs === censorUsernameInLogs &&
-        cached.parserTick === parserTick
+        cached.parserTick === parserTick && cached.locale === locale
       ) {
         next.set(run.id, cached.transcript);
         continue;
@@ -586,6 +590,7 @@ export function useLiveRunTranscripts({
         chunks,
         censorUsernameInLogs,
         parserTick,
+        locale,
         transcript,
       });
       next.set(run.id, transcript);
@@ -596,7 +601,7 @@ export function useLiveRunTranscripts({
       }
     }
     return next;
-  }, [chunksByRun, generalSettings?.censorUsernameInLogs, normalizedRuns, parserTick]);
+  }, [chunksByRun, generalSettings?.censorUsernameInLogs, normalizedRuns, parserTick, locale]);
 
   return {
     transcriptByRun,

@@ -323,7 +323,7 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : t("settings.company.saveChanges")}
+            {generalMutation.isPending ? t("agents.tools.saving") : t("settings.company.saveChanges")}
           </Button>
           {generalMutation.isSuccess && (
             <span className="text-xs text-muted-foreground">{t("settings.company.saved")}</span>
@@ -391,7 +391,7 @@ export function CompanySettings() {
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? t("projects.dynamic.archiving")
                 : selectedCompany.status === "archived"
                 ? t("settings.company.alreadyArchived")
                 : t("settings.company.archiveOrganization")}

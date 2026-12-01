@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { HeartbeatRunEvent } from "@paperclipai/shared";
 import type { TranscriptEntry } from "@/adapters";
 
@@ -161,8 +162,8 @@ function planProposalEntry(
     family: "plan_proposal",
     eventType,
     status: completed ? "completed" : "running",
-    title: "Plan",
-    summary: completed ? "Proposed a plan" : "Writing a plan",
+    title: t("issues.properties.plan"),
+    summary: completed ? t("chatActivity.proposedAPlan") : t("chatActivity.writingAPlan"),
     payload: { ...payload, proposalId, markdown, status: completed ? "completed" : "streaming" },
   };
 }
@@ -299,7 +300,7 @@ function runtimeRequestEntry(input: {
     status,
     prompt: text(request.prompt)
       ?? input.previous?.prompt
-      ?? "Runtime approval requested",
+      ?? t("remainingUi.runtimeApprovalRequested"),
     choices: choices.length > 0 ? choices : input.previous?.choices ?? [],
     fields: fields.length > 0 ? fields : input.previous?.fields ?? [],
     questionSet: canonicalQuestionSet(request.input)
@@ -328,14 +329,14 @@ function runResultEntry(
     kind: "run_result",
     ts,
     disposition,
-    summary: text(payload.summary) ?? "Run completed",
+    summary: text(payload.summary) ?? t("remainingMetadata.runCompleted"),
     objectiveSatisfied: typeof completion.objectiveSatisfied === "boolean"
       ? completion.objectiveSatisfied
       : null,
     verification: (Array.isArray(payload.verification) ? payload.verification : [])
       .map(record)
       .flatMap((item) => item ? [{
-        commandOrCheck: text(item.commandOrCheck) ?? "Verification",
+        commandOrCheck: text(item.commandOrCheck) ?? t("remainingMetadata.verification"),
         status: verificationStatus(item.status),
         ...(text(item.detail) ? { detail: text(item.detail)! } : {}),
         ...(text(item.artifactRef) ? { artifactRef: text(item.artifactRef)! } : {}),
@@ -523,7 +524,7 @@ const PROVIDER_ACTIVITY_PRESENTATIONS = {
   "provider.notice.recorded": {
     schema: "paperclip.provider.notice.v1",
     idKey: "noticeId",
-    name: "Provider notice",
+    get name() { return t("chatActivity.providerNotice"); },
     summaryKeys: ["summary"],
   },
 } as const;
@@ -607,16 +608,16 @@ const CARD_PROVIDER_ACTIVITY_FAMILIES: Partial<Record<ProviderActivityEventType,
   family: Extract<TranscriptEntry, { kind: "provider_activity" }>["family"];
   title: string;
 }>> = {
-  "research.started": { family: "research", title: "Research" },
-  "research.progressed": { family: "research", title: "Research" },
-  "research.completed": { family: "research", title: "Research" },
-  "model.route.changed": { family: "model_identity", title: "Model" },
-  "model.verification.updated": { family: "model_identity", title: "Model" },
-  "artifact.viewed": { family: "artifact", title: "Artifact" },
-  "artifact.generated": { family: "artifact", title: "Artifact" },
-  "review.mode.changed": { family: "review", title: "Review mode" },
-  "wait.started": { family: "wait", title: "Intentional wait" },
-  "wait.completed": { family: "wait", title: "Intentional wait" },
+  "research.started": { family: "research", get title() { return t("remainingMetadata.research"); } },
+  "research.progressed": { family: "research", get title() { return t("remainingMetadata.research"); } },
+  "research.completed": { family: "research", get title() { return t("remainingMetadata.research"); } },
+  "model.route.changed": { family: "model_identity", get title() { return t("remainingMetadata.model"); } },
+  "model.verification.updated": { family: "model_identity", get title() { return t("remainingMetadata.model"); } },
+  "artifact.viewed": { family: "artifact", get title() { return t("search.match.artifact"); } },
+  "artifact.generated": { family: "artifact", get title() { return t("search.match.artifact"); } },
+  "review.mode.changed": { family: "review", get title() { return t("remainingMetadata.reviewMode"); } },
+  "wait.started": { family: "wait", get title() { return t("remainingMetadata.intentionalWait"); } },
+  "wait.completed": { family: "wait", get title() { return t("remainingMetadata.intentionalWait"); } },
 };
 
 function cardProviderActivityEntry(
@@ -671,7 +672,7 @@ function verificationActivityEntry(
     family: "verification",
     eventType: "verification.recorded",
     status: status === "passed" ? "completed" : status === "failed" ? "failed" : "informational",
-    title: "Verification",
+    title: t("remainingMetadata.verification"),
     summary: commandOrCheck,
     payload: {
       verificationId: itemId ?? `${commandOrCheck}:${ts}`,
@@ -731,7 +732,7 @@ function serializedNativeToolResult(item: NativeToolItemDetails): string {
   try {
     return JSON.stringify(item.result) ?? "";
   } catch {
-    return "Tool result could not be serialized";
+    return t("finalCopy.toolResultCouldNotBeSerialized");
   }
 }
 
@@ -771,7 +772,7 @@ function toolPresentation(
     };
   }
   return {
-    name: reportedName ?? operation ?? "Tool",
+    name: reportedName ?? operation ?? t("agents.tools.tool"),
     // Operation and namespace are classification data, not something a
     // person reads; only a concrete target belongs in the row's input summary.
     input: item?.input ?? (text(payload.target) ? { path: text(payload.target) } : {}),
@@ -809,7 +810,7 @@ function fileChangeDiffEntries(
       entries.push({ kind: "diff", ts, changeType: kind, text: value, toolUseId });
     }
     if (change.diffTruncated === true) {
-      entries.push({ kind: "diff", ts, changeType: "truncation", text: "Diff shortened for display.", toolUseId });
+      entries.push({ kind: "diff", ts, changeType: "truncation", text: t("remainingMetadata.diffShortenedForDisplay"), toolUseId });
     }
   }
   return entries;
@@ -1034,8 +1035,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         family: "context",
         eventType: event.eventType,
         status: "completed",
-        title: "Context compacted",
-        summary: "Context compacted",
+        title: t("chatTools.contextCompacted"),
+        summary: t("chatTools.contextCompacted"),
         payload: compaction,
       });
       continue;
@@ -1151,8 +1152,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         family: "provider_notice",
         eventType: event.eventType,
         status: payload.severity === "error" ? "failed" : "informational",
-        title: "Provider notice",
-        summary: text(payload.summary)?.trim() || text(payload.message)?.trim() || "Provider notice",
+        title: t("chatActivity.providerNotice"),
+        summary: text(payload.summary)?.trim() || text(payload.message)?.trim() || t("chatActivity.providerNotice"),
         payload,
       });
       continue;
@@ -1174,8 +1175,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
           })
             ? "failed"
             : "running",
-        title: "Plan",
-        summary: text(payload.explanation)?.trim() || "Plan",
+        title: t("issues.properties.plan"),
+        summary: text(payload.explanation)?.trim() || t("issues.properties.plan"),
         payload,
       });
       continue;
@@ -1258,8 +1259,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
             : status === "completed" || status === "closed"
               ? "completed"
               : "running",
-        title: "Subagent",
-        summary: "Subagent",
+        title: t("remainingMetadata.subagent"),
+        summary: t("remainingMetadata.subagent"),
         payload,
       });
       continue;
@@ -1525,7 +1526,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
     entries.push({
       kind: "result",
       ...cumulativeUsageSummary,
-      text: "Provider-reported session-cumulative usage; a per-run delta was unavailable.",
+      text: t("remainingMetadata.providerReportedSessionCumulativeUsageAPerRunDeltaWasUnavailable"),
       subtype: "paperclip_runner_session_usage",
       isError: false,
       errors: [],

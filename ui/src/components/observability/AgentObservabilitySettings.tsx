@@ -151,13 +151,13 @@ export function AgentObservabilitySettingsView(props: AgentObservabilitySettings
       </div>}
       <div className="flex items-center justify-between gap-3">
         <Button type="button" variant="ghost" disabled={busy || !dirty} onClick={reset}>{t("agents.observability.cancel")}</Button>
-        <Button type="button" disabled={busy || !dirty || hasConflict} onClick={() => save()}>{saving ? "Saving…" : t("agents.observability.saveChanges")}</Button>
+        <Button type="button" disabled={busy || !dirty || hasConflict} onClick={() => save()}>{saving ? t("agents.advanced.saving") : t("agents.observability.saveChanges")}</Button>
       </div>
       {dirty && settings && <p className="text-xs text-muted-foreground">{t("agents.observability.saveChangesBeforeTesting")}</p>}
       {settings && <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" disabled={busy || dirty || hasConflict} onClick={onTest}>{testing ? "Testing…" : t("agents.observability.testSavedSettings")}</Button>
+        <Button type="button" variant="outline" disabled={busy || dirty || hasConflict} onClick={onTest}>{testing ? t("runtimeTestCard.testing") : t("agents.observability.testSavedSettings")}</Button>
         {settings.enabled && <Button type="button" size="sm" variant="ghost" disabled={busy || dirty || hasConflict} onClick={() => save(false)}>{t("agents.observability.disableExport")}</Button>}
-        <Button type="button" size="sm" variant="ghost" disabled={busy || dirty || hasConflict} onClick={onRemove}>{removing ? "Removing…" : t("agents.observability.removeConfiguration")}</Button>
+        <Button type="button" size="sm" variant="ghost" disabled={busy || dirty || hasConflict} onClick={onRemove}>{removing ? t("aiConnections.removing") : t("agents.observability.removeConfiguration")}</Button>
       </div>}
     </>}
   </section>;

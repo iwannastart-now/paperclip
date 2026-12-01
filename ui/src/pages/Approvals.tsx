@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { describeError } from "../api/errors";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "@/lib/router";
@@ -95,7 +95,7 @@ export function Approvals() {
       <QueryErrorState
         size="page"
         error={approvalsView.error}
-        action="load approvals"
+        action={t("uiAttributes.loadApprovals")}
         onRetry={approvalsView.retry}
         retrying={approvalsView.isFetching}
       />

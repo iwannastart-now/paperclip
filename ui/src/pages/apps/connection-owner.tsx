@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { McpConnection, ToolConnection } from "@paperclipai/shared";
 import { humanizeConnectionDisplayName } from "@paperclipai/shared";
 import { Identity } from "@/components/Identity";
@@ -11,20 +12,20 @@ export function connectionOwnerProfile(
 ): ConnectionOwnerProfile | null {
   if (!connection.createdByUserId) return null;
   return profiles.get(connection.createdByUserId) ?? {
-    label: connection.createdByUserId === "local-board" ? "Board" : "Board member",
+    label: connection.createdByUserId === "local-board" ? t("apps.ownerLabels.board") : t("apps.ownerLabels.boardMember"),
     image: null,
   };
 }
 
 function ownerGivenName(label: string): string {
   const trimmed = label.trim();
-  if (!trimmed) return "Board";
+  if (!trimmed) return t("apps.ownerLabels.board");
   const first = trimmed.split(/\s+/)[0] ?? trimmed;
-  return first.includes("@") ? first.split("@")[0] || "Board" : first;
+  return first.includes("@") ? first.split("@")[0] || t("apps.ownerLabels.board") : first;
 }
 
 function possessive(label: string): string {
-  return label.toLowerCase().endsWith("s") ? `${label}’` : `${label}’s`;
+  return label.toLowerCase().endsWith("s") ? t("apps.ownerLabels.possessiveS", { owner: label }) : t("apps.ownerLabels.possessive", { owner: label });
 }
 
 /**
@@ -49,18 +50,19 @@ export function connectionDisplayNameForOwner(
   if (connectionName.trim().toLocaleLowerCase() !== applicationName.trim().toLocaleLowerCase()) {
     return connectionName;
   }
-  return `${possessive(ownerGivenName(owner.label))} ${applicationName}`;
+  return t("apps.ownerLabels.ownedApp", { owner: possessive(ownerGivenName(owner.label)), app: applicationName });
 }
 
 /** Use the same owner naming as outbound connections, without changing OAuth client identity. */
 export function assistantConnectionDisplayName(connection: McpConnection): string {
   const clientName = connection.clientName.trim();
-  const owner = connection.user ? `${possessive(ownerGivenName(connection.user.name))} ` : "";
-  return `${owner}${clientName} connection`;
+  const owner = connection.user ? t("apps.ownerLabels.ownerPrefix", { owner: possessive(ownerGivenName(connection.user.name)) }) : "";
+  return t("apps.ownerLabels.assistantName", { owner, client: clientName });
 }
 
 export function ConnectionOwnerIdentity({ owner }: { owner: ConnectionOwnerProfile | null }) {
-  if (!owner) return <span className="text-xs text-muted-foreground">Unknown</span>;
+  const { t } = useTranslation();
+  if (!owner) return <span className="text-xs text-muted-foreground">{t("apps.ownerLabels.unknown")}</span>;
   return (
     <Identity
       name={owner.label}

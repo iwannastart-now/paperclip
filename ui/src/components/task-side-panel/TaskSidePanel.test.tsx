@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, type ReactNode } from "react";
+import { i18n } from "@/i18n";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Issue, IssueDocument } from "@paperclipai/shared";
@@ -202,6 +203,27 @@ describe("TaskSidePanel", () => {
       />
     );
   }
+
+  it("updates restored built-in tab labels on language change while retaining their tab identities", async () => {
+    const language = i18n.language;
+    try {
+      await i18n.changeLanguage("en");
+      writeTaskSidePanelState("user-1", "company-1", "task-1", {
+        state: { tabs: [taskPanelPropertiesTab(), taskPanelArtifactsTab()], activeTabId: "properties" },
+        launcherOpen: false, userInteracted: true, autoPlanHandled: false, updatedAt: 1,
+      });
+      await render(panel({ pluginPanels: [] }));
+      const properties = container.querySelector('[role="tab"]#side-panel-tab-properties');
+      expect(properties?.textContent).toContain("Properties");
+      await act(async () => { await i18n.changeLanguage("id"); });
+      expect(container.querySelector('#side-panel-tab-properties')).toBe(properties);
+      expect(properties?.textContent).toContain("Properti");
+      expect(container.querySelector('#side-panel-tab-artifacts')?.textContent).toContain("Artefak");
+      expect(container.querySelector('[role="tab"][aria-selected="true"]')?.id).toBe("side-panel-tab-properties");
+    } finally {
+      await act(async () => { await i18n.changeLanguage(language); });
+    }
+  });
 
   it.each([false, true])("owns document authoring in the resolved chat shell (coordinator: %s)", async coordinatorEnabled => {
     coordinator.enabled = coordinatorEnabled;

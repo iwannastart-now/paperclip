@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
+import { i18n } from "@/i18n";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { MemoryRouter } from "@/lib/router";
 import type { TaskChatProtocolItem, TaskChatProviderActivityItem } from "./task-chat-model";
-import { TaskChatProtocolActivityRow, TaskChatProtocolActivityDetails } from "./TaskChatProtocolActivityRow";
+import { DetailList, TaskChatProtocolActivityRow, TaskChatProtocolActivityDetails } from "./TaskChatProtocolActivityRow";
 
 describe("TaskChatProtocolActivityRow", () => {
   let container: HTMLDivElement;
@@ -32,6 +33,24 @@ describe("TaskChatProtocolActivityRow", () => {
       </MemoryRouter>,
     ));
   }
+
+  it("switches displayed detail labels without changing canonical metadata or provider values", async () => {
+    const language = i18n.language;
+    const details = [{ label: "Tool Name", value: "delete_record" }, { label: "Risk Level", value: "high" }, { label: "User Consent", value: "denied" }];
+    try {
+      await act(async () => { await i18n.changeLanguage("en"); root.render(<DetailList details={details} />); });
+      expect(container.textContent).toContain("Tool Name");
+      await act(async () => { await i18n.changeLanguage("id"); });
+      expect(container.textContent).toContain("Nama alat");
+      expect(container.textContent).toContain("Tingkat risiko");
+      expect(container.textContent).toContain("Persetujuan pengguna");
+      expect(container.textContent).toContain("delete_record");
+      expect(container.textContent).toContain("denied");
+      expect(details[0].label).toBe("Tool Name");
+    } finally {
+      await act(async () => { await i18n.changeLanguage(language); });
+    }
+  });
 
   it("renders long research results as a bounded readable list", () => {
     const item: TaskChatProviderActivityItem = {

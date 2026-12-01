@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   COMPANY_SEARCH_UPDATED_WITHIN_OPTIONS,
   ISSUE_PRIORITIES,
@@ -40,13 +41,13 @@ export interface SearchOperatorSuggestion {
 export const SEARCH_OPERATOR_QUICK_FILTERS = ["assignee:me", "is:open", "updated:>7d"] as const;
 
 export const SEARCH_OPERATOR_SUGGESTIONS: SearchOperatorSuggestion[] = [
-  { token: "status:todo", label: "Open todo tasks", description: "Filter by task status" },
-  { token: "status:blocked", label: "Blocked tasks", description: "Find blocked work" },
-  { token: "assignee:me", label: "Assigned to me", description: "Use your current board user" },
-  { token: "project:\"Paperclip App\"", label: "Project name", description: "Quote multi-word project names" },
-  { token: "label:bug", label: "Label", description: "Filter by issue label" },
-  { token: "priority:high", label: "High priority", description: "Filter by priority" },
-  { token: "updated:>7d", label: "Recently updated", description: "Updated in the last 7 days" },
+  { token: "status:todo", get label() { return t("search.operators.openTodoTasks"); }, get description() { return t("search.operators.filterByTaskStatus"); } },
+  { token: "status:blocked", get label() { return t("search.operators.blockedTasks"); }, get description() { return t("search.operators.findBlockedWork"); } },
+  { token: "assignee:me", get label() { return t("search.operators.assignedToMe"); }, get description() { return t("search.operators.useYourCurrentBoardUser"); } },
+  { token: "project:\"Paperclip App\"", get label() { return t("search.operators.projectName"); }, get description() { return t("search.operators.quoteMultiWordProjectNames"); } },
+  { token: "label:bug", get label() { return t("search.operators.label"); }, get description() { return t("search.operators.filterByIssueLabel"); } },
+  { token: "priority:high", get label() { return t("search.operators.highPriority"); }, get description() { return t("search.operators.filterByPriority"); } },
+  { token: "updated:>7d", get label() { return t("search.operators.recentlyUpdated"); }, get description() { return t("search.operators.updatedInTheLast7Days"); } },
 ];
 
 export interface SearchQueryParserContext {

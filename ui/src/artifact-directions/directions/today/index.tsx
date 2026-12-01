@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit } from "../../kit";
 import { ThreadWorkProduct } from "./ThreadWorkProduct";
 import { ThreadAttachments } from "./ThreadAttachments";
@@ -8,7 +9,7 @@ import { GalleryStack, GalleryStacks } from "./Gallery";
 export const kit: DirectionKit = {
   id: "today",
   name: "0.Today",
-  tagline: "What ships now — outlined cards on the page fill",
+  get tagline() { return t("artifactLab.copy.whatShipsNowOutlinedCardsOnThePageFill"); },
   ThreadWorkProduct,
   ThreadAttachments,
   PanelBody,

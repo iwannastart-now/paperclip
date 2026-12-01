@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AiConnectionList, AiManagedConnectionSummary, AiProvider, ToolConnection } from "@paperclipai/shared";
@@ -43,7 +44,7 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
     queryKey: listKey,
     queryFn: async ({ signal }) => {
       const result = await aiConnectionsApi.list(companyId!, undefined, { signal, fresh: true });
-      if (identity.userId && result.currentUserId !== identity.userId) throw new Error("Your account changed. Refresh your connections.");
+      if (identity.userId && result.currentUserId !== identity.userId) throw new Error(t("frontendErrors.yourAccountChangedRefreshYourConnections"));
       return result;
     },
     enabled: Boolean(companyId) && identity.settled && enabled,
@@ -63,7 +64,7 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
       if (activeScope.current !== target.scope || !identity.settled || !snapshot || !account ||
           account.companyId !== companyId || !isOwnAiAccount(account, snapshot.currentUserId) ||
           !account.canSetDefault || account.status !== "connected" || account.unavailableReason) {
-        throw new Error("This account is unavailable as your default. Refresh or reconnect it, then try again.");
+        throw new Error(t("frontendErrors.thisAccountIsUnavailableAsYourDefaultRefreshOrReconnectItThenTryAgain"));
       }
       if (!account.isDefault) await aiConnectionsApi.setDefault(account.companyId, account.grantId);
     },
@@ -72,13 +73,13 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
       if (activeScope.current !== target.scope) return;
       const saved = client.getQueryData<AiConnectionList>(listKey)?.connections.find(account => account.grantId === target.account.grantId);
       toast?.pushToast(saved?.isDefault
-        ? { tone: "success", title: `${target.account.name} is now your ${AI_PROVIDERS[target.account.provider].name} default` }
-        : { tone: "info", title: `Your ${AI_PROVIDERS[target.account.provider].name} default was updated`, body: "The latest saved selection is shown in Connectors." });
+        ? { tone: "success", title: t("lastDynamic.text8", { value0: target.account.name, value1: AI_PROVIDERS[target.account.provider].name }) }
+        : { tone: "info", title: t("lastDynamic.text9", { value0: AI_PROVIDERS[target.account.provider].name }), body: t("remainingMetadata.theLatestSavedSelectionIsShownInConnectors") });
     },
     onError: (error, target) => {
       if (activeScope.current !== target.scope) return;
-      toast?.pushToast({ tone: "error", title: `Couldn’t change your ${AI_PROVIDERS[target.account.provider].name} default`,
-        body: describeError(error).body, action: { label: "Retry", onClick: () => choose(target.account, true, target.scope) } });
+      toast?.pushToast({ tone: "error", title: t("runtimeGuidance.dynamic.couldnTChangeYourValue0Default", { value0: AI_PROVIDERS[target.account.provider].name }),
+        body: describeError(error).body, action: { label: t("common.query.retry"), onClick: () => choose(target.account, true, target.scope) } });
     },
   });
   function choose(account: AiManagedConnectionSummary, retry = false, targetScope = scope) {

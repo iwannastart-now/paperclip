@@ -347,7 +347,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.cases")}
           description={t("settings.experimental.durableWorkProductsBlogPostsTweetStormsThatTasksCreateAndIterateOnAddsbc48f0")}
-          footnote="Turning Cases off hides the tab and blocks the case API; existing case data is kept."
+          footnote={t("remainingAttributes.turningCasesOffHidesTheTabAndBlocksTheCaseAPIExistingCaseDataIsKept")}
           checked={enableCases}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableCases: checked })}
           disabled={toggleMutation.isPending}
@@ -359,7 +359,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.chatConnectors")}
           description={t("settings.experimental.connectAgentsToSlackDiscordMicrosoftTeamsAndTelegramConversations")}
-          footnote="Turning this off hides experimental chat setup and connected-task controls. Existing chat connections keep running. AgentMail, GitHub review bots, and tool connectors are controlled separately."
+          footnote={t("remainingAttributes.turningThisOffHidesExperimentalChatSetupAndConnectedTaskControlsExistie2e5d5")}
           checked={enableChatConnectors}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableChatConnectors: checked })}
           disabled={toggleMutation.isPending}
@@ -371,7 +371,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.combinedInboxTaskList")}
           description={t("settings.experimental.inTheClassicWorkspaceFoldInboxIntoTasksOneTasksRowCarriesTheUnreadBadgf34da2")}
-          footnote="Coordinator always includes personal views in Tasks. For Classic, turning this off restores its separate Inbox. No data changes."
+          footnote={t("remainingAttributes.coordinatorAlwaysIncludesPersonalViewsInTasksForClassicTurningThisOffR12cfd6")}
           checked={experimentalQuery.data?.enableCombinedInboxTasks ?? false}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableCombinedInboxTasks: checked })}
           disabled={toggleMutation.isPending}
@@ -396,7 +396,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.commandCtrlEnterToSubmit")}
           description={t("settings.experimental.restoreThePreviousKeyboardShortcutForTaskRepliesAndNewTasksCommandCtrl44385d")}
-          footnote="Off by default: Enter submits, and Shift+Enter adds a new line."
+          footnote={t("remainingAttributes.offByDefaultEnterSubmitsAndShiftEnterAddsANewLine")}
           checked={experimentalQuery.data?.enableLegacyComposerSubmit === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableLegacyComposerSubmit: checked })}
           disabled={toggleMutation.isPending}
@@ -487,7 +487,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.githubReviewBots")}
           description={t("settings.experimental.connectAgentsToGitHubWithTheirOwnAppIdentityToReviewPullRequestsAndRespondToIssues")}
-          footnote="Independent of Chat connectors. Turning this off hides setup and management; existing bots keep running. GitHub tool connections stay available."
+          footnote={t("remainingAttributes.independentOfChatConnectorsTurningThisOffHidesSetupAndManagementExistia97798")}
           checked={experimentalQuery.data?.enableGitHubReviewBots === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableGitHubReviewBots: checked })}
           disabled={toggleMutation.isPending}
@@ -499,7 +499,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.googleWorkspaceConnectorPaperclip")}
           description={t("settings.experimental.showTheBuiltInGoogleWorkspaceConnectorForGmailDriveAndCalendarWhileGooea1f0c")}
-          footnote="Off by default. While off, Google apps are offered through Composio and Arcade instead, and the built-in connector cannot be set up or run."
+          footnote={t("remainingAttributes.offByDefaultWhileOffGoogleAppsAreOfferedThroughComposioAndArcadeInstea8e9e78")}
           checked={experimentalQuery.data?.enableGoogleWorkspaceConnector === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableGoogleWorkspaceConnector: checked })}
           disabled={toggleMutation.isPending}
@@ -511,7 +511,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.grokBot")}
           description={t("settings.experimental.connectAnExistingGrokBotAsAnAgentVerifyRoutineDeliveryAndAnAuthenticatf71382")}
-          footnote="Requires Assistant connections (MCP), Paperclip Runner, and authenticated public HTTPS. Usage is not reported. Turning this off blocks Grok calls and new dispatch."
+          footnote={t("remainingAttributes.requiresAssistantConnectionsMCPPaperclipRunnerAndAuthenticatedPublicHT5ebc0c")}
           checked={experimentalQuery.data?.enableGrokBot === true}
           onCheckedChange={checked => toggleMutation.mutate({ enableGrokBot: checked })}
           disabled={toggleMutation.isPending}
@@ -523,7 +523,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.memoryConnectors")}
           description={t("settings.experimental.connectMem0ZepSupermemoryCogneeAndHonchoForLongTermMemoryAndContext")}
-          footnote="Turning this off hides setup for these connectors. Existing connections keep running."
+          footnote={t("remainingAttributes.turningThisOffHidesSetupForTheseConnectorsExistingConnectionsKeepRunning")}
           checked={experimentalQuery.data?.enableMemoryConnectors === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableMemoryConnectors: checked })}
           disabled={toggleMutation.isPending}
@@ -535,7 +535,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.musePersonalAgent")}
           description={t("settings.experimental.connectYourPersonalMetaMusePairItDetectItsReceiverAndVerifyAnIndependee4cf5b")}
-          footnote="Requires Paperclip Runner and an authenticated instance with a public HTTPS URL. Turning this off blocks new work; cleanup and stop evidence remain available. Provider usage and cost are unavailable."
+          footnote={t("remainingAttributes.requiresPaperclipRunnerAndAnAuthenticatedInstanceWithAPublicHTTPSURLTu1ab6c5")}
           checked={experimentalQuery.data?.enableMuse === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableMuse: checked })}
           disabled={toggleMutation.isPending}
@@ -547,7 +547,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.openaiDot")}
           description={t("settings.experimental.addOpenAIDotAsAStandaloneAgentChoicePairYourDotAndVerifyEventDeliveryBeforeAssigningWork")}
-          footnote="Requires Assistant connections (MCP) and an authenticated instance with a public HTTPS URL. Turning this off blocks Dot calls and new work; saved connections are kept."
+          footnote={t("remainingAttributes.requiresAssistantConnectionsMCPAndAnAuthenticatedInstanceWithAPublicHT0576d2")}
           checked={experimentalQuery.data?.enableOpenAiDot === true}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableOpenAiDot: checked })}
           disabled={toggleMutation.isPending}
@@ -586,7 +586,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.statusCards")}
           description={t("settings.experimental.enableTheExperimentalSharedStatusCardBoardAndItsGatedAPIExistingCardDa093bb4")}
-          footnote="Enabling Status Cards also enables Summaries."
+          footnote={t("remainingAttributes.enablingStatusCardsAlsoEnablesSummaries")}
           checked={enableStatusCards}
           onCheckedChange={(checked) =>
             toggleMutation.mutate(
@@ -604,7 +604,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.streamlinedUI")}
           description={t("settings.experimental.useTheSimplifiedMainSidebarSharedTasksAndInboxPresentationFocusedTaskDe50f2c")}
-          footnote="Turning this off restores the legacy shell and navigation. Task and page data are unchanged."
+          footnote={t("remainingAttributes.turningThisOffRestoresTheLegacyShellAndNavigationTaskAndPageDataAreUnchanged")}
           checked={enableStreamlinedUi}
           onCheckedChange={(checked) => toggleMutation.mutate({ enableStreamlinedUi: checked })}
           disabled={toggleMutation.isPending}
@@ -616,7 +616,7 @@ export function InstanceExperimentalSettings() {
         <ExperimentalToggleCard
           title={t("settings.experimental.summaries")}
           description={t("settings.experimental.showSummarizerGeneratedStatusSlotsOnProjectAndWorkspacePagesWithOnDema928541")}
-          footnote="Status Cards requires Summaries. Disabling Summaries also disables Status Cards."
+          footnote={t("remainingAttributes.statusCardsRequiresSummariesDisablingSummariesAlsoDisablesStatusCards")}
           checked={enableSummaries}
           onCheckedChange={(checked) =>
             toggleMutation.mutate(
@@ -803,7 +803,7 @@ export function InstanceExperimentalSettings() {
           <ExperimentalToggleCard
             title={t("settings.experimental.classicTaskInterface")}
             description={t("settings.experimental.restoresThePreviousTaskDetailPageThePageLevelHeaderWithInlineDescripti60f573")}
-            footnote="Switching takes effect immediately. No task data is affected."
+            footnote={t("remainingAttributes.switchingTakesEffectImmediatelyNoTaskDataIsAffected")}
             checked={enableClassicTaskInterface}
             onCheckedChange={(checked) =>
               toggleMutation.mutate({ enableClassicTaskInterface: checked })

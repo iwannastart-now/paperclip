@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n";
 import { Play } from "lucide-react";
 import type { CSSProperties } from "react";
 import sheet from "./assets/sheet-preview.svg";
@@ -64,6 +65,7 @@ function BarsGlyph() {
 }
 
 function Glyph({ subject }: { subject: ArtifactSubject }) {
+  useTranslation();
   const glyph = glyphOf(subject);
   if (glyph === "bars") return <BarsGlyph />;
   const Icon = glyph;
@@ -82,6 +84,7 @@ const LABEL: CSSProperties = {
 };
 
 export function IconSheet({ subject, play = false }: { subject: ArtifactSubject; play?: boolean }) {
+  useTranslation();
   return (
     <div className="artifact-sheet relative shrink-0 overflow-clip" data-artifact-sheet="icon">
       <Paper />

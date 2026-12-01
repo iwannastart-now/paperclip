@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { SetIssueTitle } from "@paperclipai/shared";
 import { ISSUE_SUMMARIES_MAX_IDS } from "@paperclipai/shared";
 import type { IssueSummary } from "@paperclipai/shared";
@@ -290,7 +291,7 @@ export const issuesApi = {
     return api.get<InboxMineSnapshot>(path, { ...options, cache: "no-store" });
   },
   summaries: async (companyId: string, issueIds: readonly string[], options?: RequestOptions): Promise<IssueSummary[]> => {
-    if (issueIds.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error("Too many issue summary IDs");
+    if (issueIds.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error(t("frontendErrors.tooManyIssueSummaryIDs"));
     const ids = [...new Set(issueIds.map((id) => id.trim().toLowerCase()))].sort();
     if (ids.length === 0) return [];
     const params = new URLSearchParams({ ids: ids.join(",") });
@@ -564,7 +565,7 @@ export const issuesApi = {
   interruptLatestQueuedComments: async (id: string, expectedTargetRunId: string | null): Promise<IssueQueuedCommentQueue> => {
     const queue = await issuesApi.getQueuedComments(id);
     if (!queue.queueId || (queue.targetRunId && queue.targetRunId !== expectedTargetRunId)) {
-      throw new Error("The queued messages changed. Refresh and try again.");
+      throw new Error(t("frontendErrors.theQueuedMessagesChangedRefreshAndTryAgain"));
     }
     return issuesApi.interruptQueuedComments(id, {
       queueId: queue.queueId, revision: queue.revision, targetRunId: queue.targetRunId,

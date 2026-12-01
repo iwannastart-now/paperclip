@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import type { SourceTrustMetadata } from "@paperclipai/shared";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -14,13 +15,14 @@ export function SourceTrustBadge({
   artifactLabel?: "comment" | "document" | "work product" | "content";
   className?: string;
 }) {
+  const { t } = useTranslation();
   const label = sourceTrustLabel(sourceTrust);
   if (!label) return null;
 
   const promoted = sourceTrust?.disposition === "promoted";
   const tooltip = promoted
-    ? `Promoted from low-trust${sourceTrust.promotedAt ? ` on ${new Date(sourceTrust.promotedAt).toLocaleString()}` : ""}.`
-    : `Authored by a low-trust review agent. Raw ${artifactLabel} is not auto-shared with higher-trust agents.`;
+    ? t("lastDynamic.text11", { value0: sourceTrust.promotedAt ? t("lastUi.promotedOn", { date: new Date(sourceTrust.promotedAt).toLocaleString() }) : "" })
+    : t("lastDynamic.text12", { value0: t("lastUi.artifactLabel." + artifactLabel, { defaultValue: artifactLabel }) });
 
   return (
     <Tooltip>

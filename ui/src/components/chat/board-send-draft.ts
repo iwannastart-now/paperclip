@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   CHAT_PUBLICATION_STATES,
   type ChatPublicationSummary,
@@ -119,7 +120,7 @@ export function readBoardSendDraft(key: string): RetainedBoardSend | null {
         value.publication.attempts < 0))
   )
     throw new Error(
-      "Saved channel delivery identity could not be read. Check Activity before starting another send.",
+      t("finalCopy.savedChannelDeliveryIdentityCouldNotBeReadCheckActivityBeforeStartingAnotherSend"),
     );
   return value as RetainedBoardSend;
 }

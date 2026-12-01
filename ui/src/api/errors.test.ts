@@ -189,3 +189,22 @@ describe("parseRetryAfter", () => {
     expect(parseRetryAfter(null)).toBeNull();
   });
 });
+
+it("localizes fallback copy while preserving a readable server message", async () => {
+  const { i18n } = await import("@/i18n");
+  const previousLanguage = i18n.language;
+  try {
+    await i18n.changeLanguage("id");
+    expect(describeError({ status: 403 })).toMatchObject({
+      title: "Tidak diizinkan",
+      body: "Anda tidak memiliki izin untuk melakukan tindakan itu.",
+      retryable: false,
+    });
+    expect(describeError({ status: 403, body: { message: "A provider explanation." } }).body)
+      .toBe("A provider explanation.");
+    await i18n.changeLanguage("en");
+    expect(describeError({ status: 403 }).title).toBe("Not allowed");
+  } finally {
+    await i18n.changeLanguage(previousLanguage);
+  }
+});

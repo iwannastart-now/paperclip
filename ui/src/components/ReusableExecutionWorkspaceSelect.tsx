@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import {
@@ -28,7 +29,7 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
   value,
   workspaces,
   onValueChange,
-  placeholder = "Choose an existing workspace",
+  placeholder = t("finalCopy.chooseAnExistingWorkspace"),
   loading = false,
   error = false,
   disabled = false,
@@ -36,7 +37,8 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
   triggerClassName,
   disablePortal,
 }: ReusableExecutionWorkspaceSelectProps<TWorkspace>) {
-  const groups = useMemo(() => buildReusableExecutionWorkspaceOptionGroups(workspaces), [workspaces]);
+  const { t } = useTranslation();
+  const groups = useMemo(() => buildReusableExecutionWorkspaceOptionGroups(workspaces), [workspaces, t]);
 
   return (
     <SearchableSelect<string, ReusableWorkspaceOption<TWorkspace>>
@@ -44,9 +46,9 @@ export function ReusableExecutionWorkspaceSelect<TWorkspace extends ReusableExec
       groups={groups}
       onValueChange={onValueChange}
       placeholder={placeholder}
-      searchPlaceholder="Search workspaces..."
-      emptyMessage={error ? "Workspaces failed to load." : "No matching workspaces."}
-      loadingMessage="Loading workspaces..."
+      searchPlaceholder={t("issues.properties.searchWorkspaces")}
+      emptyMessage={error ? t("remainingUi.workspacesFailedToLoad") : t("issues.properties.noMatchingWorkspaces")}
+      loadingMessage={t("issues.properties.loadingWorkspaces")}
       loading={loading}
       disabled={disabled}
       className={className}

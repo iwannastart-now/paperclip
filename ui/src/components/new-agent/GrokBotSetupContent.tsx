@@ -92,7 +92,7 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
       <div className="flex items-center gap-2"><Button variant="ghost" onClick={p.onBack} disabled={p.busy}>{t("common.back")}</Button><Button variant="ghost" onClick={p.onExit} disabled={p.busy}>{t("agents.grokSetup.saveExit")}</Button></div>
-      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>{t("agents.grokSetup.reviewApproval")}</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? "Saving…" : ready ? t("agents.grokSetup.done") : p.step === 3 ? pending ? t("agents.grokSetup.waitingForReply") : replied ? t("agents.grokSetup.finishingSetup") : t("agents.grokSetup.verifyConnection") : t("agents.grokSetup.continue")}</Button>}
+      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>{t("agents.grokSetup.reviewApproval")}</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? t("agents.advanced.saving") : ready ? t("agents.grokSetup.done") : p.step === 3 ? pending ? t("agents.grokSetup.waitingForReply") : replied ? t("agents.grokSetup.finishingSetup") : t("agents.grokSetup.verifyConnection") : t("agents.grokSetup.continue")}</Button>}
     </div>
   </>;
 }

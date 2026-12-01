@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   SMOKE_RUN_STEP_PATHS,
   type SmokeRun,
@@ -19,13 +20,13 @@ import {
  */
 
 export const SMOKE_PATH_LABELS: Record<SmokeRunStepPath, { title: string; detail: string }> = {
-  P1: { title: "Remote HTTP · OAuth", detail: "HTTP MCP fixture behind the fake OAuth provider" },
-  P2: { title: "Remote HTTP · API key", detail: "HTTP MCP fixture with a static bearer key" },
-  P3: { title: "Local stdio (template)", detail: "stdio fixture via the runtime supervisor" },
-  P4: { title: "Plugin integration", detail: "plugin-provided catalog entry + install flow" },
-  P5: { title: "Paste-a-config import", detail: "prosumer import via Advanced setup" },
-  P6: { title: "Token broker / gateway", detail: "run-scoped connection token, TTL + scope checks" },
-  P7: { title: "Governance surfaces", detail: "profiles, ask-first rules, quarantine" },
+  P1: { title: "Remote HTTP · OAuth", get detail() { return t("smokeMatrix.details.httpMCPFixtureBehindTheFakeOAuthProvider"); } },
+  P2: { get title() { return t("remainingMetadata.remoteHTTPAPIKey"); }, get detail() { return t("smokeMatrix.details.httpMCPFixtureWithAStaticBearerKey"); } },
+  P3: { get title() { return t("remainingMetadata.localStdioTemplate"); }, get detail() { return t("smokeMatrix.details.stdioFixtureViaTheRuntimeSupervisor"); } },
+  P4: { get title() { return t("remainingMetadata.pluginIntegration"); }, get detail() { return t("smokeMatrix.details.pluginProvidedCatalogEntryInstallFlow"); } },
+  P5: { get title() { return t("remainingMetadata.pasteAConfigImport"); }, get detail() { return t("smokeMatrix.details.prosumerImportViaAdvancedSetup"); } },
+  P6: { get title() { return t("remainingMetadata.tokenBrokerGateway"); }, get detail() { return t("smokeMatrix.details.runScopedConnectionTokenTTLScopeChecks"); } },
+  P7: { get title() { return t("remainingMetadata.governanceSurfaces"); }, get detail() { return t("smokeMatrix.details.profilesAskFirstRulesQuarantine"); } },
 };
 
 export interface LifecycleStage {
@@ -37,14 +38,14 @@ export interface LifecycleStage {
 
 /** The PAP-12373 governed lifecycle, in order (plan §3). */
 export const LIFECYCLE_STAGES: LifecycleStage[] = [
-  { key: "connect", label: "Connect", match: ["connect", "oauth", "login", "auth"] },
-  { key: "discover", label: "Discover catalog", match: ["discover", "catalog", "list-tools"] },
-  { key: "read", label: "Allowed read", match: ["read", "allowed"] },
-  { key: "write", label: "Ask-first write", match: ["write", "approve", "ask-first", "askfirst", "review"] },
-  { key: "deny", label: "Denied call", match: ["deny", "denied", "block", "forbidden"] },
-  { key: "quarantine", label: "Schema-change quarantine", match: ["quarantine", "schema"] },
-  { key: "revoke", label: "Revoke", match: ["revoke"] },
-  { key: "audit", label: "Audit evidence", match: ["audit", "activity", "evidence"] },
+  { key: "connect", get label() { return t("agents.newSetup.connect"); }, match: ["connect", "oauth", "login", "auth"] },
+  { key: "discover", get label() { return t("remainingMetadata.discoverCatalog"); }, match: ["discover", "catalog", "list-tools"] },
+  { key: "read", get label() { return t("remainingMetadata.allowedRead"); }, match: ["read", "allowed"] },
+  { key: "write", get label() { return t("remainingMetadata.askFirstWrite"); }, match: ["write", "approve", "ask-first", "askfirst", "review"] },
+  { key: "deny", get label() { return t("remainingMetadata.deniedCall"); }, match: ["deny", "denied", "block", "forbidden"] },
+  { key: "quarantine", get label() { return t("remainingMetadata.schemaChangeQuarantine"); }, match: ["quarantine", "schema"] },
+  { key: "revoke", get label() { return t("agents.detail.revoke"); }, match: ["revoke"] },
+  { key: "audit", get label() { return t("remainingMetadata.auditEvidence"); }, match: ["audit", "activity", "evidence"] },
 ];
 
 /** Fold a free-form scenario step onto a canonical lifecycle stage, or null. */

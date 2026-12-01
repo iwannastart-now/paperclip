@@ -39,7 +39,7 @@ export function ProjectRepositories({ project }: { project: Project }) {
       {save.status === "error" && <p role="alert" className="mr-auto text-sm text-destructive">{describeError(save.error).body}</p>}
       {save.isSuccess && <span role="status" className="mr-auto text-sm text-muted-foreground">{t("projects.repositories.changesSaved")}</span>}
       {draft && <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => { setDraft(null); save.reset(); }}>{t("projects.repositories.discardChanges")}</Button>}
-      <Button type="button" disabled={!draft || save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : t("projects.repositories.saveChanges")}</Button>
+      <Button type="button" disabled={!draft || save.isPending} onClick={() => save.mutate()}>{save.isPending ? t("agents.advanced.saving") : t("projects.repositories.saveChanges")}</Button>
     </div>
     <Dialog open={connecting} onOpenChange={setConnecting}><DialogContent showCloseButton={false} aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto sm:max-w-2xl">
       <DialogTitle className="sr-only">{t("projects.repositories.connectGitHub")}</DialogTitle>

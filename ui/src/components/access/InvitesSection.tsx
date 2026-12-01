@@ -233,7 +233,7 @@ export function InvitesSection() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={() => createInviteMutation.mutate()} disabled={createInviteMutation.isPending}>
-            {createInviteMutation.isPending ? "Creating…" : t("settings.invites.createInvite")}
+            {createInviteMutation.isPending ? t("apps.gateways.creating") : t("settings.invites.createInvite")}
           </Button>
           <span className="text-sm text-muted-foreground">{t("settings.invites.inviteHistoryBelowKeepsTheAuditTrail")}</span>
         </div>

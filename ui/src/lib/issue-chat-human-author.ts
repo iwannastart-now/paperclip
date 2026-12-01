@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { CompanyUserProfile } from "./company-members";
 
 /** Task messages load uploaded Paperclip avatars automatically, never remote URLs. */
@@ -17,7 +18,7 @@ export function resolveIssueChatHumanAuthor(args: {
   return {
     isCurrentUser,
     authorName: profile?.label?.trim() || authorName?.trim() ||
-      (authorUserId === "local-board" ? "Board" : isCurrentUser ? "You" : "User"),
+      (authorUserId === "local-board" ? t("activity.card.board") : isCurrentUser ? t("activity.verbs.you") : t("activity.auditMore.user")),
     avatarUrl: profile?.image ?? null,
   };
 }

@@ -1547,7 +1547,7 @@ function Setup({
                           Boolean(connectionAdapter && !connection)
                         }
                       >
-                        {saving ? "Saving…" : t("agents.newSetup.finishSetup")}
+                        {saving ? t("agents.advanced.saving") : t("agents.newSetup.finishSetup")}
                         <Check className="size-4" />
                       </Button>}
                     </div>

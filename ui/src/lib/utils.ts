@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { deriveAgentUrlKey, deriveProjectUrlKey, normalizeProjectUrlKey, hasNonAsciiContent } from "@paperclipai/shared";
@@ -52,7 +53,7 @@ export function formatNumber(n: number, options?: Intl.NumberFormatOptions): str
  */
 export function formatProjectBudget(budget: { amountCents: number; windowKind: string }): string {
   const amount = formatCents(budget.amountCents);
-  return budget.windowKind === "calendar_month_utc" ? `${amount}/mo` : amount;
+  return budget.windowKind === "calendar_month_utc" ? t("relativeCopy.monthlyAmount", { amount }) : amount;
 }
 
 export function formatDate(date: Date | string): string {
@@ -88,13 +89,13 @@ export function relativeTime(date: Date | string): string {
   const now = Date.now();
   const then = new Date(date).getTime();
   const diffSec = Math.round((now - then) / 1000);
-  if (diffSec < 60) return "just now";
+  if (diffSec < 60) return t("relativeCopy.justNow");
   const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return t("relativeCopy.minutesAgo", { value: diffMin });
   const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return t("relativeCopy.hoursAgo", { value: diffHr });
   const diffDay = Math.round(diffHr / 24);
-  if (diffDay < 30) return `${diffDay}d ago`;
+  if (diffDay < 30) return t("relativeCopy.daysAgo", { value: diffDay });
   return formatDate(date);
 }
 
@@ -116,11 +117,11 @@ export function formatDurationMs(ms: number): string {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
   if (hours < 24) {
-    return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+    return remainingMinutes > 0 ? t("relativeCopy.hoursMinutes", { hours, minutes: remainingMinutes }) : t("relativeCopy.hours", { hours });
   }
   const days = Math.floor(hours / 24);
   const remainingHours = hours % 24;
-  return remainingHours > 0 ? `${days}d ${remainingHours}h` : `${days}d`;
+  return remainingHours > 0 ? t("relativeCopy.daysHours", { days, hours: remainingHours }) : t("relativeCopy.days", { days });
 }
 
 /** Map a raw provider slug to a display-friendly name. */
@@ -140,12 +141,12 @@ export function providerDisplayName(provider: string): string {
 
 export function billingTypeDisplayName(billingType: BillingType): string {
   const map: Record<BillingType, string> = {
-    metered_api: "Metered API",
-    subscription_included: "Subscription",
-    subscription_overage: "Subscription overage",
-    credits: "Credits",
-    fixed: "Fixed",
-    unknown: "Unknown",
+    metered_api: t("costs.labels.meteredAPI"),
+    subscription_included: t("costs.labels.subscription"),
+    subscription_overage: t("costs.labels.subscriptionOverage"),
+    credits: t("costs.labels.credits"),
+    fixed: t("costs.labels.fixed"),
+    unknown: t("costs.labels.unknown"),
   };
   return map[billingType];
 }
@@ -235,26 +236,26 @@ export function visibleRunCostUsd(
 
 export function financeEventKindDisplayName(eventKind: FinanceEventKind): string {
   const map: Record<FinanceEventKind, string> = {
-    inference_charge: "Inference charge",
-    platform_fee: "Platform fee",
-    credit_purchase: "Credit purchase",
-    credit_refund: "Credit refund",
-    credit_expiry: "Credit expiry",
-    byok_fee: "BYOK fee",
-    gateway_overhead: "Gateway overhead",
-    log_storage_charge: "Log storage",
-    logpush_charge: "Logpush",
-    provisioned_capacity_charge: "Provisioned capacity",
-    training_charge: "Training",
-    custom_model_import_charge: "Custom model import",
-    custom_model_storage_charge: "Custom model storage",
-    manual_adjustment: "Manual adjustment",
+    inference_charge: t("costs.labels.inferenceCharge"),
+    platform_fee: t("costs.labels.platformFee"),
+    credit_purchase: t("costs.labels.creditPurchase"),
+    credit_refund: t("costs.labels.creditRefund"),
+    credit_expiry: t("costs.labels.creditExpiry"),
+    byok_fee: t("costs.labels.byokFee"),
+    gateway_overhead: t("costs.labels.gatewayOverhead"),
+    log_storage_charge: t("costs.labels.logStorage"),
+    logpush_charge: t("costs.labels.logpush"),
+    provisioned_capacity_charge: t("costs.labels.provisionedCapacity"),
+    training_charge: t("costs.labels.training"),
+    custom_model_import_charge: t("costs.labels.customModelImport"),
+    custom_model_storage_charge: t("costs.labels.customModelStorage"),
+    manual_adjustment: t("costs.labels.manualAdjustment"),
   };
   return map[eventKind];
 }
 
 export function financeDirectionDisplayName(direction: FinanceDirection): string {
-  return direction === "credit" ? "Credit" : "Debit";
+  return direction === "credit" ? t("costs.labels.credit") : t("costs.labels.debit");
 }
 
 /** Build an issue URL using the human-readable identifier when available. */

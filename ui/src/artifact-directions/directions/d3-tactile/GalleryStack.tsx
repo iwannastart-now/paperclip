@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { LabGroup } from "../../kit";
 import { countLabel, daysOf, reviewCountOf } from "./gallery-model";
 import { GalleryItem } from "./GalleryItem";
@@ -21,6 +22,7 @@ import { StateFlag } from "./StateFlag";
  */
 
 function Summary({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   const review = reviewCountOf(group.artifacts);
   return (
     <header className="flex items-end gap-5">
@@ -42,9 +44,9 @@ function Summary({ group }: { group: LabGroup }) {
             <span className="font-mono text-(length:--tac-mono-scale)">{group.count}</span> {countLabel(group.count)}
           </span>
           <span>
-            Updated <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
+            {t("agents.workPanels.updated")} <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
           </span>
-          {review > 0 ? <span className="sr-only">{review} to review</span> : null}
+          {review > 0 ? <span className="sr-only">{review} {t("artifactLab.toReview")}</span> : null}
         </p>
         <KindTally artifacts={group.artifacts} className="flex flex-wrap items-baseline gap-y-0.5 text-xs leading-4 text-(--tac-meta)" />
       </div>
@@ -53,8 +55,9 @@ function Summary({ group }: { group: LabGroup }) {
 }
 
 export function GalleryStack({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   const days = daysOf(group.artifacts);
-  if (group.artifacts.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">No artifacts in this stack match the current filters.</p>;
+  if (group.artifacts.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">{t("artifactLab.noArtifactsInThisStackMatchTheCurrentFilters")}</p>;
   return (
     <div className="flex flex-col gap-7 pt-1">
       <Summary group={group} />

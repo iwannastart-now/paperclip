@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { MouseEvent, ReactNode } from "react";
 import { FileCode2, FolderOpen } from "lucide-react";
 import { useLocation } from "@/lib/router";
@@ -29,6 +30,7 @@ export function WorkspaceFileLink({
   showIcon = true,
   title,
 }: WorkspaceFileLinkProps) {
+  const { t } = useTranslation();
   const viewer = useFileViewer();
   const location = useLocation();
   const display = typeof label !== "undefined" ? label : formatWorkspaceFileRefDisplay(workspaceFileRef);
@@ -38,11 +40,11 @@ export function WorkspaceFileLink({
     ? ` line ${workspaceFileRef.line}${workspaceFileRef.column ? ` column ${workspaceFileRef.column}` : ""}`
     : "";
   const ariaLabel = canOpen
-    ? `Open ${workspaceFileRef.path}${lineSuffix} in the ${isDirectory ? "workspace browser" : "file viewer"}`
-    : `Workspace ${isDirectory ? "folder" : "file"} ${workspaceFileRef.path}${lineSuffix}`;
+    ? t("lastDynamic.text5", { value0: workspaceFileRef.path, value1: lineSuffix, value2: isDirectory ? t("remainingUi.workspaceBrowser") : t("remainingUi.fileViewer") })
+    : t("lastDynamic.text6", { value0: isDirectory ? t("lastUi.folder") : t("lastUi.file"), value1: workspaceFileRef.path, value2: lineSuffix });
   const tooltip = title ?? (canOpen
-    ? `Open ${workspaceFileRef.path}${lineSuffix} in the ${isDirectory ? "workspace browser" : "file viewer"}`
-    : `Workspace ${isDirectory ? "folder" : "file"} ${workspaceFileRef.path}${lineSuffix}`);
+    ? t("lastDynamic.text5", { value0: workspaceFileRef.path, value1: lineSuffix, value2: isDirectory ? t("remainingUi.workspaceBrowser") : t("remainingUi.fileViewer") })
+    : t("lastDynamic.text6", { value0: isDirectory ? t("lastUi.folder") : t("lastUi.file"), value1: workspaceFileRef.path, value2: lineSuffix }));
 
   const deepLinkSearch = isDirectory
     ? writeFolderViewerStateToSearch(location.search, {

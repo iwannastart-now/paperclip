@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ function FilmStrip() {
 }
 
 export function Print({ artifact, size, player = false }: { artifact: LabArtifact; size: ObjectSize; /** PANEL — a video plays in place. */ player?: boolean }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const aspect = clamp(artifact.aspect ?? 4 / 3, 0.75, 1.9);
   const video = artifact.kind === "video";
@@ -63,7 +65,7 @@ export function Print({ artifact, size, player = false }: { artifact: LabArtifac
               controls
               playsInline
               preload="metadata"
-              aria-label={`Video: ${artifact.title}`}
+              aria-label={t("artifactLab.dynamic.videoValue0", { value0: artifact.title })}
               className="absolute inset-0 block size-full bg-(--tac-film) object-cover"
             />
           ) : blank ? (

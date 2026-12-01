@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ export function GalleryPreview({
   /** Sizing; the plate's 18:11 at the width of its container by default. */
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const kind = failed ? "facts" : previewKind(artifact);
   const cell = scale === "cell";
@@ -90,7 +92,7 @@ export function GalleryPreview({
           )}
         </span>
       ) : (
-        <Facts artifact={artifact} cell={cell} note={failed ? "No preview" : undefined} />
+        <Facts artifact={artifact} cell={cell} note={failed ? t("artifactLab.copy.noPreview") : undefined} />
       )}
       {state ? <StateMarker review={artifact.review} on="corner" /> : null}
     </div>

@@ -2093,7 +2093,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         disabled={testingEnvironmentId === environment.id}
                       >
                         {testingEnvironmentId === environment.id
-                          ? "Testing..."
+                          ? t("environmentActions.testing")
                           : environment.driver === "ssh"
                             ? t("settings.environments.testConnection")
                             : t("settings.environments.testProvider")}
@@ -2210,7 +2210,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               onClick={() => managedEnvironmentEnvVarsMutation.mutate(flushEnvironmentForm().envVars)}
               disabled={managedEnvironmentEnvVarsMutation.isPending}
             >
-              {managedEnvironmentEnvVarsMutation.isPending ? "Saving..." : t("settings.environments.saveEnvironmentVariables")}
+              {managedEnvironmentEnvVarsMutation.isPending ? t("environmentActions.saving") : t("settings.environments.saveEnvironmentVariables")}
             </Button>
           </div>
         </div>
@@ -2512,7 +2512,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 onClick={() => draftEnvironmentProbeMutation.mutate(flushEnvironmentForm())}
                 disabled={draftEnvironmentProbeMutation.isPending || !environmentFormValid}
               >
-                {draftEnvironmentProbeMutation.isPending ? "Testing..." : t("settings.environments.test")}
+                {draftEnvironmentProbeMutation.isPending ? t("environmentActions.testing") : t("settings.environments.test")}
               </Button>
             ) : null}
             <Button
@@ -2521,8 +2521,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             >
               {environmentMutation.isPending
                 ? editingEnvironmentId
-                  ? "Saving..."
-                  : "Creating..."
+                  ? t("environmentActions.saving")
+                  : t("environmentActions.creating")
                 : editingEnvironmentId
                   ? t("settings.environments.saveEnvironment")
                   : t("settings.environments.createEnvironment")}
@@ -2654,7 +2654,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     }}
                   >
                     {deleteEnvironmentMutation.isPending
-                      ? "Deleting..."
+                      ? t("environmentActions.deleting")
                       : reusableLeaseOnlyBlock && deleteBlastRadius
                         ? t("settings.environmentDetails.destroyAndDelete", { count: deleteBlastRadius.reusableSandboxLeaseCount })
                         : t("settings.environments.deleteEnvironment")}

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,13 +20,13 @@ import { SingleTile, StackTile } from "./Tile";
 type Filter = "tasks" | "all" | MediaKind;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "tasks", label: "Tasks" },
-  { id: "all", label: "All files" },
-  { id: "image", label: "Images" },
-  { id: "video", label: "Videos" },
-  { id: "document", label: "Documents" },
-  { id: "text", label: "Text" },
-  { id: "file", label: "Files" },
+  { id: "tasks", get label() { return t("artifactLab.copy.tasks"); } },
+  { id: "all", get label() { return t("artifactLab.copy.allFiles"); } },
+  { id: "image", get label() { return t("artifactLab.copy.images"); } },
+  { id: "video", get label() { return t("artifactLab.copy.videos"); } },
+  { id: "document", get label() { return t("artifactLab.copy.documents"); } },
+  { id: "text", get label() { return t("artifactLab.copy.text"); } },
+  { id: "file", get label() { return t("artifactLab.copy.files"); } },
 ];
 
 const newestFirst = (a: LabArtifact, b: LabArtifact) => b.updatedAt.localeCompare(a.updatedAt);
@@ -35,13 +36,14 @@ function everyArtifact(groups: LabGroup[]): LabArtifact[] {
 }
 
 function Toolbar({ filter, onFilter }: { filter: Filter; onFilter: (filter: Filter) => void }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder="Search artifacts..." aria-label="Search artifacts" />
+        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder={t("artifactLab.searchArtifacts")} aria-label={t("artifacts.ui.searchArtifacts")} />
       </div>
-      <div role="tablist" aria-label="Show artifacts by task or by type" className="flex flex-wrap items-center gap-1.5">
+      <div role="tablist" aria-label={t("artifacts.ui.showArtifactsByTaskOrByType")} className="flex flex-wrap items-center gap-1.5">
         {FILTERS.map(({ id, label }) => (
           <button
             key={id}
@@ -63,11 +65,12 @@ function Toolbar({ filter, onFilter }: { filter: Filter; onFilter: (filter: Filt
 }
 
 function StackHeader({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" />
-        All stacks
+        {t("remainingUi.allStacks")}
       </span>
       <span className="truncate text-muted-foreground">
         <span className="text-foreground/80">{group.taskIdentifier}</span> {group.title}
@@ -88,10 +91,12 @@ export function Grid({ children, empty }: { children: React.ReactNode[]; empty: 
 
 /** The "Tasks" view: one tile per task. */
 export function TaskTiles({ groups }: { groups: LabGroup[] }) {
-  return <Grid empty="No artifact stacks yet.">{groups.map((group) => (group.count > 1 ? <StackTile key={group.id} group={group} /> : <SingleTile key={group.id} artifact={group.artifacts[0]} />))}</Grid>;
+  const { t } = useTranslation();
+  return <Grid empty={t("artifactLab.noArtifactStacksYet")}>{groups.map((group) => (group.count > 1 ? <StackTile key={group.id} group={group} /> : <SingleTile key={group.id} artifact={group.artifacts[0]} />))}</Grid>;
 }
 
-export function FileTiles({ artifacts, empty = "No artifacts yet." }: { artifacts: LabArtifact[]; empty?: string }) {
+export function FileTiles({ artifacts, empty = t("artifactLab.noArtifactsYet") }: { artifacts: LabArtifact[]; empty?: string }) {
+  const { t } = useTranslation();
   return (
     <Grid empty={empty}>
       {artifacts.map((artifact) => (
@@ -102,6 +107,7 @@ export function FileTiles({ artifacts, empty = "No artifacts yet." }: { artifact
 }
 
 export function GalleryView({ groups, open }: { groups: LabGroup[]; open: LabGroup | null }) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<Filter>("tasks");
   const byKind = (artifacts: LabArtifact[]) => (filter === "tasks" || filter === "all" ? artifacts : artifacts.filter((artifact) => mediaKindOf(artifact) === filter));
   // 24px from the toolbar to the first row of cells (gap-6).
@@ -111,12 +117,12 @@ export function GalleryView({ groups, open }: { groups: LabGroup[]; open: LabGro
       {open ? (
         <>
           <StackHeader group={open} />
-          <FileTiles artifacts={byKind([...open.artifacts].sort(newestFirst))} empty="Nothing in this stack for the current filters." />
+          <FileTiles artifacts={byKind([...open.artifacts].sort(newestFirst))} empty={t("artifactLab.nothingInThisStackForTheCurrentFilters")} />
         </>
       ) : filter === "tasks" ? (
         <TaskTiles groups={groups} />
       ) : (
-        <FileTiles artifacts={byKind(everyArtifact(groups))} empty="No artifacts of this type yet." />
+        <FileTiles artifacts={byKind(everyArtifact(groups))} empty={t("artifactLab.noArtifactsOfThisTypeYet")} />
       )}
     </div>
   );

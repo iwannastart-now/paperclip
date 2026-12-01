@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export type MatchSourceChipKind = "title" | "identifier" | "comment" | "document";
@@ -14,10 +15,10 @@ const chipStyles: Record<MatchSourceChipKind, string> = {
 };
 
 const chipLabels: Record<MatchSourceChipKind, string> = {
-  title: "Title",
-  identifier: "Identifier",
-  comment: "Comment",
-  document: "Doc",
+  get title() { return t("search.match.title"); },
+  get identifier() { return t("search.match.identifier"); },
+  get comment() { return t("search.match.comment"); },
+  get document() { return t("search.match.doc"); },
 };
 
 export interface MatchSourceChipProps {

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -19,6 +20,7 @@ import { AgentIdentity, ComposerShell, Mention, MessageFooter, Prose, ProseLink,
 
 /** BreadcrumbBar.tsx:128-189 with `taskDetailLayout`; crumbs from IssueDetail.tsx:5530-5540. */
 function TaskTopBar({ panelOpen }: { panelOpen: boolean }) {
+  const { t } = useTranslation();
   const Toggle = panelOpen ? PanelRightClose : PanelRightOpen;
   return (
     <div className="relative h-(--sz-60px) shrink-0 flex items-center border-b border-border px-4 md:px-6">
@@ -26,7 +28,7 @@ function TaskTopBar({ panelOpen }: { panelOpen: boolean }) {
         <Breadcrumb className="min-w-0 overflow-hidden">
           <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem className="shrink-0">
-              <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">Tasks</span>
+              <span className="min-w-0 truncate font-semibold uppercase tracking-wider text-muted-foreground">{t("activity.auditMore.tasks")}</span>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
@@ -70,6 +72,7 @@ function Row({ kit, artifact }: { kit: DirectionKit; artifact: LabArtifact }) {
 }
 
 export function ThreadFrame({ kit, panelOpen }: { kit: DirectionKit; panelOpen: boolean }) {
+  const { t } = useTranslation();
   const [critique, guide, pptx, pdf, image, source] = THREAD_WORK_PRODUCTS;
   const attachments = (
     <Slot kit={kit} className="flex w-full flex-col gap-1">
@@ -109,7 +112,7 @@ export function ThreadFrame({ kit, panelOpen }: { kit: DirectionKit; panelOpen: 
                     supplied logo remains raster. Native PowerPoint rendering remains untested; PDF is the inspected reference.
                   </li>
                   <li>
-                    Next: <Mention name={CEO} /> checks coherence and claims, then presents this pass for founder acceptance through{" "}
+                    {t("cases.work.next")} <Mention name={CEO} /> checks coherence and claims, then presents this pass for founder acceptance through{" "}
                     <TaskRef identifier="ACM-1" status="in_review" />. Production completion does not imply founder approval or permission
                     to publish.
                   </li>

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useState, type ReactElement } from "react";
 import type { Agent } from "@paperclipai/shared";
@@ -16,8 +17,8 @@ export function ReportsToPicker({
   onChange,
   disabled = false,
   excludeAgentIds = [],
-  disabledEmptyLabel = "Reports to: N/A (CEO)",
-  chooseLabel = "Reports to...",
+  disabledEmptyLabel = t("reportingPicker.reportsToNACEO"),
+  chooseLabel = t("reportingPicker.reportsTo"),
   trigger,
   disabledAgentIds = [],
 }: {
@@ -31,6 +32,7 @@ export function ReportsToPicker({
   trigger?: ReactElement;
   disabledAgentIds?: string[];
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const exclude = new Set(excludeAgentIds);
   const rows = agents.filter(
@@ -55,7 +57,7 @@ export function ReportsToPicker({
           {unknownManager ? (
             <>
               <User className="h-3 w-3 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate text-muted-foreground">Unknown manager (stale ID)</span>
+              <span className="min-w-0 truncate text-muted-foreground">{t("reportingPicker.unknownManagerStaleID")}</span>
             </>
           ) : current ? (
             <>
@@ -66,7 +68,7 @@ export function ReportsToPicker({
                   terminatedManager && "text-amber-900 dark:text-amber-200",
                 )}
               >
-                {`Reports to ${current.name}${terminatedManager ? " (terminated)" : ""}`}
+                {t("reportingPicker.currentManager", { name: current.name, suffix: terminatedManager ? t("reportingPicker.terminatedSuffix") : "" })}
               </span>
             </>
           ) : (
@@ -79,8 +81,8 @@ export function ReportsToPicker({
           )}
         </button>}
       </PopoverTrigger>
-      <PopoverContent className="w-64" align="start" aria-label="Choose manager">
-        <FlyoutHeader>Reports to</FlyoutHeader>
+      <PopoverContent className="w-64" align="start" aria-label={t("reportingPicker.chooseManager")}>
+        <FlyoutHeader>{t("reportingPicker.reportsTo58bde")}</FlyoutHeader>
         <FlyoutOptions className="max-h-80 overflow-y-auto">
         <button
           type="button"
@@ -95,20 +97,20 @@ export function ReportsToPicker({
           }}
         >
           <User className="size-5 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1 text-left">No manager</span>
+          <span className="min-w-0 flex-1 text-left">{t("reportingPicker.noManager")}</span>
           {value === null && <Check className="size-4 shrink-0" aria-hidden />}
         </button>
         {terminatedManager && (
           <div className="flex min-w-0 items-center gap-2 overflow-hidden px-2 py-1.5 text-xs text-muted-foreground border-b border-border mb-0.5">
             <AgentAvatar agent={current} size={16} className="shrink-0 h-3 w-3"/>
             <span className="min-w-0 truncate">
-              Current: {current.name} (terminated)
+              {t("reportingPicker.current")} {current.name} {t("reportingPicker.terminated")}
             </span>
           </div>
         )}
         {unknownManager && (
           <div className="px-2 py-1.5 text-xs text-muted-foreground border-b border-border mb-0.5">
-            Saved manager is missing from this organization. Choose a new manager or clear.
+            {t("reportingPicker.savedManagerIsMissingFromThisOrganizationChooseANewManagerOrClear")}
           </div>
         )}
         {rows.map((a) => (
@@ -117,7 +119,7 @@ export function ReportsToPicker({
             key={a.id}
             aria-pressed={a.id === value}
             disabled={disabledAgentIds.includes(a.id)}
-            title={disabledAgentIds.includes(a.id) ? "Would create a reporting loop" : undefined}
+            title={disabledAgentIds.includes(a.id) ? t("reportingPicker.wouldCreateAReportingLoop") : undefined}
             className={cn(
               "flex items-center gap-2 w-full min-w-0 px-2 py-1.5 text-xs rounded hover:bg-accent/50 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
               a.id === value && "bg-accent",

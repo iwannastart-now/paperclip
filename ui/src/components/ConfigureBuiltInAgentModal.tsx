@@ -250,7 +250,7 @@ export function ConfigureBuiltInAgentModal({
             }}
             disabled={!canSubmit || provision.isPending}
           >
-            {provision.isPending ? "Configuring…" : submitLabel}
+            {provision.isPending ? t("remainingUi.configuring") : submitLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

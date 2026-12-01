@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { TranscriptSequence } from "../../lib/transcript-sequence";
 import { useTranscriptLiveStream } from "../../context/LiveUpdatesProvider";
 import { usePageVisibility } from "../../lib/page-visibility";
@@ -38,6 +39,8 @@ function isLive(status: string): boolean {
 }
 
 export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource[], options: { companyId?: string | null; enabled?: boolean } = {}) {
+  const { i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
   const queryClient = useContext(QueryClientContext);
   const { visible } = usePageVisibility();
   const nativeRunsKey = runs
@@ -69,7 +72,7 @@ export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource
   const [hydratedStatusByRun, setHydratedStatusByRun] = useState(new Map<string, string>());
   const [retryGeneration, setRetryGeneration] = useState(0);
   const retry = useCallback(() => setRetryGeneration((value) => value + 1), []);
-  const projectionCacheRef = useRef(new Map<string, { events: HeartbeatRunEvent[]; transcript: TranscriptEntry[] }>());
+  const projectionCacheRef = useRef(new Map<string, { events: HeartbeatRunEvent[]; transcript: TranscriptEntry[]; locale: string }>());
   const cursorByRunRef = useRef(new Map<string, number>());
   const conversationOnlyByRunRef = useRef(new Map<string, boolean>());
 
@@ -231,7 +234,7 @@ export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource
           if (previous.has(run.id)) return previous;
           const next = new Map(previous);
           next.set(run.id, {
-            message: error instanceof Error ? error.message : "Native run activity could not be loaded",
+            message: error instanceof Error ? error.message : t("remainingUi.nativeRunActivityCouldNotBeLoaded"),
             failedAt: new Date().toISOString(),
           });
           return next;
@@ -268,7 +271,7 @@ export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource
       }
       for (const timer of timers.values()) window.clearTimeout(timer);
     };
-  }, [nativeRuns, retryGeneration, visible, options.enabled, options.companyId, stream.healthy, stream.epoch, queryClient, savedHistory]);
+  }, [nativeRuns, retryGeneration, visible, options.enabled, options.companyId, stream.healthy, stream.epoch, queryClient, savedHistory, t]);
 
   const transcriptByRun = useMemo(() => {
     const transcripts = new Map<string, TranscriptEntry[]>();
@@ -276,8 +279,8 @@ export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource
       const events = eventsByRun.get(run.id) ?? savedHistory.get(run.id)?.events;
       if (!events) continue;
       let cached = projectionCacheRef.current.get(run.id);
-      if (!cached || cached.events !== events) {
-        cached = { events, transcript: nativeRunEventsToTranscript(events) };
+      if (!cached || cached.events !== events || cached.locale !== locale) {
+        cached = { events, transcript: nativeRunEventsToTranscript(events), locale };
         projectionCacheRef.current.set(run.id, cached);
       }
       transcripts.set(run.id, cached.transcript);
@@ -286,7 +289,7 @@ export function useNativeRunTranscripts(runs: readonly NativeRunTranscriptSource
       if (!transcripts.has(id)) projectionCacheRef.current.delete(id);
     }
     return transcripts;
-  }, [eventsByRun, nativeRuns, savedHistory]);
+  }, [eventsByRun, nativeRuns, savedHistory, locale]);
 
   const terminalHydratedRunIds = useMemo(() => new Set(nativeRuns
     .filter((run) => !isLive(run.status) && hydratedStatusByRun.get(run.id) === run.status)

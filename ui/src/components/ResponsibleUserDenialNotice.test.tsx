@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { i18n } from "@/i18n";
 import { ResponsibleUserDenialNotice } from "./ResponsibleUserDenialNotice";
 
 describe("ResponsibleUserDenialNotice", () => {
@@ -49,4 +50,19 @@ describe("ResponsibleUserDenialNotice", () => {
     );
     expect(html.toLowerCase()).not.toContain("impersonate");
   });
+});
+
+
+it("localizes the denial and fallback user without changing its code", async () => {
+  const previous = i18n.language;
+  try {
+    await i18n.changeLanguage("id");
+    const html = renderToStaticMarkup(<ResponsibleUserDenialNotice code="RESPONSIBLE_USER_UNAUTHORIZED" />);
+    expect(html).toContain("Pengguna penanggung jawab tidak berwenang");
+    expect(html).toContain("pengguna penanggung jawab");
+    expect(html).toContain('data-denial-code="RESPONSIBLE_USER_UNAUTHORIZED"');
+    expect(html).not.toContain("the responsible user");
+  } finally {
+    await i18n.changeLanguage(previous);
+  }
 });

@@ -1,8 +1,26 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-function source(relativePath: string) {
+const english = JSON.parse(sourceText("../../../i18n/locales/en.json"));
+
+function sourceText(relativePath: string) {
   return readFileSync(new URL(relativePath, import.meta.url), "utf8");
+}
+
+function source(relativePath: string) {
+  const text = sourceText(relativePath);
+  const translatedCopy = (key: string): string => key.split(".").reduce((value, part) => value?.[part], english);
+  // Keep contract assertions scoped to the copy actually referenced by this file.
+  // Resolve static labels and include the English copy for rich Trans messages.
+  const resolved = text.replace(/\bt\("([^"]+)"\)/g, (call, key: string) => {
+    const value = translatedCopy(key);
+    return typeof value === "string" ? JSON.stringify(value) : call;
+  });
+  const richCopy = [...text.matchAll(/(?:i18nKey="|\bt\(")([^"]+)"/g)]
+    .map((match) => translatedCopy(match[1]))
+    .filter((value) => typeof value === "string")
+    .join("\n");
+  return `${resolved}\n${richCopy}`;
 }
 
 describe("chat connector UI contract", () => {
@@ -185,7 +203,7 @@ describe("chat connector UI contract", () => {
     expect(setup).toContain("/task@bot_username");
     expect(setup).toContain("registers its command menu automatically");
     expect(setup).toContain(
-      "ordinary\n          mentions are not delivered to bots",
+      "ordinary mentions are not delivered to bots",
     );
     expect(setup).toContain("Create Azure Bot");
     expect(setup).toContain("Microsoft 365 work or school organization");

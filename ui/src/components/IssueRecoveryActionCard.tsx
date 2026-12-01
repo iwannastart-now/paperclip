@@ -783,7 +783,7 @@ function formatTimeShort(value: string | Date | null | undefined): string | null
     const diffMs = date.getTime() - now;
     const absMin = Math.round(Math.abs(diffMs) / 60_000);
     if (absMin < 60) {
-      return diffMs >= 0 ? `in ${absMin}m` : `${absMin}m ago`;
+      return diffMs >= 0 ? t("recoveryRelative.inMinutes", { count: absMin }) : t("recoveryRelative.minutesAgo", { count: absMin });
     }
     return date.toLocaleString(undefined, {
       month: "short",

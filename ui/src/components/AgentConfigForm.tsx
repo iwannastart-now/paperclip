@@ -1572,7 +1572,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
             <div className="flex items-center gap-3">
               <span className="text-xs text-muted-foreground">{t("agents.config.unsavedChanges")}</span>
               <Button size="sm" onClick={handleSave} disabled={props.isSaving}>
-                {props.isSaving ? "Saving..." : t("agents.config.save")}
+                {props.isSaving ? t("agents.tools.saving") : t("agents.config.save")}
               </Button>
             </div>
           </div>
@@ -1633,7 +1633,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
             </div>
             <Button size="sm" className="self-end sm:self-auto" onClick={upgradeRunner} disabled={runnerUpgradePending || upgradeEnvironmentChanged || (!isCreate && props.isSaving)}>
               {runnerUpgradePending ? <Loader2 className="size-4 animate-spin" /> : null}
-              {runnerUpgradePending ? "Upgrading…" : t("agents.config.upgradeRunner")}
+              {runnerUpgradePending ? t("remainingUi.upgrading") : t("agents.config.upgradeRunner")}
             </Button>
           </div>
           {runnerUpgradeError ? <p role="alert" className="text-sm text-destructive">{runnerUpgradeError}</p> : null}
@@ -1656,7 +1656,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
               onClick={handleSave}
               disabled={!isCreate && props.isSaving}
             >
-              {!isCreate && props.isSaving ? "Saving..." : t("agents.config.save")}
+              {!isCreate && props.isSaving ? t("agents.tools.saving") : t("agents.config.save")}
             </Button>
           </div>
         </div>
@@ -1694,7 +1694,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                 value={eff("identity", "reportsTo", props.agent.reportsTo ?? null)}
                 onChange={(id) => mark("identity", "reportsTo", id)}
                 excludeAgentIds={[props.agent.id]}
-                chooseLabel="Choose manager…"
+                chooseLabel={t("remainingAttributes.chooseManager")}
               />
             </Field>
             {isLocal && !props.hidePromptTemplate && (
@@ -1998,8 +1998,8 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                     : undefined
                 }
                 refreshingModels={connectionModels?.refreshing ?? refreshingModels}
-                detectModelLabel="Detect model"
-                emptyDetectHint="No model detected. Select or enter one manually."
+                detectModelLabel={t("remainingAttributes.detectModel")}
+                emptyDetectHint={t("remainingAttributes.noModelDetectedSelectOrEnterOneManually")}
               />
               {refreshModelsError ? (
                 <p className="text-xs text-destructive">{refreshModelsError}</p>
@@ -4189,7 +4189,7 @@ export function ModelDropdown({
         )}
         {loadingModels && <p role="status" className="mt-2 text-xs text-muted-foreground">{t("agents.config.loadingModels")}</p>}
         {onRefreshModels && <Button type="button" variant="ghost" size="sm" disabled={refreshingModels}
-          onClick={() => void onRefreshModels()}>{refreshingModels ? "Refreshing…" : t("agents.config.refreshModels")}</Button>}
+          onClick={() => void onRefreshModels()}>{refreshingModels ? t("remainingUi.refreshing") : t("agents.config.refreshModels")}</Button>}
       </Field>
     );
   }

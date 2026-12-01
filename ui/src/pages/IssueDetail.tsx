@@ -3883,11 +3883,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
   }, [agents]);
   const userProfileMap = useMemo(
     () => buildCompanyUserProfileMap(companyMembers?.users),
-    [companyMembers?.users],
+    [companyMembers?.users, t],
   );
   const userLabelMap = useMemo(
     () => buildCompanyUserLabelMap(companyMembers?.users),
-    [companyMembers?.users],
+    [companyMembers?.users, t],
   );
   const canManagePrivacy = canManageIssuePrivacy(issue, currentUserId, boardAccess);
   // Role-based principals for the share sheet's implicit rows (no revoke).
@@ -3928,7 +3928,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       members: companyMembers?.users,
       issues: mentionIssues,
     });
-  }, [agents, companyMembers?.users, orderedProjects, mentionIssues]);
+  }, [agents, companyMembers?.users, orderedProjects, mentionIssues, t]);
 
   const resolvedProject = useMemo(
     () =>
@@ -4911,7 +4911,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             issue,
             currentUserId,
           )}
-          createIssueLabel="Sub-task"
+          createIssueLabel={t("issues.subtask")}
           showChecklist
           showProgressSummary
           parentIssueIdForCostSummary={issue.id}
@@ -4932,7 +4932,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       location.state,
       currentUserId,
       handleChildIssueUpdate,
-    ],
+     t],
   );
 
   const cancelIssueMonitor = useMutation({
@@ -5956,7 +5956,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         body:
           err instanceof Error
             ? err.message
-            : "Unable to archive this task from the inbox",
+            : t("remainingUi.unableToArchiveThisTaskFromTheInbox"),
         tone: "error",
       });
     },
@@ -7385,7 +7385,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         <QueryErrorState
           size="page"
           error={pageError}
-          action="load this task"
+          action={t("uiAttributes.loadThisTask")}
           onRetry={coreIssueQuery.error ? coreIssueView.retry : issueView.retry}
           retrying={issueView.isFetching || coreIssueView.isFetching}
         />
@@ -8275,7 +8275,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                   issue,
                   currentUserId,
                 )}
-                createIssueLabel="Sub-task"
+                createIssueLabel={t("issues.subtask")}
                 showChecklist
                 showProgressSummary
                 parentIssueIdForCostSummary={issue.id}

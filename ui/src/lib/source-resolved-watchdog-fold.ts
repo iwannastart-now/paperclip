@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { HeartbeatRun } from "@paperclipai/shared";
 
 export type SourceResolvedFoldCleanupOutcome =
@@ -105,27 +106,27 @@ export function readSourceResolvedWatchdogFold(
 }
 
 const CLEANUP_OUTCOME_LABELS: Record<string, string> = {
-  terminated: "terminated",
-  termination_sent_still_running: "termination sent (still running)",
-  failed: "failed",
-  not_running: "not running",
-  no_process_metadata: "no process metadata",
-  skipped_non_local_adapter: "skipped (non-local adapter)",
+  terminated: "finalDynamic.cleanup.terminated",
+  termination_sent_still_running: "finalDynamic.cleanup.terminationsentstillrunning",
+  failed: "finalDynamic.cleanup.failed",
+  not_running: "finalDynamic.cleanup.notrunning",
+  no_process_metadata: "finalDynamic.cleanup.noprocessmetadata",
+  skipped_non_local_adapter: "finalDynamic.cleanup.skippednonlocaladapter",
 };
 
 export function formatCleanupOutcome(outcome: string): string {
-  return CLEANUP_OUTCOME_LABELS[outcome] ?? outcome.replace(/_/g, " ");
+  return CLEANUP_OUTCOME_LABELS[outcome] ? t(CLEANUP_OUTCOME_LABELS[outcome]) : outcome.replace(/_/g, " ");
 }
 
 export function formatSilenceAgeMs(ms: number | null | undefined): string | null {
   if (!ms || ms <= 0) return null;
   const totalMinutes = Math.floor(ms / 60_000);
-  if (totalMinutes < 1) return "under 1 minute";
-  if (totalMinutes < 60) return `${totalMinutes} minute${totalMinutes === 1 ? "" : "s"}`;
+  if (totalMinutes < 1) return t("finalDynamic.underMinute");
+  if (totalMinutes < 60) return t("finalDynamic.minutes", { count: totalMinutes });
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (minutes === 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
-  return `${hours}h ${minutes}m`;
+  if (minutes === 0) return t("finalDynamic.hours", { count: hours });
+  return t("finalDynamic.hoursMinutes", { hours, minutes });
 }
 
 export function shortenEvidenceId(id: string): string {

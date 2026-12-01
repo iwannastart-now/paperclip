@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import { useMemo, useState } from "react";
 import { Link } from "@/lib/router";
 import { Bot, User, Cog, ChevronDown, ListFilter } from "lucide-react";
@@ -19,27 +21,27 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 const EVENT_LABEL: Record<CaseEventKind, string> = {
   created: "created",
   updated: "updated",
-  fields_changed: "fields changed",
-  status_changed: "status changed",
-  issue_linked: "issue linked",
-  issue_unlinked: "issue unlinked",
-  document_revised: "document revised",
-  child_linked: "child linked",
-  attachment_added: "attachment added",
-  label_added: "label added",
-  label_removed: "label removed",
-  handoff_requested: "handoff requested",
-  handoff_applied: "task handed off",
-  handoff_delivered: "agent wake queued",
-  handoff_completed: "case completed",
-  handoff_cancelled: "handoff cancelled",
+  get fields_changed() { return t("cases.activity.fieldsChanged"); },
+  get status_changed() { return t("cases.activity.statusChanged"); },
+  get issue_linked() { return t("cases.activity.issueLinked"); },
+  get issue_unlinked() { return t("cases.activity.issueUnlinked"); },
+  get document_revised() { return t("cases.activity.documentRevised"); },
+  get child_linked() { return t("cases.activity.childLinked"); },
+  get attachment_added() { return t("cases.activity.attachmentAdded"); },
+  get label_added() { return t("cases.activity.labelAdded"); },
+  get label_removed() { return t("cases.activity.labelRemoved"); },
+  get handoff_requested() { return t("cases.activity.handoffRequested"); },
+  get handoff_applied() { return t("cases.activity.taskHandedOff"); },
+  get handoff_delivered() { return t("cases.activity.agentWakeQueued"); },
+  get handoff_completed() { return t("cases.activity.caseCompleted"); },
+  get handoff_cancelled() { return t("cases.activity.handoffCancelled"); },
 };
 
 /** Human label for the actor, preferring the resolved agent name. */
 function actorLabel(event: CaseEvent): string {
-  if (event.actorType === "agent") return event.actorAgentName ?? "Agent";
-  if (event.actorType === "user") return "User";
-  return "System";
+  if (event.actorType === "agent") return event.actorAgentName ?? t("cases.common.agent");
+  if (event.actorType === "user") return t("cases.common.user");
+  return t("cases.common.system");
 }
 
 function ActorIcon({ event }: { event: CaseEvent }) {
@@ -92,6 +94,7 @@ export function CaseEventRow({ event, compact = false }: { event: CaseEvent; com
 
 /** The full activity feed with kind filters (detail-page Activity tab). */
 export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
+  const { t } = useTranslation();
   const [active, setActive] = useState<Set<CaseEventKind>>(new Set());
 
   // Only offer filters for kinds actually present, in first-seen order.
@@ -116,21 +119,19 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
   }
 
   const filterLabel = active.size === 0
-    ? "All activity"
+    ? t("cases.activity.allActivity")
     : active.size === 1
       ? EVENT_LABEL[[...active][0]!] ?? [...active][0]!
-      : `${active.size} filters`;
+      : t("cases.activity.filtersCount", { count: active.size });
 
   if (events.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No activity yet.</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">{t("routines.common.noActivityYet")}</p>;
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {filtered.length} of {events.length} events
-        </p>
+        <p className="text-xs text-muted-foreground"><Trans i18nKey="cases.activity.eventCount" values={{ value0: filtered.length, value1: t("issues.chatFragments.of"), value2: events.length }} /></p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-8 gap-1.5">
@@ -140,9 +141,9 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Activity filter</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("cases.activity.activityFilter")}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => setActive(new Set())}>
-              All activity
+              {t("activity.common.allActivity")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {presentKinds.map((kind) => (
@@ -158,7 +159,7 @@ export function CaseActivityFeed({ events }: { events: CaseEvent[] }) {
         </DropdownMenu>
       </div>
       {filtered.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">No events match this filter.</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{t("cases.activity.noEventsMatchThisFilter")}</p>
       ) : (
         <div className="divide-y divide-border">
           {filtered.map((event) => (

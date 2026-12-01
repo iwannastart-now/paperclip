@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { TaskViewsMenu } from "@/components/TaskViewsMenu";
@@ -52,7 +52,7 @@ export function CoordinatorTaskViews() {
   if (definition.surface === "issues") return <CoordinatorTasks viewControl={views} />;
   return <section className="coordinator-task-list" aria-label={t("nav.tasks")}><Inbox
     tab={definition.inboxTab}
-    surfaceLabel="Tasks"
+    surfaceLabel={t("activity.auditMore.tasks")}
     toolbarContext={<div className="flex min-w-0 items-center gap-2">{views}<Button variant="outline" size="sm" onClick={() => openNewIssue()}><Plus className="size-4" />{t("nav.newTaskTitle")}</Button></div>}
   /></section>;
 }

@@ -319,7 +319,7 @@ export function IssueChatFeedbackButtons({
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : t("agents.messageActions.saveNote")}
+              {isSaving ? t("agents.tools.saving") : t("agents.messageActions.saveNote")}
             </Button>
           </div>
         </PopoverContent>
@@ -371,7 +371,7 @@ export function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : t("agents.messageActions.donTAllow")}
+              {isSaving ? t("agents.tools.saving") : t("agents.messageActions.donTAllow")}
             </Button>
             <Button
               type="button"
@@ -384,7 +384,7 @@ export function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : t("agents.messageActions.alwaysAllow")}
+              {isSaving ? t("agents.tools.saving") : t("agents.messageActions.alwaysAllow")}
             </Button>
           </DialogFooter>
         </DialogContent>

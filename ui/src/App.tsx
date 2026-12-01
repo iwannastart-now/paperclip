@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import type { ToolConnectionCredentialSource } from "@paperclipai/shared";
 import { Navigate, Outlet, Route, Routes, useActiveCompanyPrefix, useLocation, useParams } from "@/lib/router";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { Layout } from "./components/Layout";
 import { ConferenceRoomChatGate } from "./components/ConferenceRoomChatGate";
 import { CasesExperimentalGate } from "./components/CasesExperimentalGate";
@@ -588,15 +588,15 @@ export function OnboardingRoutePage() {
   }
 
   const title = matchedCompany
-    ? `Add another agent to ${matchedCompany.name}`
+    ? t("lastDynamic.text0", { value0: matchedCompany.name })
     : companies.length > 0
-      ? "Create another organization"
-      : "Create your first organization";
+      ? t("remainingUi.createAnotherOrganization")
+      : t("app.noCompanies.title");
   const description = matchedCompany
-    ? "Run onboarding again to add an agent and a starter task for this organization."
+    ? t("remainingUi.runOnboardingAgainToAddAnAgentAndAStarterTaskForThisOrganization")
     : companies.length > 0
-      ? "Run onboarding again to create another organization and seed its first agent."
-      : "Get started by creating an organization and your first agent.";
+      ? t("remainingUi.runOnboardingAgainToCreateAnotherOrganizationAndSeedItsFirstAgent")
+      : t("remainingUi.getStartedByCreatingAnOrganizationAndYourFirstAgent");
 
   return (
     <div className="mx-auto max-w-xl py-10">
@@ -634,7 +634,7 @@ export function OnboardingRoutePage() {
                     : openOnboarding()
               }
             >
-              {matchedCompany ? "Add Agent" : "Start Onboarding"}
+              {matchedCompany ? t("remainingUi.addAgent") : t("remainingUi.startOnboarding")}
             </Button>
           )}
         </div>
@@ -729,7 +729,7 @@ function NoCompaniesStartPage() {
     <div className="mx-auto max-w-xl py-10">
       <div className="rounded-lg border border-border bg-card p-6">
         <h1 className="text-xl font-semibold">
-          {t("app.noCompanies.title", { defaultValue: "Create your first organization" })}
+          {t("app.noCompanies.title", { defaultValue: t("app.noCompanies.title") })}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {t("app.noCompanies.description", { defaultValue: "Get started by creating an organization." })}

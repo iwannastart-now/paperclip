@@ -56,7 +56,7 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
             <span className="text-sm font-medium">{agent?.name ?? t("agents.appAccess.agent")}</span>
           </div>
           {canManage && <Button variant="outline" size="sm" disabled={pending !== null} onClick={() => void remove(profile.id)}>
-            {pending === profile.id ? "Removing…" : t("agents.appAccess.removeGrant")}
+            {pending === profile.id ? t("aiConnections.removing") : t("agents.appAccess.removeGrant")}
           </Button>}
         </div>
         <ul className="space-y-2">

@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import type { ReactElement, ReactNode } from "react";
 import { Loader2, ShieldCheck, Terminal, TriangleAlert } from "lucide-react";
 import { BOOTSTRAP_FALLBACK_COMMAND } from "@/bootstrapSetup";
@@ -13,12 +15,12 @@ type LabFixtureKey =
   | "public-invite-only";
 
 const FIXTURE_LABELS: Record<LabFixtureKey, string> = {
-  "signed-out-private": "1 · authenticated/private — signed out (browser claim available)",
-  "signed-in-private": "2 · authenticated/private — signed in (claim CTA primary)",
-  claiming: "3 · authenticated/private — claim in flight",
-  "claim-error": "4 · authenticated/private — claim error (e.g. 409 already claimed)",
-  "claim-success": "5 · authenticated/private — claim succeeded, redirect pending",
-  "public-invite-only": "6 · authenticated/public — invite-only (no browser claim)",
+  get "signed-out-private"() { return t("bootstrapLab.1AuthenticatedPrivateSignedOutBrowserClaimAvailable"); },
+  get "signed-in-private"() { return t("bootstrapLab.2AuthenticatedPrivateSignedInClaimCTAPrimary"); },
+  get claiming() { return t("bootstrapLab.3AuthenticatedPrivateClaimInFlight"); },
+  get "claim-error"() { return t("bootstrapLab.4AuthenticatedPrivateClaimErrorEG409AlreadyClaimed"); },
+  get "claim-success"() { return t("bootstrapLab.5AuthenticatedPrivateClaimSucceededRedirectPending"); },
+  get "public-invite-only"() { return t("bootstrapLab.6AuthenticatedPublicInviteOnlyNoBrowserClaim"); },
 };
 
 const FIXTURE_ORDER: LabFixtureKey[] = [
@@ -31,16 +33,17 @@ const FIXTURE_ORDER: LabFixtureKey[] = [
 ];
 
 function CliFallback({ hasActiveInvite }: { hasActiveInvite: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-6 border-t border-border pt-5">
       <div className="flex items-center gap-2 text-sm font-medium">
         <Terminal className="size-4 text-muted-foreground" aria-hidden />
-        <span>Prefer to finish setup from the host?</span>
+        <span>{t("auth.bootstrap.preferToFinishSetupFromTheHost")}</span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         {hasActiveInvite
-          ? "A bootstrap invite is already active. Check your Paperclip startup logs for the first‑admin URL, or run this command on the host to rotate it:"
-          : "Run this command on the host that runs Paperclip to print a one‑time first‑admin invite URL:"}
+          ? t("bootstrapLab.aBootstrapInviteIsAlreadyActiveCheckYourPaperclipStartupLogsForTheFirs2df6cc")
+          : t("bootstrapLab.runThisCommandOnTheHostThatRunsPaperclipToPrintAOneTimeFirstAdminInviteURL")}
       </p>
       <pre className="mt-3 overflow-x-auto rounded-md border border-border bg-muted/30 p-3 font-mono text-xs">
 {BOOTSTRAP_FALLBACK_COMMAND}
@@ -58,16 +61,16 @@ function StateChrome({ children }: { children: ReactNode }) {
 }
 
 function SignedOutPrivate() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("auth.bootstrap.finishSettingUpThisPaperclip")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Sign in or create your Paperclip account to become the first
-        admin from this browser.
+        {t("auth.bootstrap.noAdminHasClaimedThisInstanceYetSignInOrCreateYourPaperclipAccountToBec00578")}
       </p>
       <div className="mt-5">
         <Button asChild>
-          <a href="/auth?next=/">Sign in / Create account</a>
+          <a href="/auth?next=/">{t("mcp.connect.signInCreateAccount")}</a>
         </Button>
       </div>
       <CliFallback hasActiveInvite={false} />
@@ -76,22 +79,21 @@ function SignedOutPrivate() {
 }
 
 function SignedInPrivate() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("auth.bootstrap.finishSettingUpThisPaperclip")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("auth.bootstrap.noAdminHasClaimedThisInstanceYetClaimItNowToBecomeTheFirstAdminAndStartOnboarding")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button>Claim this instance</Button>
-        <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
-        </span>
+        <Button>{t("auth.bootstrap.claimThisInstance")}</Button>
+        <span className="text-sm text-muted-foreground"><Trans i18nKey="bootstrapLab.signedIn" components={[<span className="font-medium text-foreground" />]} /></span>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Wrong account?{" "}
+        {t("auth.bootstrap.wrongAccount")}{" "}
         <a href="/auth?next=/" className="underline underline-offset-2">
-          Switch account
+          {t("auth.bootstrap.switchAccount")}
         </a>
         .
       </p>
@@ -101,20 +103,19 @@ function SignedInPrivate() {
 }
 
 function ClaimingPrivate() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("auth.bootstrap.finishSettingUpThisPaperclip")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("auth.bootstrap.noAdminHasClaimedThisInstanceYetClaimItNowToBecomeTheFirstAdminAndStartOnboarding")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button disabled>
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
-          Claiming…
+          {t("bootstrapLab.claiming")}
         </Button>
-        <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
-        </span>
+        <span className="text-sm text-muted-foreground"><Trans i18nKey="bootstrapLab.signedIn" components={[<span className="font-medium text-foreground" />]} /></span>
       </div>
       <CliFallback hasActiveInvite={false} />
     </StateChrome>
@@ -122,17 +123,16 @@ function ClaimingPrivate() {
 }
 
 function ClaimErrorPrivate() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">Finish setting up this Paperclip</h1>
+      <h1 className="text-xl font-semibold">{t("auth.bootstrap.finishSettingUpThisPaperclip")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        No admin has claimed this instance yet. Claim it now to become the first admin and start onboarding.
+        {t("auth.bootstrap.noAdminHasClaimedThisInstanceYetClaimItNowToBecomeTheFirstAdminAndStartOnboarding")}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button>Claim this instance</Button>
-        <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">jane@appliance.local</span>
-        </span>
+        <Button>{t("auth.bootstrap.claimThisInstance")}</Button>
+        <span className="text-sm text-muted-foreground"><Trans i18nKey="bootstrapLab.signedIn" components={[<span className="font-medium text-foreground" />]} /></span>
       </div>
       <div
         role="alert"
@@ -140,11 +140,8 @@ function ClaimErrorPrivate() {
       >
         <TriangleAlert className="mt-0.5 size-4 flex-shrink-0" aria-hidden />
         <div>
-          <p className="font-medium">Someone else has already claimed this instance.</p>
-          <p className="mt-1 text-destructive/90">
-            Refresh to sign in, or ask the existing admin to invite you from{" "}
-            <span className="font-mono">Settings → Access</span>.
-          </p>
+          <p className="font-medium">{t("auth.bootstrap.someoneElseHasAlreadyClaimedThisInstance")}</p>
+          <p className="mt-1 text-destructive/90"><Trans i18nKey="bootstrapLab.refreshInvite" components={[<span className="font-mono" />]} /></p>
         </div>
       </div>
       <CliFallback hasActiveInvite={false} />
@@ -153,6 +150,7 @@ function ClaimErrorPrivate() {
 }
 
 function ClaimSuccess() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
       <div className="flex items-start gap-3">
@@ -160,19 +158,19 @@ function ClaimSuccess() {
           <ShieldCheck className="size-5" aria-hidden />
         </div>
         <div>
-          <h1 className="text-xl font-semibold">You&rsquo;re the instance admin</h1>
+          <h1 className="text-xl font-semibold">{t("bootstrapLab.youReTheInstanceAdmin")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Setup is complete. Taking you to onboarding to create your first organization&hellip;
+            {t("bootstrapLab.setupIsCompleteTakingYouToOnboardingToCreateYourFirstOrganization")}
           </p>
         </div>
       </div>
       <div className="mt-5 flex items-center gap-3">
         <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
-        <span className="text-sm text-muted-foreground">Redirecting&hellip;</span>
+        <span className="text-sm text-muted-foreground">{t("bootstrapLab.redirecting")}</span>
       </div>
       <div className="mt-5">
         <Button asChild variant="outline">
-          <a href="/">Continue to dashboard</a>
+          <a href="/">{t("auth.bootstrap.continueToDashboard")}</a>
         </Button>
       </div>
     </StateChrome>
@@ -180,17 +178,16 @@ function ClaimSuccess() {
 }
 
 function PublicInviteOnly() {
+  const { t } = useTranslation();
   return (
     <StateChrome>
-      <h1 className="text-xl font-semibold">This Paperclip is waiting on its first admin</h1>
+      <h1 className="text-xl font-semibold">{t("auth.bootstrap.thisPaperclipIsWaitingOnItsFirstAdmin")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        This instance runs in invite‑only mode. The operator must generate a one‑time first‑admin invite URL
-        from the host. Once you have the link, open it from this browser to finish setup.
+        {t("bootstrapLab.thisInstanceRunsInInviteOnlyModeTheOperatorMustGenerateAOneTimeFirstAdd8ebf2")}
       </p>
       <CliFallback hasActiveInvite />
       <p className="mt-4 text-xs text-muted-foreground">
-        Browser‑based claim is intentionally disabled in public mode so anyone on the network can&rsquo;t
-        promote themselves.
+        {t("bootstrapLab.browserBasedClaimIsIntentionallyDisabledInPublicModeSoAnyoneOnTheNetwo264a8b")}
       </p>
     </StateChrome>
   );
@@ -206,26 +203,14 @@ const FIXTURE_BODIES: Record<LabFixtureKey, ReactElement> = {
 };
 
 export function BootstrapSetupUxLab() {
+  const { t } = useTranslation();
   return (
     <div className="bg-background min-h-screen pb-16">
       <header className="border-b border-border bg-muted/20">
         <div className="mx-auto max-w-3xl px-6 py-6">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">UX Lab</p>
-          <h1 className="mt-1 text-2xl font-semibold">Bootstrap-pending setup states</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Fixtures for the bootstrap-pending screen in <span className="font-mono">CloudAccessGate</span>. Used
-            as the UX spec for{" "}
-            <a className="underline underline-offset-2" href="/PAP/issues/PAP-10113">
-              PAP-10113
-            </a>{" "}
-            and the implementation reference for{" "}
-            <a className="underline underline-offset-2" href="/PAP/issues/PAP-10114">
-              PAP-10114
-            </a>
-            . The browser claim CTA only appears when{" "}
-            <span className="font-mono">deploymentMode === &quot;authenticated&quot;</span> and{" "}
-            <span className="font-mono">deploymentExposure === &quot;private&quot;</span>.
-          </p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("bootstrapLab.uxLab")}</p>
+          <h1 className="mt-1 text-2xl font-semibold">{t("bootstrapLab.bootstrapPendingSetupStates")}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground"><Trans i18nKey="bootstrapLab.reference" components={[<span className="font-mono" />, <a className="underline underline-offset-2" href="/PAP/issues/PAP-10113" />, <a className="underline underline-offset-2" href="/PAP/issues/PAP-10114" />, <span className="font-mono" />, <span className="font-mono" />]} /></p>
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-12 px-6 pt-10">

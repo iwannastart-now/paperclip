@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { revealWordProgress } from "./word-reveal";
 import type { HeartbeatRunEvent } from "@paperclipai/shared";
 import type { TranscriptEntry } from "../../adapters";
@@ -63,7 +64,7 @@ const completedEvents = () => [...workingEvents().slice(0, -1), ...tool(9, "exec
 const snapshot = (events: HeartbeatRunEvent[], status: ThreadPreviewSnapshot["status"] = "running", extra: Partial<ThreadPreviewSnapshot> = {}): ThreadPreviewSnapshot => ({
   entries: nativeRunEventsToTranscript(events), status, ...extra,
 });
-const example = (id: string, label: string, group: string, build: () => ThreadPreviewSnapshot): ThreadPreviewCase => ({ id, label, group, build });
+const example = (id: string, label: string, group: string, build: () => ThreadPreviewSnapshot): ThreadPreviewCase => ({ id, get label() { return t(`threadPreview.caseLabels.${id}`, { defaultValue: label }); }, get group() { return t(`threadPreview.groups.${group}`, { defaultValue: group }); }, build });
 const direct = (id: string, label: string, group: string, entries: TranscriptEntry[], extra: Partial<ThreadPreviewSnapshot> = {}) => example(id, label, group, () => ({ entries, status: "running", ...extra }));
 
 /** The prior exchange makes each state a realistic conversation, like staging. */
@@ -91,7 +92,7 @@ const providerFamilies = ["plan", "tool_execution", "research", "delegation", "m
 export const THREAD_PREVIEW_CASES: ThreadPreviewCase[] = [
   example("staging-conversation", "Conversation · live work (staging layout)", "Conversation", () => snapshot(workingEvents())),
   example("session-start", "Starting · waiting for activity", "Conversation", () => snapshot([], "running")),
-  example("runner-queued", "Queued · waiting to start", "Conversation", () => snapshot([], "queued", { emptyMessage: "Waiting to start…" })),
+  example("runner-queued", "Queued · waiting to start", "Conversation", () => snapshot([], "queued", { emptyMessage: t("threadPreview.playback.waitingToStart") })),
   example("thinking", "Thinking · live reasoning", "Conversation", () => snapshot(reasoning(false))),
   ...(["summary", "detail", "unknown"] as const).map(channel => example(`reasoning-${channel}`, `Reasoning · ${channel === "unknown" ? "lifecycle only" : channel}`, "Reasoning and tools", () => snapshot(reasoning(false, channel, channel === "unknown" ? "" : undefined)))),
   example("tool-call", "Tool · reading files", "Reasoning and tools", () => snapshot([...reasoning(), commentary(4, progressText), ...tool(5, "read_file", false)])),
@@ -120,10 +121,10 @@ export const THREAD_PREVIEW_CASES: ThreadPreviewCase[] = [
   ...(["pending", "queued"] as const).map(messageState => example(`message-${messageState}`, `Human message · ${messageState}`, "Messages and composer", () => snapshot([], "queued", { messageState }))),
   ...(["leaf", "subtree"] as const).map(paused => example(`paused-${paused}`, paused === "leaf" ? "Task paused · draft preserved" : "Subtree paused · draft preserved", "Messages and composer", () => snapshot([], "cancelled", { paused }))),
   ...(["neutral", "info", "success", "warning", "danger"] as const).map(notice => example(`notice-${notice}`, `System notice · ${notice}`, "Messages and composer", () => snapshot([], "succeeded", { notice }))),
-  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`permission-${status}`, `Permission request · ${status}`, "Requests and results", [permission("pending"), ...(status !== "pending" ? [permission(status)] : [])], { emptyMessage: "Waiting for permission…" })),
+  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`permission-${status}`, `Permission request · ${status}`, "Requests and results", [permission("pending"), ...(status !== "pending" ? [permission(status)] : [])], { emptyMessage: t("threadPreview.playback.waitingForPermission") })),
   direct("permission-denied", "Permission request · denied", "Requests and results", [{ ...permission("resolved"), resolvedAction: "decline" }]),
-  direct("question-text", "Question · free-text input", "Requests and results", [{ ...permission("pending", true), questionSet: null, fields: [{ name: "delay", label: "Reconnect delay", placeholder: "For example, 30 seconds" }] }], { emptyMessage: "Waiting for your answer…" }),
-  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`question-${status}`, `Question · ${status}`, "Requests and results", [permission("pending", true), ...(status !== "pending" ? [{ ...permission(status, true), response: status === "resolved" ? { schema: "paperclip.question_response.v1" as const, answers: { policy: { selectedOptionIds: ["bounded"] } } } : null }] : [])], { emptyMessage: "Waiting for your answer…" })),
+  direct("question-text", "Question · free-text input", "Requests and results", [{ ...permission("pending", true), questionSet: null, fields: [{ name: "delay", label: "Reconnect delay", placeholder: "For example, 30 seconds" }] }], { get emptyMessage() { return t("threadPreview.playback.waitingForYourAnswer"); } }),
+  ...(["pending", "resolved", "expired", "cancelled"] as const).map(status => direct(`question-${status}`, `Question · ${status}`, "Requests and results", [permission("pending", true), ...(status !== "pending" ? [{ ...permission(status, true), response: status === "resolved" ? { schema: "paperclip.question_response.v1" as const, answers: { policy: { selectedOptionIds: ["bounded"] } } } : null }] : [])], { emptyMessage: t("threadPreview.playback.waitingForYourAnswer") })),
   ...(["done", "blocked", "needs_review", "yielded"] as const).map(disposition => direct(`result-${disposition}`, `Run result · ${disposition.replaceAll("_", " ")}`, "Requests and results", [{
     kind: "run_result", ts: ts(20), disposition, summary: "The reconnect implementation is ready for review.", objectiveSatisfied: disposition === "done",
     verification: [{ commandOrCheck: "Reconnect tests", status: "passed", detail: "12 cases passed" }, { commandOrCheck: "Live provider smoke test", status: "not_run", detail: "No provider is contacted by this preview" }],
@@ -157,24 +158,24 @@ export const THREAD_PREVIEW_ALIASES: Record<string, string> = {
 /** One cumulative, successful conversation for the watchable preview. Timing
  * uses units of --motion-sandbox-playback-step; no agent/provider is contacted. */
 export const CONVERSATION_PLAYBACK_STAGES = [
-  { label: "Starting", units: 0.25 },
-  { label: "Thinking", units: 0.5 },
-  { label: "Commentary", units: 0.5 },
-  { label: "Reading files", units: 0.5 },
-  { label: "Reviewing the component list", units: 0.5 },
-  { label: "Running a command", units: 0.75 },
-  { label: "Writing the answer", units: 1 },
-  { label: "Follow-up · queued", units: 0.5 },
-  { label: "Planning the verification", units: 0.5 },
-  { label: "Clarification · demo answer follows automatically", units: 0.75 },
-  { label: "Answered · bounded retry", units: 0.5 },
-  { label: "Permission · demo approval follows automatically", units: 0.75 },
-  { label: "Running focused tests", units: 0.75 },
-  { label: "Test failed · inspecting the timeout", units: 0.75 },
-  { label: "Explaining the retry", units: 0.5 },
-  { label: "Retrying the focused test", units: 0.75 },
-  { label: "Reviewing the file preview and usage", units: 0.75 },
-  { label: "Writing the verification result", units: 1 },
+  { get label() { return t("threadPreview.playback.starting"); }, units: 0.25 },
+  { get label() { return t("threadPreview.playback.thinking"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.commentary"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.readingFiles"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.reviewingTheComponentList"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.runningACommand"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.writingTheAnswer"); }, units: 1 },
+  { get label() { return t("threadPreview.playback.followUpQueued"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.planningTheVerification"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.clarificationDemoAnswerFollowsAutomatically"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.answeredBoundedRetry"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.permissionDemoApprovalFollowsAutomatically"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.runningFocusedTests"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.testFailedInspectingTheTimeout"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.explainingTheRetry"); }, units: 0.5 },
+  { get label() { return t("threadPreview.playback.retryingTheFocusedTest"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.reviewingTheFilePreviewAndUsage"); }, units: 0.75 },
+  { get label() { return t("threadPreview.playback.writingTheVerificationResult"); }, units: 1 },
 ] as const;
 
 export const PLAYBACK_FOLLOW_UP_STAGE = 7;
@@ -190,7 +191,7 @@ export function conversationPlaybackSnapshot(stage: number, progress: number): T
   // deltas themselves are not guaranteed to align with word boundaries.
   const text = (value: string) => revealWordProgress(value, Math.min(1, progress * 2));
   if (stage >= PLAYBACK_FOLLOW_UP_STAGE) {
-    if (stage === 7) return snapshot([], "queued", { emptyMessage: "Waiting to start…" });
+    if (stage === 7) return snapshot([], "queued", { emptyMessage: t("threadPreview.playback.waitingToStart") });
     const entries: TranscriptEntry[] = [...THREAD_PREVIEW_CASES.find(item => item.id === "provider-plan")!.build().entries];
     if (stage >= 9) entries.push({ ...permission(stage > 9 ? "resolved" : "pending", true), response: stage > 9 ? { schema: "paperclip.question_response.v1", answers: { policy: { selectedOptionIds: ["bounded"] } } } : null });
     if (stage >= 11) entries.push(permission(stage > 11 ? "resolved" : "pending"));

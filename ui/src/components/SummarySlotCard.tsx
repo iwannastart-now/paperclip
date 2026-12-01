@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/lib/router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -68,9 +70,7 @@ function latestRevisionOptionLabel(
   document: SummarySlotDocument,
   revision: SummarySlotRevision | null,
 ) {
-  return `Latest (Rev ${document.latestRevisionNumber}) - ${
-    formatRevisionTimestamp(revision?.createdAt ?? document.updatedAt)
-  }`;
+  return t("statusCards.dynamic.latestRevision", { number: document.latestRevisionNumber, time: formatRevisionTimestamp(revision?.createdAt ?? document.updatedAt) });
 }
 
 interface LiveGenerationStatus {
@@ -93,7 +93,7 @@ export function resolveGenerationStatusLine(status: LiveGenerationStatus | null)
   if (!status) return null;
   if (status.message) return status.message;
   if (status.lastAssistantSnippet) return status.lastAssistantSnippet;
-  if (status.currentToolName) return `Working with ${status.currentToolName}`;
+  if (status.currentToolName) return t("statusCards.dynamic.workingWith", { tool: status.currentToolName });
   return null;
 }
 
@@ -143,6 +143,7 @@ export function SummarySlotCard({
   description,
   className,
 }: SummarySlotCardProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
   const [configureOpen, setConfigureOpen] = useState(false);
@@ -202,7 +203,7 @@ export function SummarySlotCard({
       ]);
     },
     onError: (error) => {
-      setActionError(error instanceof Error ? error.message : "Summary generation could not be started.");
+      setActionError(error instanceof Error ? error.message : t("summaries.card.summaryGenerationCouldNotBeStarted"));
     },
   });
 
@@ -235,7 +236,7 @@ export function SummarySlotCard({
     .toSorted((left, right) => right.revisionNumber - left.revisionNumber)
     .slice(0, MAX_REVISION_OPTIONS - (latestDocument ? 1 : 0));
   const revisionSelectValue = historicalRevision?.id ?? LATEST_REVISION_SELECT_VALUE;
-  const latestSelectLabel = latestDocument ? latestRevisionOptionLabel(latestDocument, latestRevision) : "Latest";
+  const latestSelectLabel = latestDocument ? latestRevisionOptionLabel(latestDocument, latestRevision) : t("statusCards.common.latest");
   const generatingIssue = slotQuery.data?.generatingIssue ?? null;
   const liveStatusLine = resolveGenerationStatusLine(useGenerationStatus(generatingIssue?.id ?? null));
   const draftStream = useSummaryDraftStream(companyId, generatingIssue);
@@ -262,9 +263,9 @@ export function SummarySlotCard({
           <div className="flex flex-wrap items-center gap-2">
             <Sparkles className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <h2 className="text-sm font-semibold">{title}</h2>
-            {isGenerating ? <Badge variant="secondary">Generating</Badge> : null}
-            {displayingHistoricalRevision ? <Badge variant="outline">Historical revision</Badge> : null}
-            {latestDocument && !displayingHistoricalRevision ? <Badge variant="outline">Latest revision</Badge> : null}
+            {isGenerating ? <Badge variant="secondary">{t("summaries.card.generating")}</Badge> : null}
+            {displayingHistoricalRevision ? <Badge variant="outline">{t("summaries.card.historicalRevision")}</Badge> : null}
+            {latestDocument && !displayingHistoricalRevision ? <Badge variant="outline">{t("summaries.card.latestRevision")}</Badge> : null}
           </div>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
@@ -276,7 +277,7 @@ export function SummarySlotCard({
               variant="outline"
               onClick={() => setSelectedRevisionId(null)}
             >
-              Latest
+              {t("agents.usingSkill.latest")}
             </Button>
           ) : null}
           {latestDocument && !generationFailed ? (
@@ -288,7 +289,7 @@ export function SummarySlotCard({
               disabled={!selector || generateMutation.isPending || Boolean(isGenerating)}
             >
               {generateMutation.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-              Refresh
+              {t("statusCards.common.refresh")}
             </Button>
           ) : null}
         </div>
@@ -306,18 +307,17 @@ export function SummarySlotCard({
               <div className="space-y-1 text-sm">
                 <p className="font-medium text-foreground">
                   {needsSetup.status === "pending_approval"
-                    ? "Summarizer setup is pending approval"
-                    : "Set up the Summarizer"}
+                    ? t("summaries.card.summarizerSetupIsPendingApproval")
+                    : t("summaries.card.setUpTheSummarizer")}
                 </p>
                 <p className="text-muted-foreground">
-                  Summaries are generated by Paperclip's built-in Summarizer agent. Configure its adapter and model
-                  before requesting this summary.
+                  {t("summaries.card.summariesAreGeneratedByPaperclipSBuiltInSummarizerAgentConfigureItsAda6ffb0b")}
                 </p>
               </div>
             </div>
             {needsSetup.status === "pending_approval" ? null : (
               <Button type="button" size="sm" onClick={() => setConfigureOpen(true)}>
-                Set up Summarizer
+                {t("summaries.card.setUpSummarizer")}
               </Button>
             )}
           </div>
@@ -336,7 +336,7 @@ export function SummarySlotCard({
       {!needsSetup && summarizerState?.status === "paused" && summarizerState.agent ? (
         <InlineBanner
           tone="warning"
-          title="Summarizer is paused"
+          title={t("summaries.card.summarizerIsPaused")}
           actions={
             <Button
               type="button"
@@ -344,16 +344,16 @@ export function SummarySlotCard({
               onClick={() => summarizerState.agent && resumeSummarizer.mutate(summarizerState.agent.id)}
               disabled={resumeSummarizer.isPending}
             >
-              {resumeSummarizer.isPending ? "Resuming..." : "Resume agent"}
+              {resumeSummarizer.isPending ? t("summaries.card.resuming") : t("summaries.card.resumeAgent")}
             </Button>
           }
         >
-          Existing summaries remain readable, but new summaries will not be generated until the agent resumes.
+          {t("summaries.card.existingSummariesRemainReadableButNewSummariesWillNotBeGeneratedUntilTheAgentResumes")}
         </InlineBanner>
       ) : null}
 
       {actionError ? (
-        <InlineBanner tone="warning" title="Summary request failed">
+        <InlineBanner tone="warning" title={t("summaries.card.summaryRequestFailed")}>
           {actionError}
         </InlineBanner>
       ) : null}
@@ -362,7 +362,7 @@ export function SummarySlotCard({
         <QueryErrorState
           size="panel"
           error={slotView.error}
-          action="load the summary"
+          action={t("summaries.card.loadTheSummary")}
           onRetry={slotView.retry}
           retrying={slotView.isFetching}
         />
@@ -371,7 +371,7 @@ export function SummarySlotCard({
       {slotReady && generationFailed ? (
         <InlineBanner
           tone="danger"
-          title="Summary generation failed"
+          title={t("summaries.card.summaryGenerationFailed")}
           actions={
             <Button
               type="button"
@@ -379,11 +379,11 @@ export function SummarySlotCard({
               onClick={startGeneration}
               disabled={!selector || generateMutation.isPending}
             >
-              {generateMutation.isPending ? "Retrying..." : "Retry"}
+              {generateMutation.isPending ? t("summaries.card.retrying") : t("summaries.card.retry")}
             </Button>
           }
         >
-          {slotQuery.data?.slot?.failureReason ?? "The generation task ended before writing a summary."}
+          {slotQuery.data?.slot?.failureReason ?? t("summaries.card.theGenerationTaskEndedBeforeWritingASummary")}
         </InlineBanner>
       ) : null}
 
@@ -391,7 +391,7 @@ export function SummarySlotCard({
         <div className="flex items-start gap-3 text-sm">
           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium text-foreground">Generating summary</p>
+            <p className="font-medium text-foreground">{t("summaries.card.generatingSummary")}</p>
             {generationStatusLine ? (
               <p
                 className="animate-pulse truncate text-muted-foreground"
@@ -420,13 +420,7 @@ export function SummarySlotCard({
                 ) : null}
               </div>
             ) : null}
-            <p className="text-muted-foreground">
-              Summarizer is working in{" "}
-              <Link className="underline" to={`/issues/${generatingIssue.identifier ?? generatingIssue.id}`}>
-                {issueLabel(generatingIssue)}
-              </Link>
-              .
-            </p>
+            <p className="text-muted-foreground"><Trans i18nKey="summaries.card.workingIn" values={{ value0: issueLabel(generatingIssue) }} components={[<Link className="underline" to={`/issues/${generatingIssue.identifier ?? generatingIssue.id}`} />]} /></p>
           </div>
         </div>
       ) : null}
@@ -434,8 +428,8 @@ export function SummarySlotCard({
       {slotReady && !latestDocument && !isGenerating && !generationFailed && canGenerateFirstSummary ? (
         <div className="flex flex-col items-start gap-3 rounded-lg border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">No summary yet</p>
-            <p className="text-muted-foreground">Generate a concise status snapshot for this surface.</p>
+            <p className="font-medium text-foreground">{t("statusCards.common.noSummaryYet")}</p>
+            <p className="text-muted-foreground">{t("summaries.card.generateAConciseStatusSnapshotForThisSurface")}</p>
           </div>
           <Button
             type="button"
@@ -444,7 +438,7 @@ export function SummarySlotCard({
             disabled={!selector || generateMutation.isPending}
           >
             {generateMutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {generateMutation.isPending ? "Generating..." : "Generate summary"}
+            {generateMutation.isPending ? t("summaries.card.generating530a6") : t("summaries.card.generateSummary")}
           </Button>
         </div>
       ) : null}
@@ -457,7 +451,7 @@ export function SummarySlotCard({
 
           <div className="flex flex-col gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <span title={formatDateTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}>
-              Updated {relativeTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}
+              {t("agents.workPanels.updated")} {relativeTime(historicalRevision?.createdAt ?? latestRevision?.createdAt ?? latestDocument.updatedAt)}
             </span>
 
             {revisions.length > 1 ? (
@@ -470,12 +464,12 @@ export function SummarySlotCard({
                 <SelectTrigger
                   size="sm"
                   className="h-auto border-0 bg-transparent p-0 text-xs shadow-none hover:text-foreground focus-visible:ring-0"
-                  aria-label="Select summary revision"
+                  aria-label={t("summaries.card.selectSummaryRevision")}
                   title={historicalRevision ? revisionOptionLabel(historicalRevision) : latestSelectLabel}
                 >
                   <SelectValue>
                     <History className="size-3.5" aria-hidden="true" />
-                    <span>{revisions.length} revisions</span>
+                    <span><Trans i18nKey="summaries.card.revisionCount" values={{ value0: revisions.length }} /></span>
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent align="end" position="popper">

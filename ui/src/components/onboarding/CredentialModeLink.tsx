@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { AnimatePresence, motion } from "motion/react";
 
 import { cn } from "../../lib/utils";
@@ -18,8 +19,8 @@ import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
  */
 
 const LINK_LABEL: Record<CredentialMode, string> = {
-  subscription: "Use subscription instead",
-  api: "Use API key instead",
+  get subscription() { return t("onboarding.controls.useSubscriptionInstead"); },
+  get api() { return t("onboarding.controls.useAPIKeyInstead"); },
 };
 const NATIVE_MODES: CredentialMode[] = ["subscription", "api"];
 
@@ -43,6 +44,7 @@ function ModeLink({ destination, onClick, modes }: {
   onClick: () => void;
   modes: CredentialMode[];
 }) {
+  useTranslation();
   return (
     <button
       type="button"

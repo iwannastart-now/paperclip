@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit } from "../../kit";
 import { GalleryStack } from "./GalleryStack";
 import { GalleryStacks } from "./GalleryStacks";
@@ -158,7 +159,7 @@ import "./tokens.css";
 export const kit: DirectionKit = {
   id: "d2-tint",
   name: "2.Tint",
-  tagline: "Filled cards with colour used sparingly",
+  get tagline() { return t("artifactLab.copy.filledCardsWithColourUsedSparingly"); },
   ThreadWorkProduct,
   ThreadAttachments,
   PanelBody,

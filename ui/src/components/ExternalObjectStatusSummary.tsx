@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { ExternalObjectSummary } from "@paperclipai/shared";
 import {
   dominantExternalObjectTone,
@@ -34,9 +35,9 @@ function buildBreakdownTitle(summary: ExternalObjectSummary): string {
     if (!count) continue;
     parts.push(`${count} ${externalObjectCategoryLabel(category).toLowerCase()}`);
   }
-  if (summary.staleCount > 0) parts.push(`${summary.staleCount} stale`);
-  parts.push(`${summary.total} total`);
-  return `External objects: ${parts.join(", ")}`;
+  if (summary.staleCount > 0) parts.push(t("finalDynamic.staleCount", { count: summary.staleCount }));
+  parts.push(t("finalDynamic.totalCount", { count: summary.total }));
+  return t("finalDynamic.externalObjects", { summary: parts.join(", ") });
 }
 
 /**

@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { TaskChatProtocolCard } from "@/components/task-chat/TaskChatProtocolCard";
 import { RichWorkProductCard } from "@/components/task-chat/RichWorkProductCard";
 import { workProductHref } from "@/lib/issue-artifacts";
@@ -11,6 +12,7 @@ import { documentHref, isTaskDocument, toWorkProduct } from "./adapters";
  * The split and the subtitle are TaskChatThread.tsx:1271-1320.
  */
 export function ThreadWorkProduct({ artifact }: { artifact: LabArtifact }) {
+  const { t } = useTranslation();
   if (isTaskDocument(artifact)) {
     return (
       <TaskChatProtocolCard
@@ -20,7 +22,7 @@ export function ThreadWorkProduct({ artifact }: { artifact: LabArtifact }) {
           surface: "resource",
           resourceKind: "document",
           title: artifact.title,
-          subtitle: `Document · rev ${artifact.revision}`,
+          subtitle: t("artifactLab.dynamic.documentRevValue0", { value0: artifact.revision }),
           href: documentHref(artifact),
         }}
       />

@@ -356,7 +356,7 @@ export function AgentBasicsDialog({
               type="submit"
               disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
             >
-              {saving ? "Saving…" : step === "name" ? t("agents.newBasics.chooseAdapter") : t("agents.newBasics.configureAgent")}
+              {saving ? t("agents.advanced.saving") : step === "name" ? t("agents.newBasics.chooseAdapter") : t("agents.newBasics.configureAgent")}
               <ArrowRight className="size-4" />
             </Button>
           </div>

@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+import { Translation } from "react-i18next";
 /**
  * @fileoverview Plugin UI slot system — dynamic loading, error isolation,
  * and rendering of plugin-contributed UI extensions.
@@ -438,7 +440,7 @@ async function importPluginModule(url: string): Promise<Record<string, unknown>>
   // Fetch the module source text
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch plugin module: ${response.status} ${response.statusText}`);
+    throw new Error(t("runtimeGuidance.dynamic.failedToFetchPluginModuleValue0Value1", { value0: response.status, value1: response.statusText }));
   }
 
   const source = await response.text();
@@ -555,7 +557,7 @@ async function loadPluginModule(contribution: PluginUiContribution): Promise<voi
       pluginLoadStates.set(moduleKey, "loaded");
     } catch (err) {
       pluginLoadStates.set(moduleKey, "error");
-      console.error(`Failed to load UI module for plugin "${pluginKey}"`, err);
+      console.error(t("runtimeGuidance.dynamic.failedToLoadUIModuleForPluginValue0", { value0: pluginKey }), err);
     } finally {
       inflightImports.delete(pluginId);
     }
@@ -758,7 +760,7 @@ class PluginSlotErrorBoundary extends Component<PluginSlotErrorBoundaryProps, Pl
       if (this.props.fallback !== undefined) return this.props.fallback;
       return (
         <div className={cn("rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 text-xs text-destructive", this.props.className)}>
-          {this.props.slot.pluginDisplayName}: failed to render
+          <Translation>{(t) => t("plugins.runtime.renderFailed", { plugin: this.props.slot.pluginDisplayName })}</Translation>
         </div>
       );
     }

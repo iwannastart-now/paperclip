@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * @fileoverview Classifies a failed skill mutation into the four visual states
  * from the Phase 3 UX spec (PAP-13865 / §9.10 Company Skill Policy Contract).
@@ -59,32 +60,30 @@ export interface SkillDenial {
 }
 
 const DEFAULT_POLICY_REMEDIATION =
-  "An organization administrator can change the skill policy to allow this.";
+  "skills.policy.anOrganizationAdministratorCanChangeTheSkillPolicyToAllowThis";
 const DEFAULT_ADMIN_REMEDIATION =
-  "This requires organization administration access. Ask an administrator to make this change.";
+  "skills.policy.thisRequiresOrganizationAdministrationAccessAskAnAdministratorToMakeThisChange";
 
 /** Human-readable titles for the platform-invariant codes (State C). */
 const PLATFORM_TITLES: Record<string, string> = {
-  skill_authentication_required: "Sign in to manage skills.",
-  skill_company_boundary_denied: "This skill belongs to another organization.",
-  skill_workspace_boundary_denied: "This skill source is outside an allowed workspace.",
-  skill_source_validation_failed: "This skill source failed validation.",
-  skill_unsafe_content_blocked: "This skill contains unsafe content.",
-  skill_secret_handling_blocked: "This skill exposes a secret value.",
-  skill_actor_restricted: "This action isn't available for the current actor.",
+  get skill_authentication_required() { return t("skills.policy.signInToManageSkills"); },
+  get skill_company_boundary_denied() { return t("skills.policy.thisSkillBelongsToAnotherOrganization"); },
+  get skill_workspace_boundary_denied() { return t("skills.policy.thisSkillSourceIsOutsideAnAllowedWorkspace"); },
+  get skill_source_validation_failed() { return t("skills.policy.thisSkillSourceFailedValidation"); },
+  get skill_unsafe_content_blocked() { return t("skills.policy.thisSkillContainsUnsafeContent"); },
+  get skill_secret_handling_blocked() { return t("skills.policy.thisSkillExposesASecretValue"); },
+  get skill_actor_restricted() { return t("skills.policy.thisActionIsnTAvailableForTheCurrentActor"); },
 };
 
 /** Default remediation copy per platform-invariant code — framed as a fix, never a grant. */
 const PLATFORM_REMEDIATIONS: Record<string, string> = {
-  skill_authentication_required: "Sign in and try again.",
-  skill_company_boundary_denied: "Open the skill from the organization that owns it.",
-  skill_workspace_boundary_denied:
-    "Import from a configured Paperclip workspace or the organization managed-skill directory.",
-  skill_source_validation_failed: "Fix the flagged source and retry.",
-  skill_unsafe_content_blocked:
-    "Remove the fetch-and-execute or unsafe pattern before saving.",
-  skill_secret_handling_blocked: "Remove the secret value before saving.",
-  skill_actor_restricted: "Retry from an account with access to this action.",
+  get skill_authentication_required() { return t("skills.policy.signInAndTryAgain"); },
+  get skill_company_boundary_denied() { return t("skills.policy.openTheSkillFromTheOrganizationThatOwnsIt"); },
+  get skill_workspace_boundary_denied() { return t("skills.policy.importFromAConfiguredPaperclipWorkspaceOrTheOrganizationManagedSkillDirectory"); },
+  get skill_source_validation_failed() { return t("skills.policy.fixTheFlaggedSourceAndRetry"); },
+  get skill_unsafe_content_blocked() { return t("skills.policy.removeTheFetchAndExecuteOrUnsafePatternBeforeSaving"); },
+  get skill_secret_handling_blocked() { return t("skills.policy.removeTheSecretValueBeforeSaving"); },
+  get skill_actor_restricted() { return t("skills.policy.retryFromAnAccountWithAccessToThisAction"); },
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -119,14 +118,14 @@ export function classifySkillDenial(
     || reason === "policy_default";
   if (isPolicyDenial) {
     const title = actionLabel
-      ? `${actionLabel} is restricted by your organization policy.`
-      : "This action is restricted by your organization policy.";
+      ? t("skills.dynamic.actionRestricted", { action: actionLabel })
+      : t("skills.policy.thisActionIsRestrictedByYourOrganizationPolicy");
     return {
       state: "policy",
       code,
       reason,
       title,
-      remediation: remediation ?? DEFAULT_POLICY_REMEDIATION,
+      remediation: remediation ?? t(DEFAULT_POLICY_REMEDIATION),
     };
   }
 
@@ -136,8 +135,8 @@ export function classifySkillDenial(
       state: "platform_admin",
       code,
       reason,
-      title: "This change needs administration access.",
-      remediation: remediation ?? DEFAULT_ADMIN_REMEDIATION,
+      title: t("skills.policy.thisChangeNeedsAdministrationAccess"),
+      remediation: remediation ?? t(DEFAULT_ADMIN_REMEDIATION),
     };
   }
 
@@ -150,11 +149,11 @@ export function classifySkillDenial(
       state: "platform",
       code,
       reason,
-      title: (code && PLATFORM_TITLES[code]) ?? "This action is blocked by a platform safety rule.",
+      title: (code && PLATFORM_TITLES[code]) ?? t("skills.policy.thisActionIsBlockedByAPlatformSafetyRule"),
       remediation:
         remediation
         ?? (code && PLATFORM_REMEDIATIONS[code])
-        ?? "Fix the flagged issue and try again.",
+        ?? t("skills.policy.fixTheFlaggedIssueAndTryAgain"),
     };
   }
 

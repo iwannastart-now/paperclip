@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -48,6 +49,7 @@ function Words({ artifact, tall }: { artifact: LabArtifact; tall: boolean }) {
 }
 
 function Cell({ artifact }: { artifact: LabArtifact }) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const name = artifact.filename ?? artifact.title;
   const picture = Boolean(artifact.thumbnailUrl);
@@ -61,7 +63,7 @@ function Cell({ artifact }: { artifact: LabArtifact }) {
         <Picture artifact={artifact} label="md" className={PICTURE_BOX} onError={() => setFailed(true)} />
       )}
       <Words artifact={artifact} tall={picture} />
-      <a href={`#attachment-${artifact.id}`} aria-label={`Open ${name}`} title={name} className={`absolute inset-0 rounded-lg ${FOCUS_RING}`} />
+      <a href={`#attachment-${artifact.id}`} aria-label={t("artifactLab.dynamic.openValue0", { value0: name })} title={name} className={`absolute inset-0 rounded-lg ${FOCUS_RING}`} />
     </li>
   );
 }
@@ -69,6 +71,7 @@ function Cell({ artifact }: { artifact: LabArtifact }) {
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
+  const { t } = useTranslation();
   const [all, setAll] = useState(false);
   if (artifacts.length === 0) return null;
   // Pictures first, as the product's Images block leads its Files block.
@@ -78,9 +81,9 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
   const capped = !all && ordered.length > CAP;
   const shown = capped ? ordered.slice(0, CAP - 1) : ordered;
   return (
-    <section aria-label={`Attachments, ${artifacts.length}`} className="@container flex w-full flex-col gap-2 pb-1 pt-0.5">
+    <section aria-label={t("artifactLab.dynamic.attachmentsValue0", { value0: artifacts.length })} className="@container flex w-full flex-col gap-2 pb-1 pt-0.5">
       <p className="text-xs leading-4 text-(--hy-ink-2)">
-        Attachments · <span className="font-mono text-(length:--text-micro)">{artifacts.length}</span>
+        {t("finalCopy.attachments")} <span className="font-mono text-(length:--text-micro)">{artifacts.length}</span>
         {pictures.length > 0 && files.length > 0 ? (
           <span className="ml-2 font-mono text-(length:--text-micro)">
             {count(pictures.length, "image")}
@@ -102,7 +105,7 @@ export function ThreadAttachments({ artifacts }: { artifacts: LabArtifact[] }) {
               onClick={() => setAll(true)}
               className={`flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-(--hy-slab) px-3 text-xs font-medium text-foreground hover:bg-(--hy-slab-raised) active:bg-(--hy-button) ${MOTION} ${FOCUS_RING}`}
             >
-              Show all <span className="font-mono text-(length:--text-micro)">{ordered.length}</span>
+              {t("settings.vaultImport.showAll")} <span className="font-mono text-(length:--text-micro)">{ordered.length}</span>
             </button>
           </li>
         ) : null}

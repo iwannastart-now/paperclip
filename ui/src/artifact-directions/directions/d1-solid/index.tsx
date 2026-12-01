@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit } from "../../kit";
 import { GalleryStack, GalleryStacks } from "./Gallery";
 import { PanelBody } from "./PanelBody";
@@ -133,7 +134,7 @@ import "./tokens.css";
 export const kit: DirectionKit = {
   id: "d1-solid",
   name: "1.Solid",
-  tagline: "Flat, filled, mostly monochrome",
+  get tagline() { return t("artifactLab.copy.flatFilledMostlyMonochrome"); },
   ThreadWorkProduct,
   ThreadAttachments,
   PanelBody,

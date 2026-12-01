@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabKind } from "../../kit";
@@ -54,6 +55,7 @@ function frontKinds(kinds: KindTally[], filter: PanelFilter, open: boolean): Kin
 const Count = ({ value }: { value: number }) => <span className="font-mono text-(length:--text-micro) leading-none">{value}</span>;
 
 export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArtifact[]; filter: PanelFilter; onFilter: (filter: PanelFilter) => void }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const review = countReview(artifacts);
   const kinds = tallyKinds(artifacts);
@@ -62,14 +64,14 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
   const shown = frontKinds(kinds, filter, open);
   const behind = kinds.length - shown.length;
   return (
-    <div role="group" aria-label="Filter artifacts" data-index className="flex flex-wrap items-center gap-1">
-      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>
-        All <Count value={artifacts.length} />
+    <div role="group" aria-label={t("artifactLab.filterArtifacts")} data-index className="flex flex-wrap items-center gap-1">
+      <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={t("artifactLab.dynamic.allValue0Artifacts", { value0: artifacts.length })}>
+        {t("activity.feed.all")} <Count value={artifacts.length} />
       </Chip>
       {review > 0 ? (
         <Chip pressed={filter === "review"} onPress={() => toggle("review")} name={`Review ${review} waiting`}>
           <StateDot review="needs_review" />
-          Review <Count value={review} />
+          {t("artifactLab.review")} <Count value={review} />
         </Chip>
       ) : null}
       {shown.map(({ kind, count }) => {
@@ -85,12 +87,12 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
       {open ? null : (
         <>
           {behind > 0 ? (
-            <Chip onPress={() => setOpen(true)} name={`+${behind} more kinds`} className="@max-xs/panel:hidden">
+            <Chip onPress={() => setOpen(true)} name={t("artifactLab.dynamic.value0MoreKinds", { value0: behind })} className="@max-xs/panel:hidden">
               +{behind}
             </Chip>
           ) : null}
-          <Chip onPress={() => setOpen(true)} name={`+${kinds.length} kinds`} className="hidden @max-xs/panel:inline-flex">
-            +{kinds.length} kinds
+          <Chip onPress={() => setOpen(true)} name={t("artifactLab.dynamic.value0Kinds", { value0: kinds.length })} className="hidden @max-xs/panel:inline-flex">
+            +{kinds.length} {t("finalCopy.kinds")}
           </Chip>
         </>
       )}

@@ -1,12 +1,13 @@
+import { t } from "@/i18n";
 import type { ChatEndpoint } from "@/api/chatEndpoints";
 import { isProvisionedSlackSetup } from "@paperclipai/shared";
 export { isProvisionedSlackSetup };
 export function slackSetupNavigation(method: string | undefined, availableStage = 1) {
   const managed = method === "managed";
   return {
-    labels: managed ? ["Choose agent", "Connect"] : isProvisionedSlackSetup(method)
-      ? ["Choose agent", "App configuration access token", "Install Slack app", "Send a message"]
-      : ["Choose agent", "Create Slack app", "Add credentials", "Verify Slack connection", "Connect your Slack account", "Try it"],
+    labels: managed ? [t("apps.channelSetup.chooseAgent"), t("apps.channelSetup.connect")] : isProvisionedSlackSetup(method)
+      ? [t("apps.channelSetup.chooseAgent"), t("apps.channelSetup.appConfigurationAccessToken"), t("apps.channelSetup.installSlackApp"), t("apps.channelSetup.sendAMessage")]
+      : [t("apps.channelSetup.chooseAgent"), t("apps.channelSetup.createSlackApp"), t("apps.channelSetup.addCredentials"), t("apps.channelSetup.verifySlackConnection"), t("apps.channelSetup.connectYourSlackAccount"), t("apps.channelSetup.tryIt")],
     toVisible: (step: number) => managed ? Math.min(step, 1) : step,
     toStage: (step: number) => managed && step === 1 ? availableStage : step,
   };

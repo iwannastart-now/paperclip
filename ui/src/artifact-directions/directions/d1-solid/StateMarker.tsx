@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
 import { MOTION, SLAB_FILL, SLAB_JOINTS } from "./slab";
@@ -17,8 +18,8 @@ import { MOTION, SLAB_FILL, SLAB_JOINTS } from "./slab";
 
 /** The one state vocabulary: label and dot fill per state. Counts.tsx counts in the same dots. */
 export const STATE = {
-  needs_review: { label: "Review", dot: "bg-(--solid-state-review)" },
-  changes_requested: { label: "Changes requested", dot: "bg-(--solid-state-changes)" },
+  needs_review: { get label() { return t("issues.cards.inReviewStatus"); }, dot: "bg-(--solid-state-review)" },
+  changes_requested: { get label() { return t("artifactLab.copy.changesRequested"); }, dot: "bg-(--solid-state-changes)" },
 } as const;
 
 export function StateDot({ state, className }: { state: keyof typeof STATE; className?: string }) {

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { FC } from "react";
 
 /**
@@ -141,12 +142,12 @@ export const KIT_KEYS: Record<DirectionId, string> = {
 
 /** Labels for the lab's own chrome. A kit's `name`/`tagline` should say the same. */
 export const KIT_META: Record<DirectionId, { name: string; tagline: string }> = {
-  today: { name: "0.Today", tagline: "What ships now — outlined cards on the page fill" },
-  "d1-solid": { name: "1.Solid", tagline: "Flat, filled, mostly monochrome" },
-  "d2-tint": { name: "2.Tint", tagline: "Filled cards with colour used sparingly" },
-  "d3-tactile": { name: "3.Tactile", tagline: "Paper, prints and folders" },
-  "d4-hybrid": { name: "4.Hybrid", tagline: "Tint's containers and colour, Tactile's paper" },
-  "d5-v1-mvp": { name: "5.MVP V1", tagline: "From the PCLP-Core mocks, one section at a time" },
+  today: { name: "0.Today", get tagline() { return t("artifactLab.copy.whatShipsNowOutlinedCardsOnThePageFill"); } },
+  "d1-solid": { name: "1.Solid", get tagline() { return t("artifactLab.copy.flatFilledMostlyMonochrome"); } },
+  "d2-tint": { name: "2.Tint", get tagline() { return t("artifactLab.copy.filledCardsWithColourUsedSparingly"); } },
+  "d3-tactile": { name: "3.Tactile", get tagline() { return t("artifactLab.copy.paperPrintsAndFolders"); } },
+  "d4-hybrid": { name: "4.Hybrid", get tagline() { return t("artifactLab.copy.tintSContainersAndColourTactileSPaper"); } },
+  "d5-v1-mvp": { name: "5.MVP V1", get tagline() { return t("artifactLab.copy.fromThePCLPCoreMocksOneSectionAtATime"); } },
 };
 
 /**

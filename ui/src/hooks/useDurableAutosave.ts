@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { bindAccount } from "@/lib/account-scope";
@@ -29,15 +30,15 @@ export type DurableAutosaveResult =
 export function autosaveLabel(status: DurableAutosaveStatus, error: ErrorDescription | null): string | null {
   switch (status) {
     case "saving":
-      return "Saving…";
+      return t("finalCopy.saving");
     case "saved":
-      return "Saved";
+      return t("finalCopy.saved");
     case "waiting":
-      return "Will save when reconnected";
+      return t("finalCopy.willSaveWhenReconnected");
     case "stalled":
-      return "Automatic saving paused";
+      return t("finalCopy.automaticSavingPaused");
     case "error":
-      return error ? `Couldn't save (${error.body.replace(/\.$/, "")})` : "Couldn't save";
+      return error ? t("finalDynamic.couldNotSave", { error: error.body.replace(/\.$/, "") }) : t("finalCopy.couldnTSave");
     default:
       return null;
   }
@@ -116,6 +117,7 @@ const SAVED_LINGER_MS = 1600;
  * - Errors become readable copy for "Couldn't save (reason)".
  */
 export function useDurableAutosave<T>(options: DurableAutosaveOptions<T>): DurableAutosave<T> {
+  useTranslation();
   const client = useContext(QueryClientContext);
   const owner = useDraftOwner();
   const readOwner = useDraftOwnerReader();
@@ -327,7 +329,7 @@ export function useDurableAutosave<T>(options: DurableAutosaveOptions<T>): Durab
     if (admittedOwner !== undefined) registry.delete(JSON.stringify([undefined, target]));
     const job: Job = { token: Symbol(), dirtyVersion: dirtyWrites.current.get(target)?.version, registryKey: JSON.stringify([admittedOwner, target]), resends: 0, id: ++sequence.current, target, owner: admittedOwner, account: client ? bindAccount(client) : null, draft,
       beforeSave: overrides.beforeSave, save: overrides.save ?? current.save, matchesServer: overrides.matchesServer ?? current.matchesServer,
-      onRetryFailed: overrides.onRetryFailed, storageKey: current.storageKey ?? null, action: current.action ?? "save" };
+      onRetryFailed: overrides.onRetryFailed, storageKey: current.storageKey ?? null, action: current.action ?? t("finalCopy.save") };
     const previous = jobs.current.get(target);
     if (previous) releaseJob(previous);
     let revision = registry.get(job.registryKey);
@@ -337,7 +339,7 @@ export function useDurableAutosave<T>(options: DurableAutosaveOptions<T>): Durab
     reportPendingJobs();
     refresh(value => value + 1);
     return execute(job);
-  }, [client, execute, readOwner]);
+  }, [client, execute, readOwner, t]);
   const waitingJobs = [...jobs.current.values()].filter(job => !job.saving).length;
   const auto = useAutoResend({ sourceId: options.sourceId, active: waitingJobs > 0, pendingCount: jobs.current.size,
     resend: async (): Promise<SendOutcome> => {

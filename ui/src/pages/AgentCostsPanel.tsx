@@ -106,7 +106,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
                           suffix={<span className="ml-1 font-normal text-muted-foreground">({share}%)</span>}
                         />
                         <div className="text-xs text-muted-foreground">
-                          {formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens)} tok
+                          {formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens)} {t("costs.states.tok")}
                         </div>
                       </div>
                     </li>

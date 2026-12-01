@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Archive, CodeXml, File, FileText, Film, Globe, Image, Music, Presentation, Table2, type LucideIcon } from "lucide-react";
 import type { CompanyArtifact } from "@paperclipai/shared";
 
@@ -71,8 +72,8 @@ const FALLBACK_LABEL: Record<ArtifactKind, string> = {
   slides: "PPTX",
   sheet: "CSV",
   archive: "ZIP",
-  code: "CODE",
-  file: "FILE",
+  get code() { return t("artifacts.dynamic.codeType"); },
+  get file() { return t("artifacts.dynamic.fileType"); },
   link: "URL",
   image: "IMG",
   video: "VIDEO",

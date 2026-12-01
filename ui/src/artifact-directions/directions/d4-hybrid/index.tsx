@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit } from "../../kit";
 import { GalleryStack } from "./GalleryStack";
 import { GalleryStacks } from "./GalleryStacks";
@@ -114,7 +115,7 @@ import "./tokens.css";
 export const kit: DirectionKit = {
   id: "d4-hybrid",
   name: "4.Hybrid",
-  tagline: "Tint's containers and colour, Tactile's paper",
+  get tagline() { return t("artifactLab.copy.tintSContainersAndColourTactileSPaper"); },
   ThreadWorkProduct,
   ThreadAttachments,
   PanelBody,

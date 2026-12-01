@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { describe, expect, it } from "vitest";
 import {
   canSubmitGenericConnect,
@@ -234,4 +235,19 @@ describe("canSubmitGenericConnect", () => {
     expect(canSubmitGenericConnect(draft({ authMode: "none" }))).toBe(true);
     expect(canSubmitGenericConnect(draft({ authMode: "oauth" }))).toBe(true);
   });
+});
+
+
+it("localizes MCP header validation while preserving header names and rejection rules", async () => {
+  const previous = i18n.language;
+  try {
+    await i18n.changeLanguage("id");
+    expect(customHeaderError([{ id: "empty", name: "", value: "token" }])).toBe("Nama header tidak boleh kosong.");
+    expect(customHeaderError([{ id: "invalid", name: "bad header", value: "token" }])).toContain('"bad header" bukan nama header yang valid');
+    expect(customHeaderError([{ id: "forbidden", name: "Host", value: "example.com" }])).toContain('Header "Host" dikelola Paperclip');
+    expect(customHeaderError([{ id: "control", name: "X-Test", value: "a\nb" }])).toContain('Nilai untuk "X-Test" memuat baris baru');
+    expect(customHeaderError([{ id: "valid", name: "X-Test", value: "token" }])).toBeNull();
+  } finally {
+    await i18n.changeLanguage(previous);
+  }
 });

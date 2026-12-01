@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { HeartbeatRun } from "@paperclipai/shared";
@@ -62,6 +63,7 @@ export function RunWorkspaceRecoverySurface({ run }: { run: HeartbeatRun }) {
 }
 
 function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
@@ -112,21 +114,21 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
       pushToast(
         variables.mode === "quarantine_restore"
           ? {
-              title: "Workspace repaired",
-              body: "Dirty changes were quarantined onto a rescue branch and the recorded branch restored; the task will resume.",
+              title: t("workspaces.runRecovery.workspaceRepaired"),
+              body: t("workspaces.runRecovery.dirtyChangesWereQuarantinedOntoARescueBranchAndTheRecordedBranchRestoredTheTaskWillResume"),
               tone: "success",
             }
           : {
-              title: "Workspace branch reconciled",
-              body: "The recorded branch now matches the live branch; the task will resume.",
+              title: t("workspaces.runRecovery.workspaceBranchReconciled"),
+              body: t("workspaces.runRecovery.theRecordedBranchNowMatchesTheLiveBranchTheTaskWillResume"),
               tone: "success",
             },
       );
     },
     onError: (err) => {
       pushToast({
-        title: "Reconcile failed",
-        body: err instanceof Error ? err.message : "Unable to reconcile the workspace branch.",
+        title: t("workspaces.runRecovery.reconcileFailed"),
+        body: err instanceof Error ? err.message : t("workspaces.runRecovery.unableToReconcileTheWorkspaceBranch"),
         tone: "error",
       });
     },
@@ -134,7 +136,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
 
   const reissue = useMutation({
     mutationFn: async (request: RecoveryReissueRequest) => {
-      if (!issue) throw new Error("Task is not loaded yet.");
+      if (!issue) throw new Error(t("workspaces.runRecovery.taskIsNotLoadedYet"));
       const sourceLabel = issue.identifier ?? "the stalled task";
       const descriptionLines = [
         `Re-issued from ${sourceLabel} on an isolated git worktree after a workspace branch divergence.`,
@@ -167,10 +169,10 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     onSuccess: (created) => {
       invalidate();
       pushToast({
-        title: "Isolated re-issue created",
+        title: t("workspaces.runRecovery.isolatedReIssueCreated"),
         body: created.identifier
-          ? `${created.identifier} will run on a fresh isolated workspace.`
-          : "A fresh isolated re-issue was created.",
+          ? t("workspaces.runRecovery.isolatedTask", { identifier: created.identifier })
+          : t("workspaces.runRecovery.aFreshIsolatedReIssueWasCreated"),
         tone: "success",
       });
       if (created.identifier) {
@@ -179,8 +181,8 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     },
     onError: (err) => {
       pushToast({
-        title: "Re-issue failed",
-        body: err instanceof Error ? err.message : "Unable to create an isolated re-issue.",
+        title: t("workspaces.runRecovery.reIssueFailed"),
+        body: err instanceof Error ? err.message : t("workspaces.runRecovery.unableToCreateAnIsolatedReIssue"),
         tone: "error",
       });
     },
@@ -191,7 +193,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
       outcome: "restored" | "false_positive";
       sourceIssueStatus: "todo" | "done" | "in_review";
     }) => {
-      if (!issueId || !recoveryAction) throw new Error("No recovery action to resolve.");
+      if (!issueId || !recoveryAction) throw new Error(t("workspaces.runRecovery.noRecoveryActionToResolve"));
       return issuesApi.resolveRecoveryAction(issueId, {
         actionId: recoveryAction.id,
         outcome: data.outcome,
@@ -203,8 +205,8 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
     },
     onError: (err) => {
       pushToast({
-        title: "Recovery resolution failed",
-        body: err instanceof Error ? err.message : "Unable to resolve recovery action",
+        title: t("workspaces.runRecovery.recoveryResolutionFailed"),
+        body: err instanceof Error ? err.message : t("workspaces.runRecovery.unableToResolveRecoveryAction"),
         tone: "error",
       });
     },
@@ -264,7 +266,7 @@ function WorkspaceValidationRecoverySurface({ run }: { run: HeartbeatRun }) {
   return (
     <div className="space-y-2" data-testid="run-workspace-recovery-surface">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">Workspace recovery</span>
+        <span className="text-xs font-medium text-muted-foreground">{t("workspaces.runRecovery.workspaceRecovery")}</span>
         {issue?.identifier ? (
           <a
             href={`/issues/${issue.identifier}`}

@@ -330,7 +330,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
               {t("settings.secretDefinitions.cancel")}
             </Button>
             <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-              {save.isPending ? "Saving…" : editing ? t("settings.secretDefinitions.saveChanges") : t("settings.secretDefinitions.create")}
+              {save.isPending ? t("agents.advanced.saving") : editing ? t("settings.secretDefinitions.saveChanges") : t("settings.secretDefinitions.create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -354,7 +354,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
               onClick={() => deleteTarget && remove.mutate(deleteTarget)}
               disabled={remove.isPending}
             >
-              {remove.isPending ? "Removing…" : t("settings.secretDefinitions.remove")}
+              {remove.isPending ? t("aiConnections.removing") : t("settings.secretDefinitions.remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

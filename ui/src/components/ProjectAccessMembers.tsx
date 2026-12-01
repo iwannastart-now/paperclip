@@ -123,7 +123,7 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 renderOption={renderAccessIdentity}
                 onValueChange={(value) => setSelection(value)}
                 placeholder={t("projects.members.addAPersonOrAgent")}
-                searchPlaceholder="Search people and agents"
+                searchPlaceholder={t("remainingAttributes.searchPeopleAndAgents")}
                 emptyMessage={t("projects.members.noMoreCompanyMembersToAdd")}
                 loading={[directoryView.kind, agentsView.kind].some(kind => ["loading", "reconnecting"].includes(kind))}
                 className="min-w-0 flex-1"

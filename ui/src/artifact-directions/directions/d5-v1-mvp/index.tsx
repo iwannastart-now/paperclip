@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit, LabGroup } from "../../kit";
 import { FileTiles, GalleryView, TaskTiles } from "./GalleryView";
 import { PanelBody } from "./PanelBody";
@@ -38,7 +39,7 @@ import "./tokens.css";
 export const kit: DirectionKit = {
   id: "d5-v1-mvp",
   name: "5.MVP V1",
-  tagline: "From the PCLP-Core mocks, one section at a time",
+  get tagline() { return t("artifactLab.copy.fromThePCLPCoreMocksOneSectionAtATime"); },
   ThreadWorkProduct,
   ThreadAttachments,
   threadAttachmentsAfterFooter: true,

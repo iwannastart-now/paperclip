@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { Ellipsis } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { LabArtifact } from "../../kit";
@@ -12,10 +13,11 @@ import { ICON_BUTTON } from "./slab";
  * an unlabelled icon.
  */
 export function PanelMenu({ actions, artifact }: { actions: SolidAction[]; artifact: LabArtifact }) {
+  const { t } = useTranslation();
   if (actions.length === 0) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger data-secondary aria-label={`More actions: ${artifact.title}`} title="More actions" className={ICON_BUTTON}>
+      <DropdownMenuTrigger data-secondary aria-label={t("artifactLab.dynamic.moreActionsValue0", { value0: artifact.title })} title={t("artifactLab.moreActions")} className={ICON_BUTTON}>
         <Ellipsis aria-hidden className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

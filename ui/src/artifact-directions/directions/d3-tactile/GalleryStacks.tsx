@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabGroup } from "../../kit";
@@ -55,20 +56,21 @@ function FolderContents({ artifacts }: { artifacts: LabArtifact[] }) {
 const FOCUS = cn(RING, RING_ON.canvas, "focus-visible:ring-offset-4");
 
 function Count({ group, className }: { group: LabGroup; className?: string }) {
+  const { t } = useTranslation();
   return (
     <span className={className}>
       <span className="whitespace-nowrap">
         <span className="font-mono text-(length:--tac-mono-scale)">{group.count}</span> {countLabel(group.count)}
       </span>
       <span className="whitespace-nowrap">
-        Updated <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
+        {t("agents.workPanels.updated")} <span className="font-mono text-(length:--tac-mono-scale)">{group.updatedLabel}</span>
       </span>
     </span>
   );
 }
 
 const stackLabel = (group: LabGroup, review: number) =>
-  `Open stack ${group.taskIdentifier} ${group.title}: ${group.count} ${countLabel(group.count)}, updated ${group.updatedLabel}${review > 0 ? `, ${review} to review` : ""}`;
+  t("artifactLab.dynamic.openStackValue0Value1Value2Value3UpdatedValue4Value5", { value0: group.taskIdentifier, value1: group.title, value2: group.count, value3: countLabel(group.count), value4: group.updatedLabel, value5: review > 0 ? t("artifactLab.toReviewSuffix", { count: review }) : "" });
 
 function StackFolder({ group }: { group: LabGroup }) {
   const peek = peekOf(group);
@@ -162,7 +164,8 @@ function StackLone({ group }: { group: LabGroup }) {
 }
 
 export function GalleryStacks({ groups }: { groups: LabGroup[] }) {
-  if (groups.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">No artifact stacks yet.</p>;
+  const { t } = useTranslation();
+  if (groups.length === 0) return <p className="py-16 text-center text-sm font-medium text-foreground">{t("artifactLab.noArtifactStacksYet")}</p>;
   return (
     // The shelf, measured: under 40rem it keeps two columns of compact folders (tokens-gallery.css).
     <div className="@container/shelf">

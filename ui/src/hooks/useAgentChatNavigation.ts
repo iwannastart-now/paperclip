@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useCallback, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Agent, Issue } from "@paperclipai/shared";
@@ -39,7 +40,7 @@ export function useOpenAgentChat(companyId: string | null, userId: string | null
     return () => { current.mounted = false; };
   }, [companyId, userId]);
   return useCallback(async (agent: Agent, signal?: AbortSignal) => {
-    if (!companyId || agent.companyId !== companyId) throw new Error("Choose an agent from this company.");
+    if (!companyId || agent.companyId !== companyId) throw new Error(t("frontendErrors.chooseAnAgentFromThisCompany"));
     const current = scope.current;
     const chat = await agentChatsApi.ensure(companyId, agent.id);
     client.setQueryData(queryKeys.agentChats.detail(companyId, userId, agent.id), chat);
@@ -50,5 +51,5 @@ export function useOpenAgentChat(companyId: string | null, userId: string | null
     if (!current.mounted || scope.current !== current || signal?.aborted) return;
     navigate(`/chats/${encodeURIComponent(agentRouteRef(agent))}`);
     if (isMobile) setSidebarOpen(false);
-  }, [client, companyId, userId, navigate, isMobile, setSidebarOpen]);
+  }, [client, companyId, userId, navigate, isMobile, setSidebarOpen, t]);
 }

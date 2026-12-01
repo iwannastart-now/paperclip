@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IssueRecoveryAction, WorkspaceSourceInspection } from "@paperclipai/shared";
@@ -30,16 +31,16 @@ const OWNER_UNPROVABLE = "ownership_owner_unprovable";
 
 /** What the stuck record is, by ownership kind, for the board's confirmation. */
 const OWNER_GONE_RESOURCE: Record<string, { what: string; releasing: string }> = {
-  environment_run_lease_active: { what: "A sandbox lease from this task’s earlier run", releasing: "Releasing the sandbox lease…" },
-  legacy_controller_lease: { what: "This task’s earlier run", releasing: "Recovering the run…" },
-  environment_teardown_claim: { what: "A sandbox cleanup from this task’s earlier run", releasing: "Resuming the sandbox cleanup…" },
-  sandbox_creation_intent: { what: "A sandbox this task’s earlier run was creating", releasing: "Reconciling the sandbox…" },
-  workspace_runtime_control_operation: { what: "A workspace service change from this task’s earlier run", releasing: "Releasing the workspace…" },
-  native_workspace_finalize_attempt: { what: "A workspace save from this task’s earlier run", releasing: "Releasing the workspace save…" },
-  native_finalizer_lease: { what: "The result handling of this task’s earlier run", releasing: "Resuming the result handling…" },
-  native_cleanup_lease: { what: "The cleanup of this task’s earlier run", releasing: "Resuming the cleanup…" },
+  environment_run_lease_active: { get what() { return t("workspaces.exportRecovery.aSandboxLeaseFromThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.releasingTheSandboxLease"); } },
+  legacy_controller_lease: { get what() { return t("workspaces.exportRecovery.thisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.recoveringTheRun"); } },
+  environment_teardown_claim: { get what() { return t("workspaces.exportRecovery.aSandboxCleanupFromThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.resumingTheSandboxCleanup"); } },
+  sandbox_creation_intent: { get what() { return t("workspaces.exportRecovery.aSandboxThisTaskSEarlierRunWasCreating"); }, get releasing() { return t("workspaces.exportRecovery.reconcilingTheSandbox"); } },
+  workspace_runtime_control_operation: { get what() { return t("workspaces.exportRecovery.aWorkspaceServiceChangeFromThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.releasingTheWorkspace"); } },
+  native_workspace_finalize_attempt: { get what() { return t("workspaces.exportRecovery.aWorkspaceSaveFromThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.releasingTheWorkspaceSave"); } },
+  native_finalizer_lease: { get what() { return t("workspaces.exportRecovery.theResultHandlingOfThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.resumingTheResultHandling"); } },
+  native_cleanup_lease: { get what() { return t("workspaces.exportRecovery.theCleanupOfThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.resumingTheCleanup"); } },
 };
-const OWNER_GONE_DEFAULT = { what: "A resource from this task’s earlier run", releasing: "Releasing the resource…" };
+const OWNER_GONE_DEFAULT = { get what() { return t("workspaces.exportRecovery.aResourceFromThisTaskSEarlierRun"); }, get releasing() { return t("workspaces.exportRecovery.releasingTheResource"); } };
 
 /** Causes whose one action is the board's previous-server stop confirmation;
  * the generic recovery card must not offer other resolutions for them. */
@@ -53,6 +54,7 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
   className?: string; action: IssueRecoveryAction | null; issueId?: string; companyId?: string; showStatus?: boolean;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const { t } = useTranslation();
   // A restart killed the copyback owner of retained saved-work recovery. Recovery
   // and any accepted Retry wait on its receipt; the confirmation is the one action.
   const retainedOwnerToken = action && issueId && companyId && isRetainedExport(action, issueId, companyId)
@@ -75,10 +77,10 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
         action={action} issueId={issueId} companyId={companyId} className={className}
         confirmStop={stopEvidence => issuesApi.confirmControllerStopped(issueId, {
           actionId: action.id, runId: action.evidence.runId as string, stopEvidence })}
-        copy={{ waiting: "This run’s previous server was recorded before Paperclip stored which host it ran on, so Paperclip can’t verify that it stopped. The run’s saved state is kept.",
-          question: "How did you confirm that the previous server stopped?",
-          placeholder: "For example: the old server container was replaced and is no longer running.",
-          resuming: "Resuming the run…" }} /></>;
+        copy={{ waiting: t("workspaces.exportRecovery.thisRunSPreviousServerWasRecordedBeforePaperclipStoredWhichHostItRanOn6c3fdd"),
+          question: t("workspaces.exportRecovery.howDidYouConfirmThatThePreviousServerStopped"),
+          placeholder: t("workspaces.exportRecovery.forExampleTheOldServerContainerWasReplacedAndIsNoLongerRunning"),
+          resuming: t("workspaces.exportRecovery.resumingTheRun") }} /></>;
   }
   // A resource held by a server recorded before Paperclip stored which server held it.
   if (action?.cause === OWNER_UNPROVABLE && issueId && companyId && isOwnerGoneRequired(action, issueId, companyId)) {
@@ -92,9 +94,9 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
           actionId: action.id, recordId: action.evidence.recordId as string, stopEvidence,
           // The version shown here: a request refreshed since must be confirmed again.
           ...(typeof action.evidence.recordUpdatedAt === "string" ? { recordVersion: action.evidence.recordUpdatedAt } : {}) })}
-        copy={{ waiting: `${resource.what} was recorded before Paperclip stored which server held it, so Paperclip can’t verify that the server stopped. It stays reserved until then.`,
-          question: "How did you confirm that the previous server stopped?",
-          placeholder: "For example: the old server container was replaced and is no longer running.",
+        copy={{ waiting: t("workspaces.exportRecovery.resourceUnverified", { resource: resource.what }),
+          question: t("workspaces.exportRecovery.howDidYouConfirmThatThePreviousServerStopped"),
+          placeholder: t("workspaces.exportRecovery.forExampleTheOldServerContainerWasReplacedAndIsNoLongerRunning"),
           resuming: resource.releasing }} /></>;
   }
   const ownerRecovery = action?.cause === "native_workspace_finalization_owner_unverified";
@@ -113,7 +115,7 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
   const automatic = queued || (ownerRecovery && asObject(action.evidence.workspaceOwnerRecovery).state === "resuming");
   return <><ReportRecoveryControl owns={false} onChange={onRecoveryControlChange} />
     <p role="status" className={cn("text-sm text-muted-foreground", className)}>
-      {automatic ? "Restoring saved work…" : "Saved work is not recovered yet. The agent’s result is saved."}
+      {automatic ? t("workspaces.exportRecovery.restoringSavedWork") : t("workspaces.exportRecovery.savedWorkIsNotRecoveredYetTheAgentSResultIsSaved")}
     </p></>;
 }
 
@@ -161,6 +163,7 @@ function PreviousServerStopConfirmation({ action, ownerToken, issueId, companyId
   confirmStop?: (stopEvidence: string) => Promise<unknown>;
   copy?: { waiting: string; question: string; placeholder: string; resuming: string };
 }) {
+  const { t } = useTranslation();
   const runId = action.evidence.runId as string;
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -181,26 +184,26 @@ function PreviousServerStopConfirmation({ action, ownerToken, issueId, companyId
     } });
   const ready = evidence.trim().length >= 20;
   return <div className={cn("flex flex-col gap-2 text-sm", className)} data-testid="previous-server-stop">
-    <p role="status">{confirm.isSuccess ? copy?.resuming ?? "Restoring saved work…"
-      : copy?.waiting ?? "The previous server stopped while it was saving this task’s files, and Paperclip can’t verify that it stopped. The agent’s result is saved."}</p>
+    <p role="status">{confirm.isSuccess ? copy?.resuming ?? t("workspaces.exportRecovery.restoringSavedWork")
+      : copy?.waiting ?? t("workspaces.exportRecovery.thePreviousServerStoppedWhileItWasSavingThisTaskSFilesAndPaperclipCanT2ad110")}</p>
     {confirm.isSuccess ? null : !canConfirm
       ? <p className="text-xs text-muted-foreground">{accessView.kind === "loading" || accessView.kind === "reconnecting"
-        ? "Checking access…" : "Paperclip is waiting to confirm that the previous server stopped."}</p>
+        ? t("workspaces.exportRecovery.checkingAccess") : t("workspaces.exportRecovery.paperclipIsWaitingToConfirmThatThePreviousServerStopped")}</p>
       : !open ? <Button variant="outline" size="sm" className="self-start" onClick={() => setOpen(true)}>
-        Confirm the previous server stopped</Button>
+        {t("inbox.confirmStop")}</Button>
       : <form className="flex flex-col gap-2" onSubmit={event => { event.preventDefault(); if (ready && !confirm.isPending) confirm.mutate(); }}>
         <label htmlFor={`previous-server-stop-${action.id}`} className="text-xs text-muted-foreground">
-          {copy?.question ?? "How did you confirm that the previous server and its file copy stopped?"}</label>
+          {copy?.question ?? t("workspaces.exportRecovery.howDidYouConfirmThatThePreviousServerAndItsFileCopyStopped")}</label>
         <Textarea id={`previous-server-stop-${action.id}`} value={evidence} onChange={event => setEvidence(event.target.value)}
-          placeholder={copy?.placeholder ?? "For example: the old server process exited and was not restarted."} maxLength={12000} rows={3} />
+          placeholder={copy?.placeholder ?? t("workspaces.exportRecovery.forExampleTheOldServerProcessExitedAndWasNotRestarted")} maxLength={12000} rows={3} />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>Cancel</Button>
+          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
           <Button type="submit" size="sm" disabled={!ready || confirm.isPending}>
-            {confirm.isPending ? "Confirming…" : "Confirm and resume"}</Button>
+            {confirm.isPending ? t("workspaces.exportRecovery.confirming") : t("workspaces.exportRecovery.confirmAndResume")}</Button>
         </div>
       </form>}
     {confirm.error ? <p role="alert" className="text-sm text-destructive">
-      {confirm.error instanceof Error ? confirm.error.message : "The confirmation was not accepted. Refresh the task and try again."}</p> : null}
+      {confirm.error instanceof Error ? confirm.error.message : t("workspaces.exportRecovery.theConfirmationWasNotAcceptedRefreshTheTaskAndTryAgain")}</p> : null}
   </div>;
 }
 
@@ -210,17 +213,18 @@ type RecoveryInput = { actionId: string; runId: string };
 function unverifiedSourceText(inspected: WorkspaceSourceInspection | undefined): string {
   if (!inspected || inspected.status === "verified") return "";
   if (inspected.status === "not_inspected")
-    return "Paperclip can’t check the saved files’ source here because the run recorded too many sources.";
+    return t("workspaces.exportRecovery.paperclipCanTCheckTheSavedFilesSourceHereBecauseTheRunRecordedTooManySources");
   const code = inspected.sourceVerification?.reason ?? inspected.failureCode;
   return code === "allocation_ownership_ambiguous"
-    ? "Paperclip can’t confirm that this run alone used the sandbox that holds the saved files."
-    : `Paperclip can’t verify the saved files’ recorded source (${code}).`;
+    ? t("workspaces.exportRecovery.paperclipCanTConfirmThatThisRunAloneUsedTheSandboxThatHoldsTheSavedFiles")
+    : t("workspaces.exportRecovery.sourceCode", { code });
 }
 
 function RetainedFilesRecovery({ action, issueId, companyId, className, onRecoveryControlChange }: {
   action: IssueRecoveryAction; issueId: string; companyId: string; className?: string;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const runId = action.evidence.runId as string;
   const owner = useDraftOwner();
   const readOwner = useDraftOwnerReader();
@@ -285,38 +289,38 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
       const fresh = boundAction(observed.data);
       const state = asObject(fresh?.evidence.workspaceRecovery);
       if (observed.error || !fresh || state.status !== "blocked" || state.retryable !== true)
-        throw new Error("File recovery changed. Inspect its current status before requesting recovery.");
+        throw new Error(t("workspaces.exportRecovery.fileRecoveryChangedInspectItsCurrentStatusBeforeRequestingRecovery"));
       if (!sourceVerified(observed.data))
-        throw new Error(unverifiedSourceText(observed.data?.sourceInspection) || "The saved files’ source could not be verified.");
+        throw new Error(unverifiedSourceText(observed.data?.sourceInspection) || t("workspaces.exportRecovery.theSavedFilesSourceCouldNotBeVerified"));
       if (!canMutate || !owner || readOwner() !== owner || !storageKey)
-        throw new Error("Your account changed. Refresh before requesting file recovery.");
+        throw new Error(t("workspaces.exportRecovery.yourAccountChangedRefreshBeforeRequestingFileRecovery"));
       const previous = readPendingSend(storageKey, matchesInput);
       if (restartFailedAttempt && (!previous || !Array.isArray(state.requestIds)
         || !state.requestIds.includes(previous.idempotencyKey)
         || asObject(fresh.evidence.systemRecovery).state !== "exhausted"))
-        throw new Error("The previous failed recovery is not confirmed. Check its status before trying again.");
+        throw new Error(t("workspaces.exportRecovery.thePreviousFailedRecoveryIsNotConfirmedCheckItsStatusBeforeTryingAgain"));
       // Unknown acceptance reuses its identity. A new bounded request requires
       // an explicit operator click and a freshly confirmed exhausted attempt.
       const record = (!restartFailedAttempt && previous) || {
         idempotencyKey: createUuid(), payload: { actionId: action.id, runId }, createdAt: Date.now(),
       };
       if (!writePendingSend(storageKey, record))
-        throw new Error("The recovery request could not be saved in this browser. No request was sent.");
+        throw new Error(t("workspaces.exportRecovery.theRecoveryRequestCouldNotBeSavedInThisBrowserNoRequestWasSent"));
       try {
         const result = await issuesApi.recoverWorkspace(issueId, { ...record.payload, idempotencyKey: record.idempotencyKey });
         if (result.actionId !== action.id || !["queued", "recovering", "blocked", "recovered"].includes(result.status))
-          throw new Error("The recovery acknowledgement could not be confirmed.");
+          throw new Error(t("workspaces.exportRecovery.theRecoveryAcknowledgementCouldNotBeConfirmed"));
         setAcknowledged(true);
         setCheckedUnconfirmed(false);
         invalidate();
         await source.refetch();
       } catch (error) {
         setNotice(classifySendFailure(error) === "rejected"
-          ? `Recovery request was not confirmed: ${error instanceof Error ? error.message : "Inspect its status."}`
-          : "The recovery request could not be confirmed. Check its status before trying again; the saved request will be reused.");
+          ? t("workspaces.exportRecovery.requestNotConfirmed", { error: error instanceof Error ? error.message : t("workspaces.exportRecovery.inspectItsStatus") })
+          : t("workspaces.exportRecovery.theRecoveryRequestCouldNotBeConfirmedCheckItsStatusBeforeTryingAgainTh1ee9d7"));
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Unable to inspect file recovery.");
+      setNotice(error instanceof Error ? error.message : t("workspaces.exportRecovery.unableToInspectFileRecovery"));
     } finally { busy.current = false; }
   } });
   const check = useMutation({ retry: false, mutationFn: async () => { // query-error-ok: operator checks run once; the source read uses the shared query retry policy.
@@ -327,13 +331,13 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
       // The task's current recovery replaced this record. Reload the task so it
       // shows that recovery, instead of asking for a refresh that changes nothing.
       invalidate();
-      throw new Error("This file recovery was replaced. Showing the task’s current recovery.");
+      throw new Error(t("workspaces.exportRecovery.thisFileRecoveryWasReplacedShowingTheTaskSCurrentRecovery"));
     }
     const state = asObject(fresh.evidence.workspaceRecovery);
     const ids = state.requestIds;
     const unconfirmed = Boolean(pending && Array.isArray(ids) && !ids.includes(pending.idempotencyKey));
     setCheckedUnconfirmed(unconfirmed);
-    setNotice(unconfirmed ? "No recovery request is confirmed yet. Trying again will reuse the saved request." : null);
+    setNotice(unconfirmed ? t("workspaces.exportRecovery.noRecoveryRequestIsConfirmedYetTryingAgainWillReuseTheSavedRequest") : null);
     invalidate();
   } });
   const checkError = isTransientError(check.error) ? null : check.error;
@@ -350,32 +354,32 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
   const unverified = Boolean(current && !verified && !saved && !waiting);
   return <div className={cn("flex flex-col gap-2 text-sm", className)} data-testid="retained-file-recovery">
     <ReportRecoveryControl owns={ownsRecoveryControl} onChange={onRecoveryControlChange} />
-    <p role="status">{saved ? "Saved files recovered. Task recovery is still being checked."
-      : failedReceipt ? "File recovery has not finished. The saved source remains protected."
-      : restoring ? "Recovering saved files. Work remains paused until recovery is verified."
-        : waiting ? "File recovery is queued. Waiting for verified saved files."
-          : "The saved files need recovery before work can continue."}</p>
+    <p role="status">{saved ? t("workspaces.exportRecovery.savedFilesRecoveredTaskRecoveryIsStillBeingChecked")
+      : failedReceipt ? t("workspaces.exportRecovery.fileRecoveryHasNotFinishedTheSavedSourceRemainsProtected")
+      : restoring ? t("workspaces.exportRecovery.recoveringSavedFilesWorkRemainsPausedUntilRecoveryIsVerified")
+        : waiting ? t("workspaces.exportRecovery.fileRecoveryIsQueuedWaitingForVerifiedSavedFiles")
+          : t("workspaces.exportRecovery.theSavedFilesNeedRecoveryBeforeWorkCanContinue")}</p>
     {canMutate ? <>
       {current && verified && retryable && !waiting && (!pending || unconfirmed && checkedUnconfirmed || confirmedFailedAttempt) ? <Button variant="outline" size="sm"
         className="self-start" disabled={request.isPending || check.isPending}
-        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? "Requesting file recovery…"
-          : confirmedFailedAttempt ? "Try file recovery again" : "Recover saved files"}</Button> : null}
+        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? t("workspaces.exportRecovery.requestingFileRecovery")
+          : confirmedFailedAttempt ? t("workspaces.exportRecovery.tryFileRecoveryAgain") : t("workspaces.exportRecovery.recoverSavedFiles")}</Button> : null}
       {waiting || unconfirmed || failedReceipt || source.error || sourceReady && !current ? <Button variant="ghost" size="sm" className="self-start"
         disabled={request.isPending || check.isPending} onClick={() => check.mutate()}>
-        {check.isPending ? "Checking file recovery…" : "Check file recovery status"}
+        {check.isPending ? t("workspaces.exportRecovery.checkingFileRecovery") : t("workspaces.exportRecovery.checkFileRecoveryStatus")}
       </Button> : null}
-      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">Inspecting the recorded file source…</p> : null}
+      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">{t("workspaces.exportRecovery.inspectingTheRecordedFileSource")}</p> : null}
       {sourceView.kind === "error" || checkError || notice ? <p role="alert" className="text-sm text-destructive">
-        {notice ?? (checkError instanceof Error ? checkError.message : "File recovery could not be inspected. Check its status again.")}
+        {notice ?? (checkError instanceof Error ? checkError.message : t("workspaces.exportRecovery.fileRecoveryCouldNotBeInspectedCheckItsStatusAgain"))}
       </p> : null}
       {current && recovery.status === "blocked" && (serverAcknowledged || recovery.retryable !== true)
-        ? <p role="alert">File recovery has not finished. The saved files remain protected and are not applied.</p> : null}
+        ? <p role="alert">{t("workspaces.exportRecovery.fileRecoveryHasNotFinishedTheSavedFilesRemainProtectedAndAreNotApplied")}</p> : null}
       {unverified ? <p role="status" className="text-muted-foreground">
-        {unverifiedSourceText(source.data?.sourceInspection)} Paperclip does not apply files it can’t verify.
+        {unverifiedSourceText(source.data?.sourceInspection)} {t("workspaces.exportRecovery.paperclipDoesNotApplyFilesItCanTVerify")}
       </p> : null}
-      {sourceReady && !current ? <p role="alert">This file recovery was replaced. Check its status to show the task’s current recovery.</p> : null}
-    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">Task access could not be checked. Refresh before requesting file recovery.</p>
-      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">Checking file recovery access…</p>
-        : <p className="text-xs text-muted-foreground">A board member with task access can request file recovery.</p>}
+      {sourceReady && !current ? <p role="alert">{t("workspaces.exportRecovery.thisFileRecoveryWasReplacedCheckItsStatusToShowTheTaskSCurrentRecovery")}</p> : null}
+    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">{t("workspaces.exportRecovery.taskAccessCouldNotBeCheckedRefreshBeforeRequestingFileRecovery")}</p>
+      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">{t("workspaces.exportRecovery.checkingFileRecoveryAccess")}</p>
+        : <p className="text-xs text-muted-foreground">{t("workspaces.exportRecovery.aBoardMemberWithTaskAccessCanRequestFileRecovery")}</p>}
   </div>;
 }

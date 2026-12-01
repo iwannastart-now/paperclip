@@ -334,7 +334,7 @@ export function IssueShareSheet({
               <div data-testid="share-sheet-error">
                 <QueryErrorState
                   error={grantsQuery.error}
-                  action="load access"
+                  action={t("uiAttributes.loadAccess")}
                   onRetry={grantsView.retry}
                   retrying={grantsView.isFetching}
                 />

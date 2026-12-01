@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import {
   Boxes,
@@ -39,22 +40,22 @@ interface NavEntry {
 }
 
 const TOP: NavEntry[] = [
-  { label: "New Task", icon: SquarePen },
-  { label: "Search", icon: Search },
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Inbox", icon: Inbox },
+  { get label() { return t("artifactLab.copy.newTask"); }, icon: SquarePen },
+  { get label() { return t("common.search"); }, icon: Search },
+  { get label() { return t("agents.detail.dashboard"); }, icon: LayoutDashboard },
+  { get label() { return t("coordinator.ui.inbox"); }, icon: Inbox },
 ];
 const WORK: NavEntry[] = [
-  { label: "Tasks", icon: CircleCheck, nav: "tasks" },
-  { label: "Projects", icon: FolderOpen },
-  { label: "Routines", icon: Repeat },
-  { label: "Artifacts", icon: Package, nav: "artifacts" },
-  { label: "Workspaces", icon: GitBranch },
+  { get label() { return t("artifactLab.copy.tasks"); }, icon: CircleCheck, nav: "tasks" },
+  { get label() { return t("activity.auditMore.projects"); }, icon: FolderOpen },
+  { get label() { return t("nav.routines"); }, icon: Repeat },
+  { get label() { return t("artifacts.ui.artifacts"); }, icon: Package, nav: "artifacts" },
+  { get label() { return t("nav.workspaces"); }, icon: GitBranch },
 ];
 const ORG: NavEntry[] = [
-  { label: "Agents", icon: Users },
-  { label: "Skills", icon: Boxes },
-  { label: "Connectors", icon: Unplug },
+  { get label() { return t("activity.auditMore.agents"); }, icon: Users },
+  { get label() { return t("agents.detail.skills"); }, icon: Boxes },
+  { get label() { return t("agents.connectors.connectors"); }, icon: Unplug },
   { label: "Audit", icon: History },
 ];
 const RECENT = [TASKS["ACM-1"], TASKS["ACM-3"], TASKS["ACM-2"]];
@@ -95,9 +96,10 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Sidebar({ nav }: { nav: ShellNav }) {
+  const { t } = useTranslation();
   return (
     // SidebarShell.tsx:15 (240px), Sidebar.tsx:128 — no right border; the edge is the surface change.
-    <aside className="flex w-60 shrink-0 flex-col primary-sidebar-surface" aria-label="Primary">
+    <aside className="flex w-60 shrink-0 flex-col primary-sidebar-surface" aria-label={t("aiConnections.usageWindows.Primary")}>
       {/* Sidebar.tsx:142 + SidebarCompanyMenu.tsx:268-291 */}
       <div className="flex h-(--sz-60px) shrink-0 items-center gap-1 px-3">
         <span className="flex h-9 min-w-0 flex-1 items-center justify-start gap-2 rounded-md px-4 text-left">
@@ -120,17 +122,17 @@ function Sidebar({ nav }: { nav: ShellNav }) {
             <NavItem key={entry.label} {...entry} />
           ))}
         </div>
-        <Section label="Work">
+        <Section label={t("nav.work")}>
           {WORK.map((entry) => (
             <NavItem key={entry.label} {...entry} active={entry.nav === nav} />
           ))}
         </Section>
-        <Section label="Org">
+        <Section label={t("artifactLab.org")}>
           {ORG.map((entry) => (
             <NavItem key={entry.label} {...entry} />
           ))}
         </Section>
-        <Section label="Recent Tasks">
+        <Section label={t("agents.legacyDetail.recentTasks")}>
           {RECENT.map((title) => (
             <NavItem key={title} label={title} />
           ))}
@@ -157,11 +159,12 @@ function Sidebar({ nav }: { nav: ShellNav }) {
  * screenshots as a ghost button.
  */
 export function SupportButton() {
+  const { t } = useTranslation();
   return (
     <span className="ml-auto flex shrink-0 items-center gap-1 pl-2">
       <span className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground">
         <LifeBuoy className="size-4" />
-        Support
+        {t("artifactLab.support")}
       </span>
     </span>
   );

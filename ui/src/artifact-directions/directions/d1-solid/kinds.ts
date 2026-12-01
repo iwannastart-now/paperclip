@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Archive, CodeXml, File, FilePenLine, FileText, Film, Globe, Image, NotebookText, Presentation, Table2, type LucideIcon } from "lucide-react";
 import { fileKindForName } from "@/components/task-chat/task-chat-attachments";
 import type { LabArtifact, LabKind } from "../../kit";
@@ -25,15 +26,15 @@ interface KindSpec {
 
 export const KINDS: Record<LabKind, KindSpec> = {
   document: { glyph: FilePenLine, block: "MD", meta: "Markdown" },
-  image: { glyph: Image, block: "IMG", meta: "Image" },
-  video: { glyph: Film, block: "VID", meta: "Video" },
+  image: { glyph: Image, block: "IMG", get meta() { return t("artifactLab.copy.image"); } },
+  video: { glyph: Film, block: "VID", get meta() { return t("artifactLab.copy.video"); } },
   pdf: { glyph: FileText, block: "PDF", meta: "PDF" },
-  slides: { glyph: Presentation, block: "PPT", meta: "Slides" },
-  sheet: { glyph: Table2, block: "XLS", meta: "Sheet" },
-  archive: { glyph: Archive, block: "ZIP", meta: "Archive" },
-  code: { glyph: CodeXml, block: "CODE", meta: "Code" },
-  file: { glyph: File, block: "FILE", meta: "File" },
-  link: { glyph: Globe, block: "URL", meta: "Link" },
+  slides: { glyph: Presentation, block: "PPT", get meta() { return t("artifactLab.lastKinds.slides"); } },
+  sheet: { glyph: Table2, block: "XLS", get meta() { return t("artifactLab.copy.sheet"); } },
+  archive: { glyph: Archive, block: "ZIP", get meta() { return t("artifactLab.copy.archive"); } },
+  code: { glyph: CodeXml, block: "CODE", get meta() { return t("artifactLab.lastKinds.code"); } },
+  file: { glyph: File, block: "FILE", get meta() { return t("artifactLab.copy.file"); } },
+  link: { glyph: Globe, block: "URL", get meta() { return t("artifactLab.copy.link"); } },
 };
 
 /** A task document ("Document · rev N"), as opposed to a Markdown file an agent attached. */
@@ -56,14 +57,14 @@ export function blockLabel(a: LabArtifact): string {
 
 /** The first word of the meta line, in production wording where production has one. */
 export function metaLabel(a: LabArtifact): string {
-  if (isTaskDocument(a)) return "Document";
+  if (isTaskDocument(a)) return t("artifactLab.copy.document");
   if (a.kind === "link") return KINDS.link.meta;
   if (a.kind === "image" || a.kind === "video") return KINDS[a.kind].meta;
-  const shipped = a.filename ? fileKindForName(a.filename).label : "File";
+  const shipped = a.filename ? fileKindForName(a.filename).label : t("artifactLab.copy.file");
   return shipped === "File" ? KINDS[a.kind].meta : shipped;
 }
 
-export const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+export const plural = (n: number, one: string) => t(`artifactLab.units.${one}`, { count: n });
 
 /** The key a document or file is addressed by in the lab's inert hashes. */
 export const slug = (a: LabArtifact) => (a.filename ?? a.id).replace(/\.md$/, "");

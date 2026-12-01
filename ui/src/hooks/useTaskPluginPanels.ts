@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { queryViewKind } from "@/components/QueryView";
 import { useEffect, useMemo } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,7 +123,7 @@ export function useTaskPluginPanels(issue: Issue | null | undefined, enabled = t
         `/plugins/${encodeURIComponent(slot.pluginId)}/api${slot.taskSidePanel!.availabilityPath.replace(":entityId", encodeURIComponent(run!.agentId))}?runId=${encodeURIComponent(run!.id)}&issueId=${encodeURIComponent(issue!.id)}`,
         { signal, cache: "no-store" },
       );
-      if (result.available !== true) throw new QueryNotReadyError("Plugin panel is not ready");
+      if (result.available !== true) throw new QueryNotReadyError(t("finalCopy.pluginPanelIsNotReady"));
       return result;
     },
     enabled: active && !activationsError && activations.some(panel => panel.pluginKey === slot.pluginKey && panel.slotId === slot.id),

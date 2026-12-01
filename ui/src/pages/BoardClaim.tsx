@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "@/lib/router";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export function BoardClaimPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const params = useParams();
   const [searchParams] = useSearchParams();
@@ -43,11 +45,11 @@ export function BoardClaimPage() {
   });
 
   if (!token || !code) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Invalid board claim URL.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">{t("auth.boardClaim.invalidBoardClaimURL")}</div>;
   }
 
   if (statusQuery.isLoading || sessionQuery.isLoading) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading claim challenge...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{t("auth.boardClaim.loadingClaimChallenge")}</div>;
   }
 
   if (statusView.kind === "error") {
@@ -57,7 +59,7 @@ export function BoardClaimPage() {
           <QueryErrorState
             size="panel"
             error={statusView.error}
-            action="load the board claim challenge"
+            action={t("auth.boardClaim.loadTheBoardClaimChallenge")}
             onRetry={statusView.retry}
             retrying={statusView.isFetching}
           />
@@ -68,19 +70,19 @@ export function BoardClaimPage() {
 
   const status = statusQuery.data;
   if (!status) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Claim challenge unavailable.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">{t("auth.boardClaim.claimChallengeUnavailable")}</div>;
   }
 
   if (status.status === "claimed") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">Board ownership claimed</h1>
+          <h1 className="text-lg font-semibold">{t("auth.boardClaim.boardOwnershipClaimed")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            This instance is now linked to your authenticated user.
+            {t("auth.boardClaim.thisInstanceIsNowLinkedToYourAuthenticatedUser")}
           </p>
           <Button asChild className="mt-4">
-            <Link to="/">Open board</Link>
+            <Link to="/">{t("auth.boardClaim.openBoard")}</Link>
           </Button>
         </Card>
       </div>
@@ -91,12 +93,12 @@ export function BoardClaimPage() {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">Sign in required</h1>
+          <h1 className="text-lg font-semibold">{t("auth.boardClaim.signInRequired")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sign in or create an account, then return to this page to claim Board ownership.
+            {t("auth.boardClaim.signInOrCreateAnAccountThenReturnToThisPageToClaimBoardOwnership")}
           </p>
           <Button asChild className="mt-4">
-            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>Sign in / Create account</Link>
+            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>{t("mcp.connect.signInCreateAccount")}</Link>
           </Button>
         </Card>
       </div>
@@ -106,9 +108,9 @@ export function BoardClaimPage() {
   return (
     <div className="mx-auto max-w-xl py-10">
       <Card className="block p-6">
-        <h1 className="text-xl font-semibold">Claim Board ownership</h1>
+        <h1 className="text-xl font-semibold">{t("auth.boardClaim.claimBoardOwnership")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This will promote your user to instance admin and migrate organization ownership access from local trusted mode.
+          {t("auth.boardClaim.thisWillPromoteYourUserToInstanceAdminAndMigrateOrganizationOwnershipA1840b8")}
         </p>
 
         {claimMutation.isError && ( // query-error-ok: mutation result
@@ -120,7 +122,7 @@ export function BoardClaimPage() {
           onClick={() => claimMutation.mutate()}
           disabled={claimMutation.isPending}
         >
-          {claimMutation.isPending ? "Claiming…" : "Claim ownership"}
+          {claimMutation.isPending ? t("bootstrapLab.claiming") : t("auth.boardClaim.claimOwnership")}
         </Button>
       </Card>
     </div>

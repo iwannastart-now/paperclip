@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -53,12 +55,12 @@ import { describeError } from "@/api/errors";
 export const githubSelectClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 const eventLabels = {
-  opened: "New pull request",
-  synchronize: "Updated commits",
-  reopened: "Reopened",
-  ready_for_review: "Ready for review",
-  mention: "Mention",
-  comment: "Follow-up comment",
+  get opened() { return t("apps.githubPolicy.newPullRequest"); },
+  get synchronize() { return t("apps.githubPolicy.updatedCommits"); },
+  get reopened() { return t("apps.githubPolicy.reopened"); },
+  get ready_for_review() { return t("apps.githubPolicy.readyForReview"); },
+  get mention() { return t("apps.githubPolicy.mention"); },
+  get comment() { return t("apps.githubPolicy.followUpComment"); },
 };
 function GitHubHelp({
   label,
@@ -67,13 +69,14 @@ function GitHubHelp({
   label: string;
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`About ${label}`}
+          aria-label={t("apps.githubPolicy.aboutLabel", { label })}
           className="inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground"
           onClick={() => setOpen(true)}
         >
@@ -174,6 +177,7 @@ function GitHubPassingScore({
   onChange: (value: GitHubReviewPolicy["ratingThreshold"]) => void;
   onValidityChange?: (valid: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const [localText, setLocalText] = useState(String(value ?? 5));
   const text = controlledText ?? localText;
@@ -184,7 +188,7 @@ function GitHubPassingScore({
   useEffect(() => { onValidityChange?.(valid); }, [valid, onValidityChange]);
   return (
     <div className="space-y-3 py-3">
-      <Label htmlFor={id}>Passing score</Label>
+      <Label htmlFor={id}>{t("apps.githubPolicy.passingScore")}</Label>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <Input id={id} type="number" min={1} max={5} step={1} required
@@ -197,26 +201,23 @@ function GitHubPassingScore({
               if (next.trim() && Number.isInteger(score) && score >= 1 && score <= 5)
                 onChange(score as 1 | 2 | 3 | 4 | 5);
             }} />
-          <span className="text-sm text-muted-foreground">out of 5</span>
+          <span className="text-sm text-muted-foreground">{t("apps.githubPolicy.outOf5")}</span>
         </div>
         <Label className="flex items-center gap-2 text-sm font-normal">
-          <Checkbox aria-label="Report only" checked={value === null}
+          <Checkbox aria-label={t("apps.githubPolicy.reportOnly")} checked={value === null}
             onCheckedChange={(checked) => { setText("5"); onChange(checked === true ? null : 5); }} />
-          Report only
+          {t("apps.githubPolicy.reportOnly")}
         </Label>
       </div>
-      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">Enter a whole number from 1 to 5.</p>}
+      {!valid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{t("apps.githubPolicy.enterAWholeNumberFrom1To5")}</p>}
       <p id={`${id}-help`} className="text-xs text-muted-foreground">
         {value === null
-          ? "Publishes a neutral check without a score requirement. GitHub can accept neutral checks for merging."
-          : "Paperclip passes the check when a complete review of the latest commit meets this score. Lower scores fail. This does not approve the PR."}
+          ? t("apps.githubPolicy.publishesANeutralCheckWithoutAScoreRequirementGitHubCanAcceptNeutralChecksForMerging")
+          : t("apps.githubPolicy.paperclipPassesTheCheckWhenACompleteReviewOfTheLatestCommitMeetsThisSc50f9e3")}
       </p>
-      <p className="text-xs text-muted-foreground">
-        To block merging, require the <strong>Paperclip Review</strong> check from this App in your GitHub branch rules.{" "}
-        <a className="underline hover:text-foreground"
+      <p className="text-xs text-muted-foreground"><Trans i18nKey="apps.githubPolicy.rich0" components={[<strong />, <a className="underline hover:text-foreground"
           href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
-          target="_blank" rel="noreferrer">Configure on GitHub</a>
-      </p>
+          target="_blank" rel="noreferrer" />]} /></p>
     </div>
   );
 }
@@ -240,6 +241,7 @@ export function GitHubPolicyEditor({
   onChange: (policy: GitHubReviewPolicy) => void;
   onValidityChange?: (valid: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const automaticMode = useRef<"linked_authors" | "allowed_authors">(
     "linked_authors",
@@ -285,24 +287,23 @@ export function GitHubPolicyEditor({
           id={`${id}-github-instructions-heading`}
           className="text-base font-semibold"
         >
-          Instructions
+          {t("apps.githubPolicy.instructions")}
         </h2>
         <MarkdownEditor
           readOnly={readOnly}
-          ariaLabel="Agent instructions"
+          ariaLabel={t("apps.githubPolicy.agentInstructions")}
           contentClassName="min-h-32"
           value={policy.instructions}
-          placeholder="What should this agent do on GitHub?"
+          placeholder={t("apps.githubPolicy.whatShouldThisAgentDoOnGitHub")}
           onChange={(value) => set("instructions", value)}
         />
         <p className="text-xs text-muted-foreground">
-          Included in every GitHub task. Type / to select a skill for the agent
-          to use.
+          {t("apps.githubPolicy.includedInEveryGitHubTaskTypeToSelectASkillForTheAgentToUse")}
         </p>
-        <GitHubSettingsDisclosure title="Event-specific instructions">
+        <GitHubSettingsDisclosure title={t("apps.githubPolicy.eventSpecificInstructions")}>
           <div className="grid gap-3 pt-3">
             <Label htmlFor={`${id}-github-prompt-event`} className="sr-only">
-              Event
+              {t("apps.githubPolicy.event")}
             </Label>
             <select
               id={`${id}-github-prompt-event`}
@@ -315,12 +316,12 @@ export function GitHubPolicyEditor({
                   {eventLabels[event]}
                 </option>
               ))}
-              <option value="issue_opened">New issue</option>
+              <option value="issue_opened">{t("apps.githubPolicy.newIssue")}</option>
             </select>
             <MarkdownEditor
               key={prompt}
               readOnly={readOnly}
-              ariaLabel={`${prompt === "issue_opened" ? "New issue" : eventLabels[prompt]} instructions`}
+              ariaLabel={t("apps.githubPolicy.eventInstructions", { event: prompt === "issue_opened" ? t("apps.githubPolicy.newIssue") : eventLabels[prompt] })}
               contentClassName="min-h-32"
               value={
                 prompt === "issue_opened"
@@ -337,7 +338,7 @@ export function GitHubPolicyEditor({
               }
             />
             <p className="text-xs text-muted-foreground">
-              Added to the main instructions for this event. Type / to select a skill for the agent to use.
+              {t("apps.githubPolicy.addedToTheMainInstructionsForThisEventTypeToSelectASkillForTheAgentToUse")}
             </p>
           </div>
         </GitHubSettingsDisclosure>
@@ -350,25 +351,25 @@ export function GitHubPolicyEditor({
           id={`${id}-github-triggers-heading`}
           className="text-base font-semibold"
         >
-          When to run
+          {t("apps.githubPolicy.whenToRun")}
         </h2>
         <div className="flex items-start gap-3 py-2">
           <AtSign className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">When mentioned</p>
+            <p className="text-sm font-medium">{t("apps.githubPolicy.whenMentioned")}</p>
             <p className="text-xs text-muted-foreground">
-              Authorized people can always @mention this bot.{" "}
+              {t("apps.githubPolicy.authorizedMentions")}{" "}
               {accessHref && (
                 <Link className="underline underline-offset-4" to={accessHref}>
-                  Manage people in Access
+                  {t("apps.githubPolicy.managePeopleInAccess")}
                 </Link>
               )}
             </p>
           </div>
         </div>
         <GitHubToggle
-          label="Run automatically"
-          description="Start work without a mention when an allowed person creates an issue or updates a pull request."
+          label={t("apps.githubPolicy.runAutomatically")}
+          description={t("apps.githubPolicy.startWorkWithoutAMentionWhenAnAllowedPersonCreatesAnIssueOrUpdatesAPullRequest")}
           checked={policy.invocation !== "mentions_only"}
           onChange={(enabled) =>
             set("invocation", enabled ? (rememberedAutomaticMode ?? automaticMode.current) : "mentions_only")
@@ -378,7 +379,7 @@ export function GitHubPolicyEditor({
           <div className="space-y-4">
             <div
               className="grid gap-x-6 gap-y-3 sm:grid-cols-2"
-              aria-label="Automatic events"
+              aria-label={t("apps.githubPolicy.automaticEvents")}
             >
               {GITHUB_REVIEW_EVENTS.slice(0, 4).map((event) => (
                 <Label
@@ -406,71 +407,70 @@ export function GitHubPolicyEditor({
                     set("issueOpened", enabled === true)
                   }
                 />
-                New issues
+                {t("apps.githubPolicy.newIssues")}
               </Label>
             </div>
             <p className="text-xs text-muted-foreground">
-              Runs for authorized authors in Access. Use the author filters below to limit whose issues and PRs start work.
+              {t("apps.githubPolicy.runsForAuthorizedAuthorsInAccessUseTheAuthorFiltersBelowToLimitWhoseIssuesAndPRsStartWork")}
             </p>
-            <GitHubSettingsDisclosure title="Automatic review filters">
+            <GitHubSettingsDisclosure title={t("apps.githubPolicy.automaticReviewFilters")}>
               <div>
                 <GitHubToggle
-                  label="Include draft PRs"
+                  label={t("apps.githubPolicy.includeDraftPRs")}
                   checked={policy.reviewDrafts}
                   onChange={(value) => set("reviewDrafts", value)}
                 />
                 <GitHubToggle
-                  label="Include bot authors"
-                  description="The account also needs a sponsor and external-contributor automatic runs enabled in Access."
+                  label={t("apps.githubPolicy.includeBotAuthors")}
+                  description={t("apps.githubPolicy.theAccountAlsoNeedsASponsorAndExternalContributorAutomaticRunsEnabledInAccess")}
                   checked={policy.reviewBotAuthors}
                   onChange={(value) => set("reviewBotAuthors", value)}
                 />
               </div>
-              <GitHubSettingsDisclosure title="Authors">
+              <GitHubSettingsDisclosure title={t("apps.githubPolicy.authors")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "includeAuthors",
-                    "Included authors",
-                    "Leave empty for all authorized authors. One username or glob per line.",
+                    t("apps.githubPolicy.includedAuthors"),
+                    t("apps.githubPolicy.leaveEmptyForAllAuthorizedAuthorsOneUsernameOrGlobPerLine"),
                   )}
                   {filterField(
                     "excludeAuthors",
-                    "Excluded authors",
-                    "One username or glob per line.",
+                    t("apps.githubPolicy.excludedAuthors"),
+                    t("apps.githubPolicy.oneUsernameOrGlobPerLine"),
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Branches">
+              <GitHubSettingsDisclosure title={t("apps.githubPolicy.branches")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "targetBranches",
-                    "Target branches",
-                    "Leave empty for all branches. Supports * and **.",
+                    t("apps.githubPolicy.targetBranches"),
+                    t("apps.githubPolicy.leaveEmptyForAllBranchesSupportsAnd"),
                   )}
                   {filterField(
                     "excludedBranches",
-                    "Excluded branches",
-                    "Supports * and **.",
+                    t("apps.githubPolicy.excludedBranches"),
+                    t("apps.githubPolicy.supportsAnd"),
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Labels">
+              <GitHubSettingsDisclosure title={t("apps.githubPolicy.labels")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "requiredLabels",
-                    "Required labels",
-                    "All listed labels must be present.",
+                    t("apps.githubPolicy.requiredLabels"),
+                    t("apps.githubPolicy.allListedLabelsMustBePresent"),
                   )}
                   {filterField(
                     "excludedLabels",
-                    "Excluded labels",
-                    "Any listed label prevents automatic review.",
+                    t("apps.githubPolicy.excludedLabels"),
+                    t("apps.githubPolicy.anyListedLabelPreventsAutomaticReview"),
                   )}
                 </div>
               </GitHubSettingsDisclosure>
               <p className="text-xs text-muted-foreground">
-                Reviews requested by @mention bypass these scheduling filters.
-                Repository access and ignored files still apply.
+                {t("apps.githubPolicy.reviewsRequestedByMentionBypassTheseSchedulingFiltersRepositoryAccessAff3161")}
               </p>
             </GitHubSettingsDisclosure>
           </div>
@@ -484,16 +484,16 @@ export function GitHubPolicyEditor({
           id={`${id}-github-results-heading`}
           className="text-base font-semibold"
         >
-          Review results
+          {t("apps.githubPolicy.reviewResults")}
         </h2>
         <div className="grid gap-x-8 sm:grid-cols-2">
           <GitHubToggle
-            label="Post a review summary"
+            label={t("apps.githubPolicy.postAReviewSummary")}
             checked={policy.publishSummary}
             onChange={(value) => set("publishSummary", value)}
           />
           <GitHubToggle
-            label="Post inline findings"
+            label={t("apps.githubPolicy.postInlineFindings")}
             checked={policy.publishInline}
             onChange={(value) => set("publishInline", value)}
           />
@@ -502,18 +502,18 @@ export function GitHubPolicyEditor({
           onChange={(value) => set("ratingThreshold", value)} onValidityChange={onValidityChange} />
       </section>
       <div className="divide-y divide-border">
-        <GitHubSettingsDisclosure title="Ignored files">
+        <GitHubSettingsDisclosure title={t("apps.githubPolicy.ignoredFiles")}>
           {filterField(
             "ignoredPaths",
-            "File patterns",
-            "Excluded from all reviews, including @mentions. One pattern per line; supports * and **.",
+            t("apps.githubPolicy.filePatterns"),
+            t("apps.githubPolicy.excludedFromAllReviewsIncludingMentionsOnePatternPerLineSupportsAnd"),
           )}
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Inline comment options">
+        <GitHubSettingsDisclosure title={t("apps.githubPolicy.inlineCommentOptions")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`${id}-github-categories`}>
-                Finding categories
+                {t("apps.githubPolicy.findingCategories")}
               </Label>
               <GitHubListInput
                 id={`${id}-github-categories`}
@@ -524,7 +524,7 @@ export function GitHubPolicyEditor({
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${id}-github-severity`}>
-                Minimum inline severity
+                {t("apps.githubPolicy.minimumInlineSeverity")}
               </Label>
               <select
                 id={`${id}-github-severity`}
@@ -538,31 +538,30 @@ export function GitHubPolicyEditor({
                   )
                 }
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
+                <option value="info">{t("apps.githubPolicy.info")}</option>
+                <option value="warning">{t("apps.githubPolicy.warning")}</option>
+                <option value="error">{t("apps.githubPolicy.error")}</option>
               </select>
               <p className="text-xs text-muted-foreground">
-                Hidden findings still count in the assessment.
+                {t("apps.githubPolicy.hiddenFindingsStillCountInTheAssessment")}
               </p>
             </div>
           </div>
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Approvals and change requests">
+        <GitHubSettingsDisclosure title={t("apps.githubPolicy.approvalsAndChangeRequests")}>
           <p className="text-xs text-muted-foreground">
-            Optional formal decisions on GitHub. Scores, comments, and checks
-            still work when these are off.
+            {t("apps.githubPolicy.optionalFormalDecisionsOnGitHubScoresCommentsAndChecksStillWorkWhenTheseAreOff")}
           </p>
           <div>
             <GitHubToggle
-              label="Allow approvals"
-              help="Lets the agent submit an Approve review on GitHub after a complete assessment. The agent must explicitly choose it; a 5/5 score or passing check does not approve the PR. Off still allows scores, comments, and checks."
+              label={t("apps.githubPolicy.allowApprovals")}
+              help={t("apps.githubPolicy.letsTheAgentSubmitAnApproveReviewOnGitHubAfterACompleteAssessmentTheAg612fc0")}
               checked={policy.allowApprove}
               onChange={(value) => set("allowApprove", value)}
             />
             <GitHubToggle
-              label="Allow request changes"
-              help="Lets the agent submit a Request changes review on GitHub after a complete assessment. This is a formal review decision and may prevent merging under your repository rules. Off still allows findings, comments, and a failing check."
+              label={t("apps.githubPolicy.allowRequestChanges")}
+              help={t("apps.githubPolicy.letsTheAgentSubmitARequestChangesReviewOnGitHubAfterACompleteAssessmen306cdc")}
               checked={policy.allowRequestChanges}
               onChange={(value) => set("allowRequestChanges", value)}
             />
@@ -584,6 +583,7 @@ export function GitHubAccessEditor({
   configuration: GitHubChatConfiguration;
   onChange: (configuration: GitHubChatConfiguration) => void;
 }) {
+  const { t } = useTranslation();
   const company = useOptionalCompany()?.companies.find((item) => item.id === companyId);
   const accountLink = useRef<HTMLAnchorElement>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -702,32 +702,32 @@ export function GitHubAccessEditor({
               <p className="break-words text-sm font-medium">@{person.login}</p>
               <p className="text-xs text-muted-foreground">
                 {person.kind === "guest"
-                  ? `Sponsored by ${memberName(person.sponsorUserId)}`
-                  : (identity?.paperclipUserLabel ?? "Company member")}
+                  ? t("apps.githubPolicy.sponsoredBy", { member: memberName(person.sponsorUserId) })
+                  : (identity?.paperclipUserLabel ?? t("apps.githubPolicy.companyMember"))}
               </p>
               {!linked && (
                 <p className="mt-1 text-xs text-destructive">
-                  GitHub account needs linking.
+                  {t("apps.githubPolicy.githubAccountNeedsLinking")}
                 </p>
               )}
             </div>
             <div className="flex items-center gap-5">
               <div className="flex flex-col items-center gap-2">
-                <span className="text-xs text-muted-foreground">Mentions</span>
+                <span className="text-xs text-muted-foreground">{t("apps.githubPolicy.mentions")}</span>
                 {person.kind === "guest" ||
                 configuration.memberAccess === "all_linked" ? (
                   <span
                     className="flex h-5 items-center gap-1 text-xs"
-                    aria-label={`Mentions ${linked ? "allowed" : "unavailable"} for @${person.login}`}
+                    aria-label={linked ? t("apps.githubPolicy.mentionsAllowed", { login: person.login }) : t("apps.githubPolicy.mentionsUnavailable", { login: person.login })}
                   >
                     {linked && (
                       <Check className="size-3.5 text-muted-foreground" />
                     )}
-                    {linked ? "Allowed" : "Unlinked"}
+                    {linked ? t("apps.githubPolicy.allowed") : t("apps.githubPolicy.unlinked")}
                   </span>
                 ) : (
                   <ToggleSwitch
-                    aria-label={`Allow mentions from @${person.login}`}
+                    aria-label={t("apps.githubPolicy.allowMentionsFrom", { login: person.login })}
                     checked={mentions}
                     disabled={!linked}
                     onCheckedChange={(enabled) =>
@@ -741,7 +741,7 @@ export function GitHubAccessEditor({
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Manage @${person.login}`}
+                    aria-label={t("apps.githubPolicy.manageLogin", { login: person.login })}
                   >
                     <MoreHorizontal className="size-4" />
                   </Button>
@@ -749,7 +749,7 @@ export function GitHubAccessEditor({
                 <DropdownMenuContent align="end">
                   {removable && (
                     <DropdownMenuItem onClick={() => removePerson(person)}>
-                      Remove access
+                      {t("apps.githubPolicy.removeAccess")}
                     </DropdownMenuItem>
                   )}
                   {identity && (
@@ -757,7 +757,7 @@ export function GitHubAccessEditor({
                       disabled={busy}
                       onClick={() => void unlink(identity.principalId)}
                     >
-                      Unlink GitHub account
+                      {t("apps.githubPolicy.unlinkGitHubAccount")}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -769,17 +769,16 @@ export function GitHubAccessEditor({
     </div>
   );
   return (
-    <section className="space-y-6" aria-label="People">
+    <section className="space-y-6" aria-label={t("apps.githubPolicy.people")}>
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">People</h2>
+        <h2 className="text-base font-semibold">{t("apps.githubPolicy.people")}</h2>
         <p className="text-sm text-muted-foreground">
-          Choose who can mention this bot and whose activity can start work
-          automatically.
+          {t("apps.githubPolicy.chooseWhoCanMentionThisBotAndWhoseActivityCanStartWorkAutomatically")}
         </p>
       </div>
-      <section className="space-y-2" aria-label="Company members">
+      <section className="space-y-2" aria-label={t("apps.githubPolicy.companyMembers")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Company members</h3>
+          <h3 className="text-sm font-semibold">{t("apps.githubPolicy.companyMembers")}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -790,15 +789,15 @@ export function GitHubAccessEditor({
             }}
           >
             <Plus className="size-4" />
-            Link a member
+            {t("apps.githubPolicy.linkAMember")}
           </Button>
         </div>
         <GitHubToggle
-          label="Allow mentions from all linked members"
+          label={t("apps.githubPolicy.allowMentionsFromAllLinkedMembers")}
           description={
             configuration.memberAccess === "all_linked"
-              ? `Includes members from ${company?.name ?? "this company"} who link their GitHub account later.`
-              : "Only members you enable below can mention this bot."
+              ? t("apps.githubPolicy.futureLinkedMembers", { company: company?.name ?? t("apps.githubPolicy.thisCompany") })
+              : t("apps.githubPolicy.onlyMembersYouEnableBelowCanMentionThisBot")
           }
           checked={configuration.memberAccess === "all_linked"}
           onChange={(enabled) =>
@@ -811,46 +810,32 @@ export function GitHubAccessEditor({
         {peopleRows(memberRows)}
         {(links.isPending || linksView.kind === "reconnecting") && (
           <p role="status" className="py-4 text-sm text-muted-foreground">
-            Loading linked accounts…
+            {t("apps.githubPolicy.loadingLinkedAccounts")}
           </p>
         )}
         {linksLoaded && memberRows.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
-            No members linked yet. Link an account to get started.
+            {t("apps.githubPolicy.noMembersLinkedYetLinkAnAccountToGetStarted")}
           </p>
         )}
         <p className="text-xs text-muted-foreground">
           {automatic ? (
             <>
-              Automatic runs use the events and author filters in{" "}
-              <Link
-                className="underline underline-offset-4"
-                to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
-              .
+              <Trans i18nKey="apps.githubPolicy.automaticFiltersHelp" components={[<Link className="underline underline-offset-4" to={`/apps/chat/${endpointId}/settings`} />]} />
             </>
           ) : (
             <>
-              Automatic runs are off in{" "}
-              <Link
-                className="underline underline-offset-4"
-                to={`/apps/chat/${endpointId}/settings`}
-              >
-                Settings
-              </Link>
-              . Authorized @mentions still work.
+              <Trans i18nKey="apps.githubPolicy.automaticOffHelp" components={[<Link className="underline underline-offset-4" to={`/apps/chat/${endpointId}/settings`} />]} />
             </>
           )}
         </p>
       </section>
       <section
         className="space-y-2 border-t border-border pt-6"
-        aria-label="External contributors"
+        aria-label={t("apps.githubPolicy.externalContributors")}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">External contributors</h3>
+          <h3 className="text-sm font-semibold">{t("apps.githubPolicy.externalContributors")}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -860,22 +845,20 @@ export function GitHubAccessEditor({
             }}
           >
             <Plus className="size-4" />
-            Add external contributor
+            {t("apps.githubPolicy.addExternalContributor")}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Allow specific GitHub users with a member as their sponsor. They
-          receive restricted access, without company membership or the sponsor’s
-          personal credentials.
+          {t("apps.githubPolicy.allowSpecificGitHubUsersWithAMemberAsTheirSponsorTheyReceiveRestricted9db894")}
         </p>
         {peopleRows(guests)}
         {guests.length > 0 && (
           <GitHubToggle
-            label="Allow automatic runs for external contributors"
+            label={t("apps.githubPolicy.allowAutomaticRunsForExternalContributors")}
             description={
               automatic
-                ? "Authorized contributors can trigger the events and author filters configured in Settings."
-                : "Turn on automatic runs in Settings first. Mentions remain available."
+                ? t("apps.githubPolicy.authorizedContributorsCanTriggerTheEventsAndAuthorFiltersConfiguredInSettings")
+                : t("apps.githubPolicy.turnOnAutomaticRunsInSettingsFirstMentionsRemainAvailable")
             }
             checked={guestsAutomatic}
             disabled={!automatic}
@@ -891,15 +874,13 @@ export function GitHubAccessEditor({
           />
         )}
       </section>
-      <GitHubSettingsDisclosure title="Automatic task responsibility">
+      <GitHubSettingsDisclosure title={t("apps.githubPolicy.automaticTaskResponsibility")}>
         <div className="space-y-2">
           {activeMembers.length === 1 && responsible ? (
-            <p className="text-sm">
-              Responsible member: {memberName(configuration.responsibleUserId)}
-            </p>
+            <p className="text-sm"><Trans i18nKey="apps.githubPolicy.rich1" values={{ value0: memberName(configuration.responsibleUserId) }} /></p>
           ) : (
             <>
-              <Label htmlFor="github-responsible">Responsible member</Label>
+              <Label htmlFor="github-responsible">{t("apps.githubPolicy.responsibleMember")}</Label>
               <select
                 id="github-responsible"
                 className={githubSelectClass}
@@ -913,7 +894,7 @@ export function GitHubAccessEditor({
               >
                 {!responsible && (
                   <option value={configuration.responsibleUserId}>
-                    {configuration.responsibleUserId || "Select a member"}
+                    {configuration.responsibleUserId || t("apps.githubPolicy.selectAMember")}
                   </option>
                 )}
                 {activeMembers.map((member) => (
@@ -927,9 +908,7 @@ export function GitHubAccessEditor({
             </>
           )}
           <p className="text-xs text-muted-foreground">
-            The member accountable for automatically created Paperclip tasks.
-            GitHub authors remain recorded separately. This grants no access to
-            the member’s personal credentials.
+            {t("apps.githubPolicy.theMemberAccountableForAutomaticallyCreatedPaperclipTasksGitHubAuthors508a5b")}
           </p>
         </div>
       </GitHubSettingsDisclosure>
@@ -941,7 +920,7 @@ export function GitHubAccessEditor({
       {(membersView.kind === "error" || linksView.kind === "error") && (
         <QueryErrorState
           error={membersView.kind === "error" ? members.error : links.error}
-          action="load members and linked accounts"
+          action={t("apps.githubPolicy.loadMembersAndLinkedAccounts")}
           onRetry={() => {
             membersView.retry();
             linksView.retry();
@@ -959,40 +938,40 @@ export function GitHubAccessEditor({
           <DialogHeader>
             <DialogTitle>
               {dialog === "member"
-                ? "Link a company member"
-                : "Add external contributor"}
+                ? t("apps.githubPolicy.linkACompanyMember")
+                : t("apps.githubPolicy.addExternalContributor")}
             </DialogTitle>
             <DialogDescription>
               {dialog === "member"
-                ? "Each member confirms their own GitHub identity. Share this link with an existing company member, or link your own account."
-                : "Allow a GitHub user to mention this bot. A company member must sponsor their restricted access."}
+                ? t("apps.githubPolicy.eachMemberConfirmsTheirOwnGitHubIdentityShareThisLinkWithAnExistingComfa853b")
+                : t("apps.githubPolicy.allowAGitHubUserToMentionThisBotACompanyMemberMustSponsorTheirRestrictedAccess")}
             </DialogDescription>
           </DialogHeader>
           {dialog === "member" ? (
             <>
               <Button
                 variant="outline"
-                aria-label="Copy account linking URL"
+                aria-label={t("apps.githubPolicy.copyAccountLinkingURL")}
                 onClick={() => {
                   if (accountLink.current)
                     void copyTextToClipboard(accountLink.current.href).then(
                       () => setLinkCopied(true),
                       () =>
                         setError(
-                          "Could not copy the link. Open account linking and copy the address.",
+                          t("apps.githubPolicy.couldNotCopyTheLinkOpenAccountLinkingAndCopyTheAddress"),
                         ),
                     );
                 }}
               >
                 <Copy className="size-4" />
-                {linkCopied ? "Copied" : "Copy invitation link"}
+                {linkCopied ? t("apps.githubPolicy.copied") : t("apps.githubPolicy.copyInvitationLink")}
               </Button>
               <Link
                 ref={accountLink}
                 to={`/apps/chat/connect?provider=github&resume=${endpointId}&stage=identity`}
                 className="text-sm underline underline-offset-4"
               >
-                Link your account
+                {t("apps.githubPolicy.linkYourAccount")}
               </Link>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
@@ -1003,7 +982,7 @@ export function GitHubAccessEditor({
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="github-guest-login">GitHub username</Label>
+                <Label htmlFor="github-guest-login">{t("apps.githubPolicy.githubUsername")}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="github-guest-login"
@@ -1036,12 +1015,12 @@ export function GitHubAccessEditor({
                       }
                     }}
                   >
-                    {busy ? "Looking up…" : "Look up"}
+                    {busy ? t("apps.githubPolicy.lookingUp") : t("apps.githubPolicy.lookUp")}
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="github-guest-sponsor">Sponsor</Label>
+                <Label htmlFor="github-guest-sponsor">{t("apps.githubPolicy.sponsor")}</Label>
                 <select
                   id="github-guest-sponsor"
                   className={githubSelectClass}
@@ -1050,7 +1029,7 @@ export function GitHubAccessEditor({
                 >
                   {!activeMembers.some(
                     (member) => member.principalId === sponsor,
-                  ) && <option value={sponsor}>Select a member</option>}
+                  ) && <option value={sponsor}>{t("apps.githubPolicy.selectAMember")}</option>}
                   {activeMembers.map((member) => (
                     <option key={member.principalId} value={member.principalId}>
                       {member.user?.name ?? member.principalId}
@@ -1066,8 +1045,8 @@ export function GitHubAccessEditor({
                   linkedAccounts.some(
                     (link) => link.githubUserId === candidate.githubUserId,
                   )
-                    ? `@${candidate.login} is already listed in People.`
-                    : `Found @${candidate.login}. They will be able to mention the bot after you save.`}
+                    ? t("apps.githubPolicy.alreadyListed", { login: candidate.login })
+                    : t("apps.githubPolicy.foundCandidate", { login: candidate.login })}
                 </p>
               )}
               {lookupError && (
@@ -1077,7 +1056,7 @@ export function GitHubAccessEditor({
               )}
               <DialogFooter className="flex-row justify-between sm:justify-between">
                 <Button variant="ghost" onClick={() => setDialog(null)}>
-                  Cancel
+                  {t("apps.githubPolicy.cancel")}
                 </Button>
                 <Button
                   disabled={
@@ -1106,7 +1085,7 @@ export function GitHubAccessEditor({
                     }
                   }}
                 >
-                  Add contributor
+                  {t("apps.githubPolicy.addContributor")}
                 </Button>
               </DialogFooter>
             </>

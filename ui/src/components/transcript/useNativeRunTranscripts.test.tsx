@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { i18n } from "@/i18n";
+
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,6 +52,33 @@ describe("useNativeRunTranscripts", () => {
     act(() => root.unmount());
     container.remove();
     vi.useRealTimers();
+  });
+
+  it("updates cached frontend labels on language change without reading history again", async () => {
+    const previous = i18n.language;
+    let latest!: ReturnType<typeof useNativeRunTranscripts>;
+    const rows = [{ id: 1, companyId: "company", runId: "localized", seq: 1, eventType: "context.compacted", payload: { prpEvent: {
+      schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: "context.compacted", runId: "localized", emittedAt: "2026-08-25T18:00:00.000Z",
+      payload: { schema: "paperclip.context.compacted.v1", preTokens: 100, postTokens: 20 },
+    } }, createdAt: "2026-08-25T18:00:00.000Z" }];
+    eventsMock.mockResolvedValue(rows);
+    function LocalizedProbe() {
+      latest = useNativeRunTranscripts([{ id: "localized", status: "succeeded", runtimeMode: "native" }]);
+      return null;
+    }
+    try {
+      await act(async () => { await i18n.changeLanguage("en"); root.render(<LocalizedProbe />); });
+      expect(latest.transcriptByRun.get("localized")).toContainEqual(expect.objectContaining({ kind: "provider_activity", title: "Context compacted" }));
+      const reads = eventsMock.mock.calls.length;
+      await act(async () => { await i18n.changeLanguage("id"); });
+      expect(latest.transcriptByRun.get("localized")).toContainEqual(expect.objectContaining({ kind: "provider_activity", title: "Konteks diringkas" }));
+      expect(eventsMock).toHaveBeenCalledTimes(reads);
+      await act(async () => { await i18n.changeLanguage("en"); });
+      expect(latest.transcriptByRun.get("localized")).toContainEqual(expect.objectContaining({ kind: "provider_activity", title: "Context compacted" }));
+      expect(eventsMock).toHaveBeenCalledTimes(reads);
+    } finally {
+      await act(async () => { await i18n.changeLanguage(previous); });
+    }
   });
 
   it("expands from sequence zero without duplicating the preview or withholding new runs", async () => {

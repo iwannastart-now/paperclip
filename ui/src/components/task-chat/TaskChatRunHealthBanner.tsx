@@ -24,7 +24,7 @@ function isMcpStartupFailure(item: TaskChatItem): item is Extract<TaskChatItem, 
   return item.kind === "protocol"
     && item.surface === "provider_activity"
     && item.family === "provider_notice"
-    && detailValue(item, "Category") === MCP_STARTUP_FAILED_CATEGORY;
+    && detailValue(item, t("inbox.category")) === MCP_STARTUP_FAILED_CATEGORY;
 }
 
 /**

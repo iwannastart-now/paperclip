@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { fileKindForName } from "@/components/task-chat/task-chat-attachments";
 import type { LabArtifact, LabKind } from "../../kit";
 
@@ -45,21 +46,21 @@ const KIND_NOUN: Partial<Record<LabKind, string>> = {
   document: "Markdown",
   pdf: "PDF",
   // The product has no entry for .pptx and calls it "File"; the kind is known here.
-  slides: "Slides",
-  sheet: "Sheet",
-  archive: "Archive",
+  get slides() { return t("finalCopy.slides"); },
+  get sheet() { return t("artifactLab.copy.sheet"); },
+  get archive() { return t("artifactLab.copy.archive"); },
   code: "Code",
 };
 
 /** The first word of the meta line, in the product's wording. */
 export function kindLabel(a: LabArtifact): string {
-  if (isTaskDocument(a)) return "Document";
-  if (a.kind === "image") return "Image";
-  if (a.kind === "video") return "Video";
-  if (a.kind === "link") return "Link preview";
-  if (a.kind === "slides") return "Slides";
-  const byName = a.filename ? fileKindForName(a.filename).label : "File";
-  return byName === "File" ? (KIND_NOUN[a.kind] ?? "File") : byName;
+  if (isTaskDocument(a)) return t("artifactLab.copy.document");
+  if (a.kind === "image") return t("artifactLab.copy.image");
+  if (a.kind === "video") return t("artifactLab.copy.video");
+  if (a.kind === "link") return t("artifactLab.copy.linkPreview");
+  if (a.kind === "slides") return t("finalCopy.slides");
+  const byName = a.filename ? fileKindForName(a.filename).label : t("artifactLab.copy.file");
+  return byName === "File" ? (KIND_NOUN[a.kind] ?? t("artifactLab.copy.file")) : byName;
 }
 
 /** A link's address without the scheme: "preview.acmehats.example/storefront". */
@@ -68,7 +69,7 @@ export function linkLabel(url: string | undefined): string | undefined {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
-const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+const plural = (n: number, unit: string) => t(`artifactLab.units.${unit}`, { count: n });
 
 /** Data rows and columns of a delimited excerpt (the header is not a row). */
 function sheetShape(a: LabArtifact): { rows: number; columns: number } | undefined {

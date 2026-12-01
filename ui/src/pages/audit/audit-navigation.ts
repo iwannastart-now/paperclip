@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export type AuditSection = "activity" | "runs" | "costs" | "budgets" | "timeline" | "commentary";
 
 export const AUDIT_SECTIONS: ReadonlyArray<{
@@ -5,12 +6,12 @@ export const AUDIT_SECTIONS: ReadonlyArray<{
   label: string;
   href: string;
 }> = [
-  { value: "activity", label: "Activity", href: "/activity" },
-  { value: "runs", label: "Runs", href: "/activity/runs" },
-  { value: "commentary", label: "Commentary", href: "/activity/commentary" },
-  { value: "costs", label: "Costs", href: "/activity/costs" },
-  { value: "budgets", label: "Budgets", href: "/activity/budgets" },
-  { value: "timeline", label: "Timeline", href: "/activity/timeline" },
+  { value: "activity", get label() { return t("activity.common.activity"); }, href: "/activity" },
+  { value: "runs", get label() { return t("activity.common.runs"); }, href: "/activity/runs" },
+  { value: "commentary", get label() { return t("activity.common.commentary"); }, href: "/activity/commentary" },
+  { value: "costs", get label() { return t("activity.common.costs"); }, href: "/activity/costs" },
+  { value: "budgets", get label() { return t("activity.common.budgets"); }, href: "/activity/budgets" },
+  { value: "timeline", get label() { return t("activity.common.timeline"); }, href: "/activity/timeline" },
 ];
 
 export interface AuditLinkScope {

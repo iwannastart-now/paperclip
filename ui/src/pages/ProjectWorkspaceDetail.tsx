@@ -733,8 +733,8 @@ export function ProjectWorkspaceDetail() {
                   ? t("projects.workspace.noServicesHaveBeenStartedForThisWorkspaceYet")
                   : t("projects.workspace.noWorkspaceCommandConfigIsDefinedForThisWorkspaceYet")
               }
-              jobEmptyMessage="No one-shot jobs are configured for this workspace yet."
-              disabledHint="Project workspaces need a working directory before local commands can run, and services also need runtime config."
+              jobEmptyMessage={t("remainingAttributes.noOneShotJobsAreConfiguredForThisWorkspaceYet")}
+              disabledHint={t("remainingAttributes.projectWorkspacesNeedAWorkingDirectoryBeforeLocalCommandsCanRunAndServc8eeb0")}
               onAction={(request) => controlRuntimeServices.mutate(request)}
             />
           </Card>
@@ -762,7 +762,7 @@ export function ProjectWorkspaceDetail() {
         ) : (
           <MissingPluginTabPlaceholder
             defaultTabHref={`${projectWorkspaceUrl(project, routeWorkspaceId)}?tab=configuration`}
-            defaultTabLabel="Back to configuration"
+            defaultTabLabel={t("remainingAttributes.backToConfiguration")}
           />
         )
       ) : null}

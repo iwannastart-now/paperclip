@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import type { LabArtifact } from "../../kit";
 import { Lead } from "./Lead";
 import { MetaLine } from "./MetaLine";
@@ -31,6 +32,7 @@ import { linkLabel, metaParts } from "./kinds";
  * raised slab, not from the washed card), a step above the slab as at rest.
  */
 export function ThreadWorkProduct({ artifact }: { artifact: LabArtifact }) {
+  const { t } = useTranslation();
   const action = threadAction(artifact);
   // A text-like file opens in the side panel; Download stays a separate target, as it does today.
   const secondary = action.intent === "tab" ? downloadAction(artifact) : null;
@@ -75,7 +77,7 @@ export function ThreadWorkProduct({ artifact }: { artifact: LabArtifact }) {
         <StateMark review={artifact.review} className="hidden @lg:inline-flex" />
         {/* One slot for every action, so the state marks beside it line up down the thread. */}
         <div className="flex items-center justify-end gap-3 @lg:w-30">
-          <PrimaryAction action={action} stretch="after:rounded-lg" title={summary ? `${artifact.title} — ${summary}` : artifact.title} />
+          <PrimaryAction action={action} stretch="after:rounded-lg" title={summary ? t("artifactLab.dynamic.value0Value1", { value0: artifact.title, value1: summary }) : artifact.title} />
           {secondary ? <SecondaryAction action={secondary} className="-mx-1.5" /> : null}
         </div>
       </div>

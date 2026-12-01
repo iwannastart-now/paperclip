@@ -249,7 +249,7 @@ function InstalledAppsSection({
                           ? t("agents.tools.installedFromTheAppPageForEveryAgentRemoveTheAllAgentsInstallThere")
                           : checked
                             ? t("agents.tools.loadedIntoThisAgentSRuntimeContext")
-                            : INSTALLED_HINT}
+                            : t(INSTALLED_HINT)}
                       </span>
                     </span>
                   </label>

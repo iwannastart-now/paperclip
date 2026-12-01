@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import type { MouseEvent, ReactNode } from "react";
 import { FileCode2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function ArtifactFileChip({
   showIcon = true,
   title,
 }: ArtifactFileChipProps) {
+  const { t } = useTranslation();
   const viewer = useFileViewer();
   const display = typeof label !== "undefined" ? label : artifactFileDisplay(workspaceFileRef);
   const canOpen = !!(onOpen || viewer);
@@ -36,11 +38,11 @@ export function ArtifactFileChip({
     ? ` line ${workspaceFileRef.line}${workspaceFileRef.column ? ` column ${workspaceFileRef.column}` : ""}`
     : "";
   const ariaLabel = canOpen
-    ? `Open ${workspaceFileRef.displayPath}${lineSuffix} in the file viewer`
-    : `Workspace file ${workspaceFileRef.displayPath}${lineSuffix}`;
+    ? t("lastDynamic.text43", { value0: workspaceFileRef.displayPath, value1: lineSuffix })
+    : t("lastDynamic.text44", { value0: workspaceFileRef.displayPath, value1: lineSuffix });
   const tooltip = title ?? (canOpen
-    ? `Open ${workspaceFileRef.displayPath}${lineSuffix} in the file viewer`
-    : `Workspace file ${workspaceFileRef.displayPath}${lineSuffix}`);
+    ? t("lastDynamic.text43", { value0: workspaceFileRef.displayPath, value1: lineSuffix })
+    : t("lastDynamic.text44", { value0: workspaceFileRef.displayPath, value1: lineSuffix }));
 
   const classNames = cn(
     "paperclip-artifact-file-chip inline-flex items-center gap-1 rounded-sm border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-xs leading-tight text-foreground/90 align-middle no-underline hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",

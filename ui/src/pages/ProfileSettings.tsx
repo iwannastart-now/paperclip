@@ -283,7 +283,7 @@ export function ProfileSettings() {
           <div className="md:col-span-2 flex justify-end">
             <Button type="submit" disabled={isSavingProfile || !name.trim()}>
               {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {updateMutation.isPending ? "Saving..." : t("settings.profile.saveProfile")}
+              {updateMutation.isPending ? t("agents.tools.saving") : t("settings.profile.saveProfile")}
             </Button>
           </div>
         </form>

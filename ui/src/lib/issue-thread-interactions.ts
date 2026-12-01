@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export type {
   AskUserQuestionsAnswer,
   AskUserQuestionsInteraction,
@@ -163,19 +164,19 @@ export function buildItemVerdictsSummary(
     result: interaction.result,
   });
   if (interaction.status === "answered") {
-    const parts = [`${progress.decided} decided`];
-    if (progress.approved > 0) parts.push(`${progress.approved} approved`);
-    if (progress.rejected > 0) parts.push(`${progress.rejected} rejected`);
-    if (progress.deferred > 0) parts.push(`${progress.deferred} deferred`);
+    const parts = [t("interactionSummary.decided", { count: progress.decided })];
+    if (progress.approved > 0) parts.push(t("interactionSummary.approved", { count: progress.approved }));
+    if (progress.rejected > 0) parts.push(t("interactionSummary.rejected", { count: progress.rejected }));
+    if (progress.deferred > 0) parts.push(t("interactionSummary.deferred", { count: progress.deferred }));
     return parts.join(" · ");
   }
   if (interaction.status === "expired") {
     const outcome = interaction.result?.outcome;
-    if (outcome === "superseded_by_comment") return "Verdicts expired after comment";
-    if (outcome === "stale_target") return "Verdicts expired after target changed";
-    return "Verdicts expired";
+    if (outcome === "superseded_by_comment") return t("interactionSummary.verdictsExpiredAfterComment");
+    if (outcome === "stale_target") return t("interactionSummary.verdictsExpiredAfterTargetChanged");
+    return t("interactionSummary.verdictsExpired");
   }
-  return `${progress.decided} of ${progress.total} decided`;
+  return t("interactionSummary.decidedTotal", { decided: progress.decided, total: progress.total });
 }
 
 export function getCheckboxConfirmationSelectedLabels(args: {
@@ -223,60 +224,60 @@ export function buildIssueThreadInteractionSummary(
   const administrativeOutcome = interaction.result && "outcome" in interaction.result
     ? interaction.result.outcome
     : null;
-  if (administrativeOutcome === "skipped") return "Skipped interaction";
-  if (administrativeOutcome === "withdrawn") return "Withdrawn interaction";
-  if (administrativeOutcome === "issue_closed") return "Expired when issue closed";
-  if (administrativeOutcome === "addressee_deleted") return "Cancelled when addressee was deleted";
+  if (administrativeOutcome === "skipped") return t("interactionSummary.skippedInteraction");
+  if (administrativeOutcome === "withdrawn") return t("interactionSummary.withdrawnInteraction");
+  if (administrativeOutcome === "issue_closed") return t("interactionSummary.expiredWhenIssueClosed");
+  if (administrativeOutcome === "addressee_deleted") return t("interactionSummary.cancelledWhenAddresseeWasDeleted");
   if (interaction.kind === "suggest_tasks") {
     const count = interaction.payload.tasks.length;
     if (interaction.status === "accepted") {
       const createdCount = interaction.result?.createdTasks?.length ?? 0;
       const skippedCount = interaction.result?.skippedClientKeys?.length ?? 0;
       if (skippedCount > 0) {
-        return `Accepted ${createdCount} of ${count} tasks`;
+        return t("interactionSummary.acceptedTotal", { created: createdCount, total: count });
       }
-      return createdCount === 1 ? "Accepted 1 task" : `Accepted ${createdCount} tasks`;
+      return createdCount === 1 ? t("interactionSummary.accepted1Task") : t("interactionSummary.accepted", { count: createdCount });
     }
     if (interaction.status === "rejected") {
-      return count === 1 ? "Rejected 1 task" : `Rejected ${count} tasks`;
+      return count === 1 ? t("interactionSummary.rejected1Task") : t("interactionSummary.rejectedTasks", { count });
     }
-    return count === 1 ? "Suggested 1 task" : `Suggested ${count} tasks`;
+    return count === 1 ? t("interactionSummary.suggested1Task") : t("interactionSummary.suggestedTasks", { count });
   }
 
   if (interaction.kind === "request_confirmation") {
-    if (interaction.status === "accepted") return "Confirmed request";
+    if (interaction.status === "accepted") return t("interactionSummary.confirmedRequest");
     if (interaction.status === "rejected") {
       const rejectLabel = interaction.payload.rejectLabel?.trim();
-      return rejectLabel ? `Selected “${rejectLabel}”` : "Declined request";
+      return rejectLabel ? t("interactionSummary.selectedLabel", { label: rejectLabel }) : t("interactionSummary.declinedRequest");
     }
     if (interaction.status === "expired") {
       const outcome = interaction.result?.outcome;
-      if (outcome === "superseded_by_comment") return "Confirmation expired after comment";
-      if (outcome === "stale_target") return "Confirmation expired after target changed";
-      return "Confirmation expired";
+      if (outcome === "superseded_by_comment") return t("interactionSummary.confirmationExpiredAfterComment");
+      if (outcome === "stale_target") return t("interactionSummary.confirmationExpiredAfterTargetChanged");
+      return t("interactionSummary.confirmationExpired");
     }
-    return "Requested confirmation";
+    return t("interactionSummary.requestedConfirmation");
   }
 
   if (interaction.kind === "request_checkbox_confirmation") {
     const optionCount = interaction.payload.options.length;
     if (interaction.status === "accepted") {
       const selectedCount = interaction.result?.selectedOptionIds?.length ?? 0;
-      if (selectedCount === 0) return "Confirmed with no options selected";
+      if (selectedCount === 0) return t("interactionSummary.confirmedWithNoOptionsSelected");
       return selectedCount === 1
-        ? `Confirmed 1 of ${optionCount} options`
-        : `Confirmed ${selectedCount} of ${optionCount} options`;
+        ? t("interactionSummary.confirmedOne", { total: optionCount })
+        : t("interactionSummary.confirmedMany", { selected: selectedCount, total: optionCount });
     }
-    if (interaction.status === "rejected") return "Declined selection";
+    if (interaction.status === "rejected") return t("interactionSummary.declinedSelection");
     if (interaction.status === "expired") {
       const outcome = interaction.result?.outcome;
-      if (outcome === "superseded_by_comment") return "Selection expired after comment";
-      if (outcome === "stale_target") return "Selection expired after target changed";
-      return "Selection expired";
+      if (outcome === "superseded_by_comment") return t("interactionSummary.selectionExpiredAfterComment");
+      if (outcome === "stale_target") return t("interactionSummary.selectionExpiredAfterTargetChanged");
+      return t("interactionSummary.selectionExpired");
     }
     return optionCount === 1
-      ? "Requested a selection from 1 option"
-      : `Requested a selection from ${optionCount} options`;
+      ? t("interactionSummary.requestedASelectionFrom1Option")
+      : t("interactionSummary.requestedSelection", { count: optionCount });
   }
 
   if (interaction.kind === "request_item_verdicts") {
@@ -284,30 +285,30 @@ export function buildIssueThreadInteractionSummary(
   }
 
   if (interaction.kind === "connection_intent") {
-    if (interaction.status === "accepted") return `${interaction.payload.serviceName} connected`;
-    if (interaction.status === "rejected") return `${interaction.payload.serviceName} declined`;
+    if (interaction.status === "accepted") return t("interactionSummary.serviceConnected", { service: interaction.payload.serviceName });
+    if (interaction.status === "rejected") return t("interactionSummary.serviceDeclined", { service: interaction.payload.serviceName });
     if (interaction.status === "expired") {
       return interaction.result?.outcome === "superseded"
-        ? `${interaction.payload.serviceName} request superseded`
-        : `${interaction.payload.serviceName} request expired`;
+        ? t("interactionSummary.serviceSuperseded", { service: interaction.payload.serviceName })
+        : t("interactionSummary.serviceExpired", { service: interaction.payload.serviceName });
     }
-    return `Connect ${interaction.payload.serviceName}`;
+    return t("interactionSummary.connectService", { service: interaction.payload.serviceName });
   }
 
   const count = interaction.payload.questions.length;
   if (interaction.status === "answered") {
-    return count === 1 ? "Answered 1 question" : `Answered ${count} questions`;
+    return count === 1 ? t("interactionSummary.answered1Question") : t("interactionSummary.answeredQuestionCount", { count });
   }
   if (interaction.status === "cancelled") {
-    return count === 1 ? "Cancelled 1 question" : `Cancelled ${count} questions`;
+    return count === 1 ? t("interactionSummary.cancelled1Question") : t("interactionSummary.cancelledQuestionCount", { count });
   }
   if (interaction.status === "expired") {
     if (interaction.result?.expirationReason === "superseded_by_comment") {
-      return count === 1 ? "Question expired after comment" : "Questions expired after comment";
+      return count === 1 ? t("interactionSummary.questionExpiredAfterComment") : t("interactionSummary.questionsExpiredAfterComment");
     }
-    return count === 1 ? "Question expired" : "Questions expired";
+    return count === 1 ? t("interactionSummary.questionExpired") : t("interactionSummary.questionsExpired");
   }
-  return count === 1 ? "Asked 1 question" : `Asked ${count} questions`;
+  return count === 1 ? t("interactionSummary.asked1Question") : t("interactionSummary.askedQuestionCount", { count });
 }
 
 /** Readable model input for a durable answer delivered into a successor run. */
@@ -333,9 +334,9 @@ export function buildAnsweredQuestionsDeliveryText(
     const label = canonical?.header && canonical.header !== prompt
       ? `${canonical.header} — ${prompt}`
       : prompt;
-    return `- ${label}: ${values.join(", ") || "No answer"}`;
+    return `- ${label}: ${values.join(", ") || t("interactionSummary.noAnswer")}`;
   });
-  return ["Answered questions", ...(lines.length > 0 ? ["", ...lines] : [])].join("\n");
+  return [t("interactionSummary.answeredQuestions"), ...(lines.length > 0 ? ["", ...lines] : [])].join("\n");
 }
 
 export function buildSuggestedTaskTree(
@@ -386,7 +387,7 @@ export function getQuestionAnswerLabels(args: {
     .map((optionId) => optionLabelById.get(optionId))
     .filter((label): label is string => typeof label === "string");
   const otherText = answer?.otherText?.trim();
-  if (otherText) labels.push(`Other: ${otherText}`);
+  if (otherText) labels.push(t("interactionSummary.other", { text: otherText }));
   return labels;
 }
 

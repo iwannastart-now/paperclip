@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { safeWorkspaceRestorePath } from "@paperclipai/shared";
 
 export function workspaceRestoreMarkerDetail(input: {
@@ -6,13 +7,13 @@ export function workspaceRestoreMarkerDetail(input: {
   hasResponse: boolean;
 }): string {
   const parts = [input.savedPlan
-    ? "Workspace restore failed after the plan was saved. The saved plan is available."
-    : "Workspace restore failed."];
-  parts.push("Workspace files need recovery.");
+    ? t("remainingUi.workspaceRestoreFailedAfterThePlanWasSavedTheSavedPlanIsAvailable")
+    : t("remainingUi.workspaceRestoreFailed")];
+  parts.push(t("remainingUi.workspaceFilesNeedRecovery"));
   if (!input.hasResponse && input.result?.finalResponseRecorded === false) {
-    parts.push("No final response was recorded.");
+    parts.push(t("remainingUi.noFinalResponseWasRecorded"));
   }
   const relativePath = safeWorkspaceRestorePath(input.result?.workspaceRestorePath);
-  if (relativePath) parts.push(`Affected path: ${relativePath}.`);
+  if (relativePath) parts.push(t("lastDynamic.text54", { value0: relativePath }));
   return parts.join(" ");
 }

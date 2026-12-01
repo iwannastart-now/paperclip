@@ -138,3 +138,29 @@ it.each(["google", "openai", "anthropic", "xai"] as const)("allows an ordinary m
     await act(async () => root.unmount()); client.clear();
   }
 });
+
+it("keeps provider selection and back navigation working in Indonesian", async () => {
+  const { i18n } = await import("@/i18n");
+  const previousLanguage = i18n.language;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  client.setQueryData(["ai-connections", "company", undefined], { canManageConnections: true, connections: [] });
+  client.setQueryData(["agents", "company", "provider-access"], []);
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  try {
+    await act(async () => {
+      await i18n.changeLanguage("id");
+      root.render(<QueryClientProvider client={client}><TooltipProvider><AiProviderSetup companyId="company" onCancel={() => {}} onComplete={() => {}} /></TooltipProvider></QueryClientProvider>);
+    });
+    const providerButton = container.querySelector('button[aria-label="Anthropic"]') as HTMLButtonElement;
+    expect(providerButton).not.toBeNull();
+    await act(async () => providerButton.click());
+    expect(container.textContent).toContain("Existing credential flow");
+    await act(async () => credentialProps!.onCancel());
+    expect(container.querySelector('button[aria-label="Anthropic"]')).not.toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    await i18n.changeLanguage(previousLanguage);
+    client.clear();
+  }
+});

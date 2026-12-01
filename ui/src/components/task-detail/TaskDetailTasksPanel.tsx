@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import type { Issue, Project } from "@paperclipai/shared";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
@@ -79,7 +79,7 @@ export function TaskDetailTasksPanel({ ancestors = [], createdFrom = null, subta
           <RelationNavigationList
             items={[...ancestors].reverse()}
             emptyMessage=""
-            ariaLabel="Ancestor tasks, root to parent"
+            ariaLabel={t("issues.relations.ancestorOrder")}
             issueLinkState={issueLinkState}
           />
         </TaskGroup>

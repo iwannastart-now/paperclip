@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 /**
  * Plugin bridge initialization.
  *
@@ -256,6 +257,7 @@ function PluginSdkIssuesList({
   createIssueLabel,
   searchWithinLoadedIssues = true,
 }: PluginIssuesListProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const issueFilters = useMemo(
     () => compactIssueFilters({
@@ -324,7 +326,7 @@ function PluginSdkIssuesList({
   });
 
   if (!companyId) {
-    return createElement("div", { className: "text-sm text-muted-foreground" }, "Select an organization to view tasks.");
+    return createElement("div", { className: "text-sm text-muted-foreground" }, t("finalCopy.selectAnOrganizationToViewTasks"));
   }
 
   return createElement(HostIssuesList, {
@@ -347,15 +349,16 @@ function PluginSdkAssigneePicker({
   companyId,
   value,
   onChange,
-  placeholder = "Responsible",
-  noneLabel = "No responsible",
-  searchPlaceholder = "Search responsible...",
-  emptyMessage = "No responsible found.",
+  placeholder = t("finalCopy.responsible"),
+  noneLabel = t("finalCopy.noResponsible"),
+  searchPlaceholder = t("finalCopy.searchResponsible"),
+  emptyMessage = t("finalCopy.noResponsibleFound"),
   includeUsers = true,
   includeTerminatedAgents = false,
   className,
   onConfirm,
 }: PluginAssigneePickerProps) {
+  const { t } = useTranslation();
   const hostContext = useHostContext();
   const resolvedCompanyId = companyId ?? hostContext.companyId ?? null;
   const { data: session } = useQuery({
@@ -400,7 +403,7 @@ function PluginSdkAssigneePicker({
         searchText: `${agent.name} ${agent.role} ${agent.title ?? ""}`,
       })),
     ],
-    [companyMembers?.users, currentUserId, includeUsers, sortedAgents],
+    [companyMembers?.users, currentUserId, includeUsers, sortedAgents, t],
   );
   const selectedAssignee = parseAssigneeValue(value);
   const selectedAgent = selectedAssignee.assigneeAgentId
@@ -457,14 +460,15 @@ function PluginSdkProjectPicker({
   companyId,
   value,
   onChange,
-  placeholder = "Project",
-  noneLabel = "No project",
-  searchPlaceholder = "Search projects...",
-  emptyMessage = "No projects found.",
+  placeholder = t("finalCopy.project"),
+  noneLabel = t("finalCopy.noProject"),
+  searchPlaceholder = t("finalCopy.searchProjects"),
+  emptyMessage = t("finalCopy.noProjectsFound"),
   includeArchived = false,
   className,
   onConfirm,
 }: PluginProjectPickerProps) {
+  const { t } = useTranslation();
   const hostContext = useHostContext();
   const resolvedCompanyId = companyId ?? hostContext.companyId ?? null;
   const { data: session } = useQuery({
@@ -579,8 +583,9 @@ type PluginDataTableProps = {
   emptyMessage?: string;
 };
 
-function PluginSdkDataTable({ columns, rows, loading, emptyMessage = "No rows." }: PluginDataTableProps) {
-  if (loading) return createElement("div", { className: "text-sm text-muted-foreground" }, "Loading...");
+function PluginSdkDataTable({ columns, rows, loading, emptyMessage = t("finalCopy.noRows") }: PluginDataTableProps) {
+  const { t } = useTranslation();
+  if (loading) return createElement("div", { className: "text-sm text-muted-foreground" }, t("finalCopy.loading"));
   if (!rows.length) return createElement("div", { className: "text-sm text-muted-foreground" }, emptyMessage);
   const gridColumns = columns.map((column) => column.width ?? "minmax(0, 1fr)").join(" ");
   return createElement(
@@ -643,7 +648,8 @@ function PluginSdkJsonTree({ data }: { data: unknown }) {
   return createElement("pre", { className: "max-h-80 overflow-auto rounded-md border bg-muted/30 p-2 text-xs" }, JSON.stringify(data, null, 2));
 }
 
-function PluginSdkSpinner({ label = "Loading" }: { size?: "sm" | "md" | "lg"; label?: string }) {
+function PluginSdkSpinner({ label = t("finalCopy.loading16bfb") }: { size?: "sm" | "md" | "lg"; label?: string }) {
+  const { t } = useTranslation();
   return createElement("span", {
     className: "inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground align-middle",
     role: "status",
@@ -660,7 +666,7 @@ class PluginSdkErrorBoundary extends Component<{ children: ReactNode; fallback?:
 
   override render() {
     if (this.state.hasError) {
-      return this.props.fallback ?? createElement("div", { className: "rounded-md border border-destructive/30 p-3 text-sm text-destructive" }, "Plugin UI failed to render.");
+      return this.props.fallback ?? createElement("div", { className: "rounded-md border border-destructive/30 p-3 text-sm text-destructive" }, t("remainingUi.pluginUIFailedToRender"));
     }
     return this.props.children;
   }

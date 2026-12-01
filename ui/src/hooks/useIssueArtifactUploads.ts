@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Issue, IssueAttachment, IssueDocument } from "@paperclipai/shared";
@@ -42,15 +43,15 @@ export function useIssueArtifactUploads(issue: Pick<Issue, "id" | "companyId">) 
           void client.invalidateQueries({ queryKey: queryKeys.issues.detail(issue.id) });
           files.current.delete(id);
           setEntries(current => current.filter(entry => entry.id !== id));
-          setAnnouncement(`${file.name} added to this task.`);
+          setAnnouncement(t("lastDynamic.text1", { value0: file.name }));
         } catch (error) {
           setEntries(current => current.map(entry => entry.id === id ? {
-            ...entry, status: "error", error: error instanceof Error ? error.message : "Upload failed. Try again.",
+            ...entry, status: "error", error: error instanceof Error ? error.message : t("artifacts.ui.uploadFailedTryAgain"),
           } : entry));
         }
       }
     });
-  }, [client, issue.companyId, issue.id]);
+  }, [client, issue.companyId, issue.id, t]);
 
   const upload = useCallback((picked: File[]) => enqueue(picked.map(file => ({ id: crypto.randomUUID(), file }))), [enqueue]);
   const retry = useCallback((id: string) => {

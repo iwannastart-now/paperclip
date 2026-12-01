@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { ToolConnectionInstall } from "@paperclipai/shared";
 
 /**
@@ -45,15 +46,15 @@ export function installPayload(
 // --- Copy (verbatim from the PAP-13615 wireframe spec) ---
 
 export function installInfoNotice(appName: string): string {
-  return `Installing adds ${appName}'s tools to the agent's context on every run — install only where it will actually be used.`;
+  return t("lastDynamic.text52", { value0: appName });
 }
 
 export const INSTALL_ALL_WARNING =
-  "Adds context cost to every run of every agent — a deliberate choice. New agents you add later are installed automatically.";
+  "lastUi.installAllWarning";
 
 export function autoExtendNotice(agentName: string): string {
-  return `Installing on ${agentName} will also grant access. A tool can't be installed on an agent that isn't allowed to use it, so we'll add ${agentName} to who can use it. This is logged.`;
+  return t("lastDynamic.text53", { value0: agentName, value1: agentName });
 }
 
 export const INSTALLED_HINT =
-  "Has access — tick to load its tools into this agent's context.";
+  "lastUi.installedHint";

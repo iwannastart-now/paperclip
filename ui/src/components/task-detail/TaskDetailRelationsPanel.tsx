@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { isLockedIssueStub, LockedIssueChip } from "@/components/LockedIssueChip";
 import type { Issue, IssueStatus, IssueLockedStub } from "@paperclipai/shared";
 import { Plus } from "lucide-react";
@@ -163,7 +163,7 @@ export function TaskDetailSubtasksPanel({
           <RelationNavigationList
             items={[rootBlocker]}
             emptyMessage=""
-            ariaLabel="Root blocker"
+            ariaLabel={t("issues.chatCards.rootBlocker")}
             issueLinkState={issueLinkState}
           />
         </section>
@@ -176,7 +176,7 @@ export function TaskDetailSubtasksPanel({
           </h3>
           <TaskDetailTaskList
             items={[nextAction]}
-            ariaLabel="Next subtask action"
+            ariaLabel={t("issues.relations.nextSubtaskAction")}
             issueLinkState={issueLinkState}
           />
         </section>
@@ -230,7 +230,7 @@ export function TaskDetailReferencesPanel({
         <RelationNavigationList
           items={referenced}
           emptyMessage={t("issues.relations.noReferences")}
-          ariaLabel="Referenced tasks"
+          ariaLabel={t("issues.relations.referencedTasks")}
           issueLinkState={issueLinkState}
         />
       </section>
@@ -241,7 +241,7 @@ export function TaskDetailReferencesPanel({
         <RelationNavigationList
           items={mentionedIn}
           emptyMessage={t("issues.relations.noMentions")}
-          ariaLabel="Tasks that mention this task"
+          ariaLabel={t("issues.relations.mentioningTasks")}
           issueLinkState={issueLinkState}
         />
       </section>

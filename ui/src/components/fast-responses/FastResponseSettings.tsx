@@ -236,7 +236,7 @@ export function FastResponseSettingsView({
             onClick={onTest}
             disabled={dirty || !settings.enabled || saving || testing}
           >
-            {testing ? "Testing…" : t("settings.fastResponse.testResponse")}
+            {testing ? t("runtimeTestCard.testing") : t("settings.fastResponse.testResponse")}
           </Button>
           <p className="text-xs text-muted-foreground">
             {dirty
@@ -254,7 +254,7 @@ export function FastResponseSettingsView({
             }
             onClick={() => onSave(draft)}
           >
-            {saving ? "Saving…" : t("settings.fastResponse.saveFastResponse")}
+            {saving ? t("agents.advanced.saving") : t("settings.fastResponse.saveFastResponse")}
           </Button>
         )}
       </div>

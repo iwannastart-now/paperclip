@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { Link } from "@/lib/router";
 import { timeAgo } from "../lib/timeAgo";
@@ -31,7 +32,7 @@ import { Card } from "@/components/ui/card";
 type VerbContext = "pinned" | "chronological";
 
 function humanize(value: unknown): string {
-  return typeof value === "string" ? value.replace(/_/g, " ") : String(value ?? "");
+  return typeof value === "string" ? t(`activity.values.${value}`, { defaultValue: value.replace(/_/g, " ") }) : String(value ?? "");
 }
 
 /** One verb per action. Pinned context (Tier 0) swaps a couple of verbs to
@@ -43,86 +44,86 @@ function formatVerb(
 ): string {
   switch (action) {
     case "issue.created":
-      return "opened";
+      return t("activity.card.opened");
     case "issue.updated": {
       const status = details?.status;
-      if (status === "in_review" && details?.externalConversationState === "waiting") return "moved to idle";
-      if (typeof status === "string") return `moved to ${humanize(status)}`;
+      if (status === "in_review" && details?.externalConversationState === "waiting") return t("activity.card.movedToIdle");
+      if (typeof status === "string") return t("activity.dynamic.movedTo", { status: humanize(status) });
       const priority = details?.priority;
-      if (typeof priority === "string") return `set priority to ${humanize(priority)} on`;
-      return "updated";
+      if (typeof priority === "string") return t("activity.dynamic.setPriority", { priority: humanize(priority) });
+      return t("activity.card.updated");
     }
     case "issue.document_created":
-      return "wrote doc on";
+      return t("activity.card.wroteDocOn");
     case "issue.document_updated":
-      return "edited doc on";
+      return t("activity.card.editedDocOn");
     case "issue.document_deleted":
-      return "deleted doc from";
+      return t("activity.card.deletedDocFrom");
     case "issue.work_product_created":
-      return "delivered work on";
+      return t("activity.card.deliveredWorkOn");
     case "issue.work_product_updated":
-      return "updated work on";
+      return t("activity.card.updatedWorkOn");
     case "issue.work_product_deleted":
-      return "removed work from";
+      return t("activity.card.removedWorkFrom");
     case "issue.checked_out":
-      return "picked up";
+      return t("activity.card.pickedUp");
     case "issue.released":
-      return "released";
+      return t("activity.card.released");
     case "issue.commented":
     case "issue.comment_added":
-      return "commented on";
+      return t("activity.card.commentedOn");
     case "issue.attachment_added":
-      return "attached a file to";
+      return t("activity.card.attachedAFileTo");
     case "issue.attachment_removed":
-      return "removed attachment from";
+      return t("activity.card.removedAttachmentFrom");
     case "issue.deleted":
-      return "deleted";
+      return t("activity.card.deleted");
 
     case "approval.created":
-      return context === "pinned" ? "needs approval on" : "requested approval on";
+      return context === "pinned" ? t("activity.card.needsApprovalOn") : t("activity.card.requestedApprovalOn");
     case "approval.approved":
-      return "approved";
+      return t("activity.card.approved");
     case "approval.rejected":
-      return "rejected";
+      return t("activity.card.rejected");
     case "approval.revision_requested":
-      return "requested changes on";
+      return t("activity.card.requestedChangesOn");
 
     case "agent.created":
-      return context === "pinned" ? "wants to hire" : "hired";
+      return context === "pinned" ? t("activity.card.wantsToHire") : t("activity.card.hired");
     case "agent.paused":
-      return "paused";
+      return t("activity.card.paused");
     case "agent.resumed":
-      return "resumed";
+      return t("activity.card.resumed");
     case "agent.updated":
-      return "updated";
+      return t("activity.card.updated");
     case "agent.terminated":
-      return "terminated";
+      return t("activity.card.terminated");
 
     case "heartbeat.invoked":
-      return "started a run on";
+      return t("activity.card.startedARunOn");
     case "heartbeat.cancelled":
-      return "cancelled a run on";
+      return t("activity.card.cancelledARunOn");
 
     case "project.created":
-      return "created project";
+      return t("activity.card.createdProject");
     case "project.updated":
-      return "updated project";
+      return t("activity.card.updatedProject");
     case "project.deleted":
-      return "deleted project";
+      return t("activity.card.deletedProject");
     case "goal.created":
-      return "created goal";
+      return t("activity.card.createdGoal");
     case "goal.updated":
-      return "updated goal";
+      return t("activity.card.updatedGoal");
     case "goal.deleted":
-      return "deleted goal";
+      return t("activity.card.deletedGoal");
     case "company.created":
-      return "created organization";
+      return t("activity.card.createdOrganization");
     case "company.updated":
-      return "updated organization";
+      return t("activity.card.updatedOrganization");
     case "company.archived":
-      return "archived organization";
+      return t("activity.card.archivedOrganization");
     case "company.budget_updated":
-      return "updated organization budget";
+      return t("activity.card.updatedOrganizationBudget");
 
     default:
       return action.replace(/[._]/g, " ");
@@ -295,10 +296,10 @@ function resolveContent(
   const actorName =
     actor?.name ??
     (event.actorType === "system"
-      ? "System"
+      ? t("activity.card.system")
       : event.actorType === "user"
-        ? "Board"
-        : event.actorId || "Unknown");
+        ? t("activity.card.board")
+        : event.actorId || t("activity.card.unknown"));
 
   const entityTitle = entityTitleMap?.get(`${event.entityType}:${event.entityId}`) ?? null;
 
@@ -353,7 +354,7 @@ function resolveContent(
     if (approvalAgentName) {
       identifier = approvalAgentName;
     } else {
-      identifier = approvalType ? humanize(approvalType) : "approval";
+      identifier = approvalType ? humanize(approvalType) : t("activity.card.approval");
       identifierMono = false;
     }
     title = entityTitle;
@@ -425,6 +426,7 @@ export function FeedCard({
   isPinned = false,
   className,
 }: FeedCardProps) {
+  const { t } = useTranslation();
   const details = event.details as Record<string, unknown> | null;
   const content = resolveContent(event, agentMap, entityNameMap, entityTitleMap);
   const verb = formatVerb(event.action, details, isPinned ? "pinned" : "chronological");
@@ -468,7 +470,7 @@ export function FeedCard({
         )}
       </span>
       {isPinned && (
-        <span className="shrink-0 text-xs text-muted-foreground">Review →</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{t("activity.card.review")}</span>
       )}
       <span data-fc="time" className="shrink-0 text-muted-foreground">
         {timeAgo(event.createdAt)}

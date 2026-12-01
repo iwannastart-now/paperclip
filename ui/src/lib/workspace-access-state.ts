@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type {
   WorkspaceOperation,
   WorkspaceReadiness,
@@ -75,11 +76,11 @@ function timestampMs(value: Date | string | null | undefined): number | null {
 function failedRepairNotice(repair: WorkspaceOperation): WorkspaceAccessNotice {
   const phase = typeof repair.metadata?.repairPhase === "string" ? repair.metadata.repairPhase : null;
   return {
-    title: "Repair failed",
+    title: t("issues.detail.repairFailed"),
     description: phase
-      ? `The repair stopped during ${phase}. The pre-repair backup was kept.`
-      : "The repair stopped before the workspace became usable. The pre-repair backup was kept.",
-    action: { kind: "view_logs", label: "View repair log" },
+      ? t("runtimeGuidance.dynamic.theRepairStoppedDuringValue0ThePreRepairBackupWasKept", { value0: phase })
+      : t("workspaceGuidance.theRepairStoppedBeforeTheWorkspaceBecameUsableThePreRepairBackupWasKept"),
+    action: { kind: "view_logs", label: t("remainingMetadata.viewRepairLog") },
   };
 }
 
@@ -88,32 +89,30 @@ function failedProvisionNotice(provision: WorkspaceOperation): WorkspaceAccessNo
     ? provision.metadata.seedFailurePhase
     : null;
   return {
-    title: "Database provisioning failed",
+    title: t("remainingMetadata.databaseProvisioningFailed"),
     description: phase
-      ? `The earlier clone attempt failed during ${phase}. The workspace later became usable.`
-      : "An earlier clone attempt failed, but the workspace later became usable.",
-    action: { kind: "view_logs", label: "View provisioning log" },
+      ? t("runtimeGuidance.dynamic.theEarlierCloneAttemptFailedDuringValue0TheWorkspaceLaterBecameUsable", { value0: phase })
+      : t("workspaceGuidance.anEarlierCloneAttemptFailedButTheWorkspaceLaterBecameUsable"),
+    action: { kind: "view_logs", label: t("remainingMetadata.viewProvisioningLog") },
   };
 }
 
 const HANDOFF_REASON_COPY: Record<string, string> = {
-  handoff_not_configured:
-    "This instance has no workspace login handoff configured, so opening the board falls back to snapshot-local credentials.",
-  no_board_identity:
-    "Your session has no cloned user to sign in as, so opening the board falls back to snapshot-local credentials.",
-  runtime_not_running: "No healthy runtime service is publishing a URL for this workspace yet.",
-  runtime_url_unusable: "The runtime row is publishing a URL Paperclip cannot open.",
-  workspace_not_ready: "The cloned database is not ready to accept a login yet.",
+  get handoff_not_configured() { return t("workspaceGuidance.thisInstanceHasNoWorkspaceLoginHandoffConfiguredSoOpeningTheBoardFalls8bcd22"); },
+  get no_board_identity() { return t("workspaceGuidance.yourSessionHasNoClonedUserToSignInAsSoOpeningTheBoardFallsBackToSnapshotLocalCredentials"); },
+  get runtime_not_running() { return t("workspaceGuidance.noHealthyRuntimeServiceIsPublishingAURLForThisWorkspaceYet"); },
+  get runtime_url_unusable() { return t("workspaceGuidance.theRuntimeRowIsPublishingAURLPaperclipCannotOpen"); },
+  get workspace_not_ready() { return t("workspaceGuidance.theClonedDatabaseIsNotReadyToAcceptALoginYet"); },
 };
 
 const READINESS_FAILURE_COPY: Record<string, string> = {
-  database_unreachable: "The isolated database is not answering.",
-  clone_data_missing: "The clone restored no organization or issue rows.",
-  clone_data_unreadable: "The cloned product tables could not be read.",
-  cloned_membership_missing: "No cloned user has an active organization membership.",
-  cloned_identity_unreadable: "The cloned identity tables could not be read.",
-  auth_handoff_not_configured: "The workspace was started without a login handoff key.",
-  seed_manifest_unreadable: "The seed manifest is unreadable, so the restore cannot be trusted.",
+  get database_unreachable() { return t("workspaceGuidance.theIsolatedDatabaseIsNotAnswering"); },
+  get clone_data_missing() { return t("workspaceGuidance.theCloneRestoredNoOrganizationOrIssueRows"); },
+  get clone_data_unreadable() { return t("workspaceGuidance.theClonedProductTablesCouldNotBeRead"); },
+  get cloned_membership_missing() { return t("workspaceGuidance.noClonedUserHasAnActiveOrganizationMembership"); },
+  get cloned_identity_unreadable() { return t("workspaceGuidance.theClonedIdentityTablesCouldNotBeRead"); },
+  get auth_handoff_not_configured() { return t("workspaceGuidance.theWorkspaceWasStartedWithoutALoginHandoffKey"); },
+  get seed_manifest_unreadable() { return t("workspaceGuidance.theSeedManifestIsUnreadableSoTheRestoreCannotBeTrusted"); },
 };
 
 /**
@@ -187,11 +186,11 @@ export function resolveWorkspaceAccessState(input: {
     const phase = typeof repair.metadata?.repairPhase === "string" ? repair.metadata.repairPhase : null;
     return {
       state: "repairing",
-      title: "Repairing workspace database",
+      title: t("remainingMetadata.repairingWorkspaceDatabase"),
       description: phase
-        ? `Only the isolated database is replaced; the git worktree and your files are preserved. Current phase: ${phase}.`
-        : "Only the isolated database is replaced; the git worktree and your files are preserved.",
-      action: { kind: "wait", label: "Repair in progress" },
+        ? t("runtimeGuidance.dynamic.onlyTheIsolatedDatabaseIsReplacedTheGitWorktreeAndYourFilesArePreservedCurrentPhaseValue0", { value0: phase })
+        : t("workspaceGuidance.onlyTheIsolatedDatabaseIsReplacedTheGitWorktreeAndYourFilesArePreserved"),
+      action: { kind: "wait", label: t("remainingMetadata.repairInProgress") },
       handoffAvailable,
     };
   }
@@ -207,9 +206,9 @@ export function resolveWorkspaceAccessState(input: {
   if (provision?.status === "running") {
     return {
       state: "provisioning",
-      title: "Provisioning database",
-      description: "Restoring the isolated database clone for this workspace. This runs once before the first start.",
-      action: { kind: "wait", label: "Provisioning" },
+      title: t("remainingMetadata.provisioningDatabase"),
+      description: t("remainingMetadata.restoringTheIsolatedDatabaseCloneForThisWorkspaceThisRunsOnceBeforeTheFirstStart"),
+      action: { kind: "wait", label: t("workspaceAccess.provisioning") },
       handoffAvailable,
     };
   }
@@ -219,11 +218,11 @@ export function resolveWorkspaceAccessState(input: {
       : null;
     return {
       state: "failed",
-      title: "Database provisioning failed",
+      title: t("remainingMetadata.databaseProvisioningFailed"),
       description: seedPhase
-        ? `The clone failed during ${seedPhase}. Repairing replaces only the isolated database.`
-        : "The clone did not finish, so this workspace has no usable database yet.",
-      action: { kind: "repair", label: "Repair workspace" },
+        ? t("runtimeGuidance.dynamic.theCloneFailedDuringValue0RepairingReplacesOnlyTheIsolatedDatabase", { value0: seedPhase })
+        : t("workspaceGuidance.theCloneDidNotFinishSoThisWorkspaceHasNoUsableDatabaseYet"),
+      action: { kind: "repair", label: t("recovery.repairWorkspace") },
       handoffAvailable,
     };
   }
@@ -235,9 +234,9 @@ export function resolveWorkspaceAccessState(input: {
     if (failure.reason === "runtime_not_running" && !servingService && !startingService) {
       return {
         state: "stopped",
-        title: "Workspace is not running",
-        description: "Start the workspace runtime to publish its board.",
-        action: { kind: "start", label: "Start workspace" },
+        title: t("remainingMetadata.workspaceIsNotRunning"),
+        description: t("remainingMetadata.startTheWorkspaceRuntimeToPublishItsBoard"),
+        action: { kind: "start", label: t("remainingMetadata.startWorkspace") },
         handoffAvailable,
       };
     }
@@ -246,25 +245,25 @@ export function resolveWorkspaceAccessState(input: {
       const validating = readinessState === "validating" || readinessState === "provisioning";
       return {
         state: validating ? "validating" : "degraded",
-        title: validating ? "Validating clone" : "Workspace is degraded",
+        title: validating ? t("workspaceGuidance.validatingClone") : t("remainingMetadata.workspaceIsDegraded"),
         description: [
-          cause ?? "The workspace is serving, but its clone did not pass the readiness contract.",
-          validating ? "Paperclip is still confirming the clone." : "One bounded repair replaces the isolated database.",
+          cause ?? t("workspaceGuidance.theWorkspaceIsServingButItsCloneDidNotPassTheReadinessContract"),
+          validating ? t("workspaceGuidance.paperclipIsStillConfirmingTheClone") : t("workspaceGuidance.oneBoundedRepairReplacesTheIsolatedDatabase"),
         ].join(" "),
         action: validating
-          ? { kind: "wait", label: "Validating" }
-          : { kind: "repair", label: "Repair workspace" },
+          ? { kind: "wait", label: t("remainingMetadata.validating") }
+          : { kind: "repair", label: t("recovery.repairWorkspace") },
         handoffAvailable,
       };
     }
     if (!handoffAvailable) {
       return {
         state: servingService ? "ready" : "degraded",
-        title: servingService ? "Ready — snapshot-local sign-in" : "Workspace is degraded",
-        description: cause ?? "Opening the board will ask for the credentials captured in this snapshot.",
+        title: servingService ? t("workspaceGuidance.readySnapshotLocalSignIn") : t("remainingMetadata.workspaceIsDegraded"),
+        description: cause ?? t("workspaceGuidance.openingTheBoardWillAskForTheCredentialsCapturedInThisSnapshot"),
         action: servingService
-          ? { kind: "open", label: "Open workspace" }
-          : { kind: "start", label: "Start workspace" },
+          ? { kind: "open", label: t("remainingMetadata.openWorkspace") }
+          : { kind: "start", label: t("remainingMetadata.startWorkspace") },
         handoffAvailable: false,
         secondaryNotice,
       };
@@ -274,9 +273,9 @@ export function resolveWorkspaceAccessState(input: {
   if (startingService) {
     return {
       state: "provisioning",
-      title: "Workspace is starting",
-      description: "Paperclip is starting the workspace runtime and waiting for its board URL.",
-      action: { kind: "wait", label: "Starting workspace" },
+      title: t("remainingMetadata.workspaceIsStarting"),
+      description: t("remainingMetadata.paperclipIsStartingTheWorkspaceRuntimeAndWaitingForItsBoardURL"),
+      action: { kind: "wait", label: t("remainingMetadata.startingWorkspace") },
       handoffAvailable,
     };
   }
@@ -284,9 +283,9 @@ export function resolveWorkspaceAccessState(input: {
   if (servingService) {
     return {
       state: "ready",
-      title: "Ready",
-      description: "Opening the workspace signs you in to the cloned board without a password.",
-      action: { kind: "open", label: "Open workspace" },
+      title: t("resourceStatus.ready"),
+      description: t("remainingMetadata.openingTheWorkspaceSignsYouInToTheClonedBoardWithoutAPassword"),
+      action: { kind: "open", label: t("remainingMetadata.openWorkspace") },
       handoffAvailable,
       secondaryNotice,
     };
@@ -298,19 +297,19 @@ export function resolveWorkspaceAccessState(input: {
   if (unhealthyService) {
     return {
       state: "degraded",
-      title: "Workspace is degraded",
+      title: t("remainingMetadata.workspaceIsDegraded"),
       description: cause
-        ?? "The runtime is up but did not report a usable database, so Paperclip will not publish it as ready.",
-      action: { kind: "repair", label: "Repair workspace" },
+        ?? t("workspaceGuidance.theRuntimeIsUpButDidNotReportAUsableDatabaseSoPaperclipWillNotPublishItAsReady"),
+      action: { kind: "repair", label: t("recovery.repairWorkspace") },
       handoffAvailable,
     };
   }
 
   return {
     state: "stopped",
-    title: "Workspace is not running",
-    description: "Start the workspace runtime to publish its board.",
-    action: { kind: "start", label: "Start workspace" },
+    title: t("remainingMetadata.workspaceIsNotRunning"),
+    description: t("remainingMetadata.startTheWorkspaceRuntimeToPublishItsBoard"),
+    action: { kind: "start", label: t("remainingMetadata.startWorkspace") },
     handoffAvailable,
   };
 }

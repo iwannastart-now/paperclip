@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultStatusCardRefreshPolicy } from "@paperclipai/shared";
@@ -20,9 +21,9 @@ import { queryKeys } from "@/lib/queryKeys";
 import { SummarizerAgentSelect } from "./SummarizerAgentSelect";
 
 const EXAMPLES = [
-  "issues about evals",
-  "everything blocked this week",
-  "is feature X live? if not, the exact next actions to ship it",
+  "statusCards.examples.evals",
+  "statusCards.examples.blocked",
+  "statusCards.examples.feature",
 ];
 
 export function CreateStatusCardDialog({
@@ -34,6 +35,7 @@ export function CreateStatusCardDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [prompt, setPrompt] = useState("");
   // "" → the built-in Summarizer; otherwise the id of the override agent.
@@ -75,18 +77,17 @@ export function CreateStatusCardDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>New card</DialogTitle>
+          <DialogTitle>{t("statusCards.common.newCard")}</DialogTitle>
           <DialogDescription>
-            One message sets up the whole card: say what you want to watch and what each update
-            should tell you. The agent builds the query from it and writes every update against it.
+            {t("statusCards.create.oneMessageSetsUpTheWholeCardSayWhatYouWantToWatchAndWhatEachUpdateShou2fd62a")}
           </DialogDescription>
         </DialogHeader>
 
-        {error ? <InlineBanner tone="danger" title="Create failed">{error}</InlineBanner> : null}
+        {error ? <InlineBanner tone="danger" title={t("statusCards.create.createFailed")}>{error}</InlineBanner> : null}
 
         <div className="space-y-3">
           <label htmlFor="status-card-prompt" className="block pb-1 text-sm font-semibold">
-            What do you want to keep an eye on?
+            {t("statusCards.create.whatDoYouWantToKeepAnEyeOn")}
           </label>
           <Textarea
             id="status-card-prompt"
@@ -94,43 +95,43 @@ export function CreateStatusCardDialog({
             onChange={(event) => setPrompt(event.target.value)}
             rows={5}
             autoFocus
-            placeholder="Keep an eye on the ID and Cloud projects. Tell me whether the service is live, and if not, the exact three actions needed to get it to production."
+            placeholder={t("statusCards.create.keepAnEyeOnTheIDAndCloudProjectsTellMeWhetherTheServiceIsLiveAndIfNotTd7bb12")}
             className="text-sm"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Examples</span>
+            <span className="text-xs font-medium text-muted-foreground">{t("statusCards.create.examples")}</span>
             {EXAMPLES.map((example) => (
               <button
-                key={example}
+                key={t(example)}
                 type="button"
-                onClick={() => setPrompt(example)}
+                onClick={() => setPrompt(t(example))}
                 className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/40"
               >
-                {example}
+                {t(example)}
               </button>
             ))}
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-semibold">Agent</label>
+          <label className="block text-sm font-semibold">{t("activity.common.agent")}</label>
           <SummarizerAgentSelect companyId={companyId} value={agentId} onChange={setAgentId} enabled={open} />
           <p className="text-xs text-muted-foreground">
-            Runs this card's setup and updates. Leave on the default unless another agent should own it.
+            {t("statusCards.create.runsThisCardSSetupAndUpdatesLeaveOnTheDefaultUnlessAnotherAgentShouldOwnIt")}
           </p>
         </div>
 
         <DialogFooter>
           <div className="flex gap-2">
             <Button variant="outline" onClick={close} disabled={createMutation.isPending}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={prompt.trim().length === 0 || createMutation.isPending}
             >
               {createMutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              Create card
+              {t("statusCards.create.createCard")}
             </Button>
           </div>
         </DialogFooter>

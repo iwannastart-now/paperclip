@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { LabGroup } from "../../kit";
 import { GalleryPreview, usePreviewKind } from "./GalleryPreview";
@@ -27,6 +28,7 @@ import { artifactCount } from "./gallery-model";
  * the row does not move when an image arrives.
  */
 export function StackSingle({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   const artifact = group.artifacts[0];
   const [kind, onError] = usePreviewKind(artifact);
   return (
@@ -42,7 +44,7 @@ export function StackSingle({ group }: { group: LabGroup }) {
             {group.title}
           </TitleAction>
         </h3>
-        <MetaLine wrap parts={[artifactCount(group.count), `Updated ${group.updatedLabel}`]} className="mt-1" />
+        <MetaLine wrap parts={[artifactCount(group.count), t("artifactLab.dynamic.updatedValue0", { value0: group.updatedLabel })]} className="mt-1" />
         <div className="flex min-w-0 items-center gap-1.5 pt-2.5">
           <KindGlyph kind={artifact.kind} size="mini" />
           <span className="min-w-0 flex-1 truncate text-xs leading-4 text-(--tint-ink-2)">{artifact.title}</span>

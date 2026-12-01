@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -9,23 +10,23 @@ export function timeAgo(date: Date | string): string {
   const then = new Date(date).getTime();
   const seconds = Math.round((now - then) / 1000);
 
-  if (seconds < MINUTE) return "just now";
+  if (seconds < MINUTE) return t("relativeCopy.justNow");
   if (seconds < HOUR) {
     const m = Math.floor(seconds / MINUTE);
-    return `${m}m ago`;
+    return t("relativeCopy.minutesAgo", { value: m });
   }
   if (seconds < DAY) {
     const h = Math.floor(seconds / HOUR);
-    return `${h}h ago`;
+    return t("relativeCopy.hoursAgo", { value: h });
   }
   if (seconds < WEEK) {
     const d = Math.floor(seconds / DAY);
-    return `${d}d ago`;
+    return t("relativeCopy.daysAgo", { value: d });
   }
   if (seconds < MONTH) {
     const w = Math.floor(seconds / WEEK);
-    return `${w}w ago`;
+    return t("relativeCopy.weeksAgo", { value: w });
   }
   const mo = Math.floor(seconds / MONTH);
-  return `${mo}mo ago`;
+  return t("relativeCopy.monthsAgo", { value: mo });
 }

@@ -76,6 +76,14 @@ export function IssueWriteDenialNotice({
 }) {
   const { t } = useTranslation();
   const copy = describeIssueWriteDenial(code, context ?? {});
+  const values = {
+    responsible: context?.responsibleUserName?.trim() || t("denialCopy.fallbacks.responsible"),
+    actor: context?.actorLabel?.trim() || t("denialCopy.fallbacks.actor"),
+    assignee: context?.assigneeLabel?.trim() || t("denialCopy.fallbacks.assignee"),
+    issue: context?.issueIdentifier?.trim() || t("denialCopy.fallbacks.issue"),
+    cap: context?.cap ?? 20,
+    attempt: context?.count ?? null,
+  };
   const tone = TONE_CLASSES[copy.tone];
   const Icon = VISIBILITY_CODES.has(code) ? EyeOff : TONE_ICONS[copy.tone];
 
@@ -91,22 +99,22 @@ export function IssueWriteDenialNotice({
         <Icon className={cn("mt-0.5 size-4 shrink-0", tone.icon)} aria-hidden="true" />
         <div className="min-w-0 space-y-1">
           <p className="font-medium leading-5">
-            {copy.title}
+            {t(`denialCopy.write.${code}.title`, { ...values, defaultValue: copy.title })}
             {/* Naming the boundary is obligation 1 of plan §6. */}
-            <span className="ml-1.5 font-normal opacity-80">({copy.boundary})</span>
+            <span className="ml-1.5 font-normal opacity-80">({t(`denialCopy.write.${code}.boundary`, { ...values, defaultValue: copy.boundary })})</span>
           </p>
-          <p className="leading-5">{copy.description}</p>
+          <p className="leading-5">{t(`denialCopy.write.${code}.${code === "cross_issue_influence_cap_exceeded" && context?.count != null ? "descriptionWithAttempt" : "description"}`, { ...values, defaultValue: copy.description })}</p>
           {/* Inline flow, not flex rows: a flex `dd` is an unbreakable line box,
               so a long value drops whole and orphans its label. Inline keeps the
               label and the first words of the value together at every width. */}
           <dl className={cn("space-y-0.5 text-xs leading-5", tone.action)}>
             <div className="min-w-0">
               <dt className="inline font-medium">{t("issues.support.whoCanAct")}</dt>{" "}
-              <dd className="inline">{copy.whoCanAct}</dd>
+              <dd className="inline">{t(`denialCopy.write.${code}.whoCanAct`, { ...values, defaultValue: copy.whoCanAct })}</dd>
             </div>
             <div className="min-w-0">
               <dt className="inline font-medium">{t("issues.support.tryThis")}</dt>{" "}
-              <dd className="inline">{copy.sanctionedPath}</dd>
+              <dd className="inline">{t(`denialCopy.write.${code}.sanctionedPath`, { ...values, defaultValue: copy.sanctionedPath })}</dd>
             </div>
           </dl>
         </div>

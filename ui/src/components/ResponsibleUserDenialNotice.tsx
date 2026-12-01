@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n";
 import { ShieldX, UserX } from "lucide-react";
 import {
   describeResponsibleUserDenial,
@@ -24,7 +25,9 @@ export function ResponsibleUserDenialNotice({
   userName?: string | null;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const copy = describeResponsibleUserDenial(code, { userName });
+  const values = { responsible: userName?.trim() || t("denialCopy.fallbacks.responsible") };
   const isUnavailable = copy.tone === "unavailable";
   const Icon = isUnavailable ? UserX : ShieldX;
 
@@ -49,9 +52,9 @@ export function ResponsibleUserDenialNotice({
       <div className="flex items-start gap-2">
         <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", iconTone)} aria-hidden="true" />
         <div className="min-w-0 space-y-1">
-          <p className="font-medium leading-5">{copy.title}</p>
-          <p className="leading-5">{copy.description}</p>
-          <p className={cn("text-xs leading-5", actionTone)}>{copy.recommendedAction}</p>
+          <p className="font-medium leading-5">{t(`denialCopy.responsible.${isUnavailable ? "unavailable" : "unauthorized"}.title`, { ...values, defaultValue: copy.title })}</p>
+          <p className="leading-5">{t(`denialCopy.responsible.${isUnavailable ? "unavailable" : "unauthorized"}.description`, { ...values, defaultValue: copy.description })}</p>
+          <p className={cn("text-xs leading-5", actionTone)}>{t(`denialCopy.responsible.${isUnavailable ? "unavailable" : "unauthorized"}.recommendedAction`, { ...values, defaultValue: copy.recommendedAction })}</p>
         </div>
       </div>
     </div>

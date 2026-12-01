@@ -395,11 +395,11 @@ function formatSilenceAge(ms: number | null | undefined) {
   const totalMinutes = Math.floor(ms / 60_000);
   if (totalMinutes < 1) return t("runLedger.underOneMinute");
   if (totalMinutes < 60)
-    return `${totalMinutes} minute${totalMinutes === 1 ? "" : "s"}`;
+    return t("finalDynamic.minutes", { count: totalMinutes });
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (minutes === 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
-  return `${hours}h ${minutes}m`;
+  if (minutes === 0) return t("finalDynamic.hours", { count: hours });
+  return t("finalDynamic.hoursMinutes", { hours, minutes });
 }
 
 function canBoardRecordWatchdogDecision(

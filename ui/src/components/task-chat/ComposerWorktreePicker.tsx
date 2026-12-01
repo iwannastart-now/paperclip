@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useMemo, type CSSProperties } from "react";
 import { Folder, GitBranch, GitBranchPlus, Monitor } from "lucide-react";
 import type { ExecutionWorkspaceSummary } from "@paperclipai/shared";
@@ -65,7 +65,7 @@ export function ComposerWorktreePicker({
       groups={groups}
       onValueChange={(_, option) => onChange(option.mode, option.workspaceId ?? "")}
       placeholder={t("issues.chatCards.worktrees")}
-      triggerAriaLabel="Worktrees"
+      triggerAriaLabel={t("issues.chatCards.worktrees")}
       mobileTitle={t("issues.chatCards.worktrees")}
       searchPlaceholder={t("issues.chatCards.searchWorktrees")}
       emptyMessage={t("issues.chatCards.noMatchingWorktrees")}

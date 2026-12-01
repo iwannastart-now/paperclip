@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { LabArtifact, LabGroup, LabKind } from "../../kit";
 import { hasTextPreview } from "./kinds";
 
@@ -122,4 +123,4 @@ export function stackSections(artifacts: LabArtifact[], columns = 3): StackSecti
   return sections;
 }
 
-export const artifactCount = (count: number) => `${count} ${count === 1 ? "artifact" : "artifacts"}`;
+export const artifactCount = (count: number) => t("artifactLab.units.artifact", { count });

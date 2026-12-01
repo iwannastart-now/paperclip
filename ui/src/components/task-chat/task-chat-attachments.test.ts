@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { describe, expect, it } from "vitest";
 import {
   extractAttachmentRefs,
@@ -10,6 +11,20 @@ import {
   isImageFilename,
   stripStandaloneImageEmbeds,
 } from "./task-chat-attachments";
+
+it("retains MIME classification for extensionless attachments in Indonesian", async () => {
+  const language = i18n.language;
+  try {
+    await i18n.changeLanguage("id");
+    expect(fileKindForName("download").label).toBe("Berkas");
+    expect(fileKindForAttachment({ name: "download", url: "/file", contentType: "application/pdf" }).label).toBe("PDF");
+    expect(fileKindForAttachment({ name: "download", url: "/file", contentType: "application/json" }).label).toBe("JSON");
+    expect(fileKindForAttachment({ name: "download", url: "/file", contentType: "application/zip" }).label).toBe("Arsip");
+    expect(fileKindForAttachment({ name: "download", url: "/file", contentType: "text/plain" }).label).toBe("Teks");
+  } finally {
+    await i18n.changeLanguage(language);
+  }
+});
 
 describe("fileKindForName", () => {
   it("maps known extensions to kind labels", () => {

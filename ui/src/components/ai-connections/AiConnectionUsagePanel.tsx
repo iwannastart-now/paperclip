@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMutation } from "@tanstack/react-query";
 import type { AiConnectionUsage, AiConnectionUsageLimit, AiManagedConnectionSummary } from "@paperclipai/shared";
 import { supportsAiConnectionUsage } from "@paperclipai/shared";
@@ -13,87 +14,88 @@ const amount = (value: number, unit: string | null) => unit === "USD"
   : `${usageNumber(value)}${unit ? ` ${unit}` : ""}`;
 
 function limitLabel(window: AiConnectionUsageLimit) {
-  const label = window.label.replace(/\b(\d+(?:\.\d+)?) hour limit\b/i, "$1h").replace(/\bweekly limit\b/i, "Weekly");
-  if (window.windowDurationSeconds == null) return label;
+  const label = window.label.replace(/\b(\d+(?:\.\d+)?) hour limit\b/i, "$1h").replace(/\bweekly limit\b/i, t("aiConnections.usageWindows.Weekly"));
+  if (window.windowDurationSeconds == null) return t(`aiConnections.usageWindows.${label}`, { defaultValue: label });
   const hours = window.windowDurationSeconds / 3600;
-  const period = hours === 168 ? "Weekly" : `${usageNumber(hours)}h`;
-  if (/\b(?:Primary|Secondary)$/.test(label)) return `${label} · ${period}`;
-  if ((hours === 168 && /weekly/i.test(label)) || label.split(/[\s·()]+/).includes(period)) return label;
-  return `${label} · ${period}`;
+  const period = hours === 168 ? t("aiConnections.usageWindows.Weekly") : `${usageNumber(hours)}h`;
+  if (/\b(?:Primary|Secondary)$/.test(label)) return t("aiConnections.usagePeriod", { label: t(`aiConnections.usageWindows.${label}`, { defaultValue: label }), period: t(`aiConnections.usageWindows.${period}`, { defaultValue: period }) });
+  if ((hours === 168 && /weekly/i.test(label)) || label.split(/[\s·()]+/).includes(period)) return t(`aiConnections.usageWindows.${label}`, { defaultValue: label });
+  return t("aiConnections.usagePeriod", { label: t(`aiConnections.usageWindows.${label}`, { defaultValue: label }), period: t(`aiConnections.usageWindows.${period}`, { defaultValue: period }) });
 }
 
 function limitValue(window: AiConnectionUsageLimit) {
-  if (window.used === 0 && window.limit === 0) return `${amount(window.limit, window.unit)} cap`;
-  if (window.used != null && window.limit != null) return `${amount(window.used, window.unit)} / ${amount(window.limit, window.unit)} used`;
-  if (window.usedPercent != null) return `${usageNumber(window.usedPercent)}% used`;
-  if (window.used != null) return `${amount(window.used, window.unit)} used`;
-  if (window.remainingPercent != null) return `${usageNumber(window.remainingPercent)}% left`;
-  return "Not reported";
+  if (window.used === 0 && window.limit === 0) return t("aiConnections.usageCap", { amount: amount(window.limit, window.unit) });
+  if (window.used != null && window.limit != null) return t("aiConnections.usageOfLimit", { used: amount(window.used, window.unit), limit: amount(window.limit, window.unit) });
+  if (window.usedPercent != null) return t("aiConnections.percentUsed", { percent: usageNumber(window.usedPercent) });
+  if (window.used != null) return t("aiConnections.amountUsed", { amount: amount(window.used, window.unit) });
+  if (window.remainingPercent != null) return t("aiConnections.percentRemaining", { percent: usageNumber(window.remainingPercent) });
+  return t("aiConnections.notReported");
 }
 
 function limitDetails(window: AiConnectionUsageLimit) {
   const details: string[] = [];
-  if (window.allowed === false) details.push("Blocked");
-  else if (window.limitReached === true) details.push("Limit reached");
-  if (window.allowed === true && (window.limitReached === true || window.usedPercent == null)) details.push("Usage allowed");
+  if (window.allowed === false) details.push(t("aiConnections.blocked"));
+  else if (window.limitReached === true) details.push(t("aiConnections.limitReached"));
+  if (window.allowed === true && (window.limitReached === true || window.usedPercent == null)) details.push(t("aiConnections.usageAllowed"));
   if (window.used == null || window.limit == null) {
-    if (window.remaining != null) details.push(`${amount(window.remaining, window.unit)} left`);
-    if (window.limit != null) details.push(`${amount(window.limit, window.unit)} cap`);
+    if (window.remaining != null) details.push(t("aiConnections.amountRemaining", { amount: amount(window.remaining, window.unit) }));
+    if (window.limit != null) details.push(t("aiConnections.usageCap", { amount: amount(window.limit, window.unit) }));
   }
-  if (window.resetsAt) details.push(`Resets ${formatDateTime(window.resetsAt, { includeYear: false })}`);
-  else if (window.resetInterval) details.push(`Resets ${window.resetInterval}`);
+  if (window.resetsAt) details.push(t("aiConnections.resetsAt", { time: formatDateTime(window.resetsAt, { includeYear: false }) }));
+  else if (window.resetInterval) details.push(t("aiConnections.resetsAt", { time: window.resetInterval }));
   return details.join(" · ");
 }
 
 function overageSummary(usage: AiConnectionUsage) {
   const overage = usage.overage!;
-  const details = [overage.available === true ? "Available"
-    : overage.enabled === false ? "Off"
-    : overage.available === false ? (overage.enabled === true ? "On · Unavailable" : "Unavailable")
-    : overage.enabled === true ? "On · Availability unknown" : "Not reported"];
-  if (overage.unlimited === true) details.push("Unlimited");
+  const details = [overage.available === true ? t("aiConnections.available")
+    : overage.enabled === false ? t("aiConnections.off")
+    : overage.available === false ? (overage.enabled === true ? t("aiConnections.onUnavailable") : t("aiConnections.unavailable"))
+    : overage.enabled === true ? t("aiConnections.onAvailabilityUnknown") : t("aiConnections.notReported")];
+  if (overage.unlimited === true) details.push(t("aiConnections.unlimited"));
   else if (overage.balance != null && (overage.balance !== 0 || overage.enabled !== false)) details.push(amount(overage.balance, overage.unit));
   if (overage.remaining != null && (overage.remaining !== 0 || overage.enabled !== false)
     && !usage.limits.some((window) => window.scope === "overage" && window.remaining === overage.remaining && window.unit === overage.unit)) {
-    details.push(`${amount(overage.remaining, overage.unit)} left`);
+    details.push(t("aiConnections.amountRemaining", { amount: amount(overage.remaining, overage.unit) }));
   }
   return details.join(" · ");
 }
 
 function usageError(usage: AiConnectionUsage) {
   switch (usage.errorCode) {
-    case "authentication_required": return "Sign in again to check usage.";
-    case "permission_denied": return "Usage access denied.";
-    case "rate_limited": return "Too many checks. Try again later.";
-    case "provider_unavailable": return "Provider unavailable. Try again.";
-    case "invalid_response": return "Couldn’t read usage. Try again.";
-    case "connection_unavailable": return "Reconnect to check usage.";
-    case "unsupported": return "Usage unavailable.";
-    default: return usage.message ?? "Usage unavailable.";
+    case "authentication_required": return t("aiConnections.signInAgainToCheckUsage");
+    case "permission_denied": return t("aiConnections.usageAccessDenied");
+    case "rate_limited": return t("aiConnections.tooManyChecksTryAgainLater");
+    case "provider_unavailable": return t("aiConnections.providerUnavailableTryAgain");
+    case "invalid_response": return t("aiConnections.couldnTReadUsageTryAgain");
+    case "connection_unavailable": return t("aiConnections.reconnectToCheckUsage");
+    case "unsupported": return t("aiConnections.usageUnavailable");
+    default: return usage.message ?? t("aiConnections.usageUnavailable");
   }
 }
 
 export function AiConnectionUsagePanel({ account, observation, cachedOnly = false }: { account: AiManagedConnectionSummary; observation?: AiConnectionUsage; cachedOnly?: boolean }) {
+  const { t } = useTranslation();
   const probe = useMutation({
     mutationFn: () => aiConnectionsApi.probeUsage(account.companyId, account.id, account.grantId),
   });
   const supported = supportsAiConnectionUsage(account.provider, account.method);
   const usage = cachedOnly ? observation : probe.isSuccess ? probe.data : undefined;
   return (
-    <section aria-label="Account usage limits" className="space-y-3">
+    <section aria-label={t("aiConnections.accountUsageLimits")} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">Usage</h3>
+        <h3 className="text-sm font-semibold">{t("settings.secrets.usage")}</h3>
         {supported && !cachedOnly && <Button variant="outline" size="sm" disabled={probe.isPending || account.status !== "connected"} onClick={() => probe.mutate()}>
-          {probe.isPending ? "Checking…" : usage?.status === "ok" ? "Refresh" : "Check usage"}
+          {probe.isPending ? t("aiConnections.checking") : usage?.status === "ok" ? t("aiConnections.refresh") : t("aiConnections.checkUsage")}
         </Button>}
       </div>
-      {cachedOnly && !usage && <p className="text-xs text-muted-foreground">Usage not observed.</p>}
-      {!supported && <p className="text-xs text-muted-foreground">Unavailable for this sign-in method.</p>}
+      {cachedOnly && !usage && <p className="text-xs text-muted-foreground">{t("aiConnections.usageNotObserved")}</p>}
+      {!supported && <p className="text-xs text-muted-foreground">{t("aiConnections.unavailableForThisSignInMethod")}</p>}
       {probe.error && <p role="alert" className="text-sm text-destructive">{describeError(probe.error).body}</p>}
       {usage && usage.status !== "ok" && <p role={usage.status === "unsupported" ? "status" : "alert"} className="text-sm text-muted-foreground">{usageError(usage)}</p>}
       {usage?.status === "ok" && (
         <div className="space-y-3" aria-live="polite">
-          {usage.limits.length === 0 && <p className="text-xs text-muted-foreground">Usage not reported.</p>}
+          {usage.limits.length === 0 && <p className="text-xs text-muted-foreground">{t("aiConnections.usageNotReported")}</p>}
           {usage.limits.map((window) => {
             const details = limitDetails(window);
             return <div key={window.id} className="space-y-1.5">
@@ -106,10 +108,10 @@ export function AiConnectionUsagePanel({ account, observation, cachedOnly = fals
             </div>;
           })}
           {usage.overage && <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-muted-foreground">Overage</span>
+            <span className="text-muted-foreground">{t("aiConnections.overage")}</span>
             <span className="font-mono">{overageSummary(usage)}</span>
           </div>}
-          <p className="text-xs text-muted-foreground">Updated <time className="font-mono" dateTime={usage.checkedAt} title={formatDateTime(usage.checkedAt)}>{formatDateTime(usage.checkedAt, { includeYear: false })}</time>{usage.planType ? ` · ${usage.planType}` : ""}</p>
+          <p className="text-xs text-muted-foreground">{t("agents.workPanels.updated")} <time className="font-mono" dateTime={usage.checkedAt} title={formatDateTime(usage.checkedAt)}>{formatDateTime(usage.checkedAt, { includeYear: false })}</time>{usage.planType ? ` · ${usage.planType}` : ""}</p>
         </div>
       )}
     </section>

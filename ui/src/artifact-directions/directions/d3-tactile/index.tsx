@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { DirectionKit } from "../../kit";
 import { GalleryStack } from "./GalleryStack";
 import { GalleryStacks } from "./GalleryStacks";
@@ -161,7 +162,7 @@ import "./tokens-gallery.css";
 export const kit: DirectionKit = {
   id: "d3-tactile",
   name: "3.Tactile",
-  tagline: "Paper, prints and folders",
+  get tagline() { return t("artifactLab.copy.paperPrintsAndFolders"); },
   ThreadWorkProduct,
   ThreadAttachments,
   PanelBody,

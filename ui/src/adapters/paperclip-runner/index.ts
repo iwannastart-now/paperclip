@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { PaperclipQuestion, PaperclipQuestionResponse, PaperclipQuestionSet, TranscriptEntry } from "@paperclipai/adapter-utils";
 import type { UIAdapterModule } from "../types";
 import { parseCodexStdoutLine, buildPaperclipRunnerConfig } from "@paperclipai/adapter-codex-local/ui";
@@ -111,7 +112,7 @@ function commandEntries(
     ts,
     toolUseId: id,
     toolName: "command",
-    content: detail || text(item.status, "command completed"),
+    content: detail || text(item.status, t("remainingUi.commandCompleted")),
     isError: toolFailure(item),
   }];
 }
@@ -159,7 +160,7 @@ function fileChangeEntries(
       ts,
       toolUseId: id,
       toolName: "file_change",
-      content: paths.length > 0 ? paths.join("\n") : "file change completed",
+      content: paths.length > 0 ? paths.join("\n") : t("remainingUi.fileChangeCompleted"),
       isError: toolFailure(item),
     },
   ];
@@ -193,7 +194,7 @@ function genericToolEntries(
   ts: string,
 ): TranscriptEntry[] {
   const id = itemId(event, item);
-  const name = text(item.name, text(item.tool, "Tool"));
+  const name = text(item.name, text(item.tool, t("agents.tools.tool")));
   if (phase === "started") {
     return [{ kind: "tool_call", ts, name, toolUseId: id, input: item.input ?? item.arguments ?? {} }];
   }
@@ -493,7 +494,7 @@ function runtimeRequestEntry(
     turnId: nullableText(request.turnId) ?? nullableText(payload.turnId) ?? nullableText(event.turnId) ?? previous?.turnId ?? null,
     requestType,
     status,
-    prompt: text(request.prompt, previous?.prompt ?? "Runtime approval requested"),
+    prompt: text(request.prompt, previous?.prompt ?? t("remainingUi.runtimeApprovalRequested")),
     choices,
     fields,
     questionSet,
@@ -595,10 +596,10 @@ function runResultEntry(payload: JsonRecord, ts: string): Extract<TranscriptEntr
     kind: "run_result",
     ts,
     disposition,
-    summary: text(payload.summary, "Run completed"),
+    summary: text(payload.summary, t("remainingMetadata.runCompleted")),
     objectiveSatisfied: typeof completion.objectiveSatisfied === "boolean" ? completion.objectiveSatisfied : null,
     verification: (Array.isArray(payload.verification) ? payload.verification : []).map(record).slice(0, 64).map((item) => ({
-      commandOrCheck: text(item.commandOrCheck, "Verification"),
+      commandOrCheck: text(item.commandOrCheck, t("remainingMetadata.verification")),
       status: item.status === "passed" || item.status === "failed" ? item.status : "not_run",
       detail: nullableText(item.detail) ?? undefined,
       artifactRef: nullableText(item.artifactRef) ?? undefined,
@@ -645,7 +646,7 @@ function runTerminalEntry(payload: JsonRecord, ts: string): Extract<TranscriptEn
 function semanticToolEntries(eventType: string, payload: JsonRecord, ts: string): TranscriptEntry[] {
   const semantic = record(payload.semantic_tool ?? payload.semanticTool);
   const callId = text(semantic.callId, "semantic-tool");
-  const operationId = text(semantic.operationId, "Paperclip operation");
+  const operationId = text(semantic.operationId, t("remainingUi.paperclipOperation"));
   const content = record(semantic.content);
   const references = (Array.isArray(content.references) ? content.references : []).map(record);
   const input = {
@@ -726,13 +727,13 @@ function parsePrpEvent(
   }
   if (eventType === "workspace.file.referenced") {
     const entry = workspaceFileReferenceEntry(payload, ts);
-    return entry ? [entry] : [{ kind: "system", ts, text: "Runner: Ignored an unsafe workspace file reference" }];
+    return entry ? [entry] : [{ kind: "system", ts, text: t("remainingMetadata.runnerIgnoredAnUnsafeWorkspaceFileReference") }];
   }
   if (eventType.startsWith("runtime_request.")) {
     const request = record(payload.request ?? payload);
     const input = record(request.input);
     if (typeof input.description === "string" && input.description.length > 100_000) {
-      return [{ kind: "system", ts, text: "Runner: Cannot display this input request because its complete context exceeds 100,000 characters. No decision can be submitted from this request." }];
+      return [{ kind: "system", ts, text: t("remainingMetadata.runnerCannotDisplayThisInputRequestBecauseItsCompleteContextExceeds100c21e3f") }];
     }
     const entry = runtimeRequestEntry(eventType, payload, event, ts, state);
     return entry ? [entry] : [];
@@ -751,9 +752,9 @@ function parsePrpEvent(
     const sessionId = text(payload.providerSessionId, text(payload.driverSessionId, text(event.normalizedSessionId)));
     return [{ kind: "system", ts, text: `Paperclip session ${eventType === "session.resumed" ? "resumed" : "started"} · ${model}${sessionId ? ` · ${sessionId}` : ""}` }];
   }
-  if (eventType === "turn.started") return [{ kind: "system", ts, text: "Turn started" }];
-  if (eventType === "turn.completed") return [{ kind: "system", ts, text: "Turn completed" }];
-  if (eventType === "turn.failed") return [{ kind: "stderr", ts, text: text(record(payload.error).message, "Turn failed") }];
+  if (eventType === "turn.started") return [{ kind: "system", ts, text: t("remainingUi.turnStarted") }];
+  if (eventType === "turn.completed") return [{ kind: "system", ts, text: t("remainingUi.turnCompleted") }];
+  if (eventType === "turn.failed") return [{ kind: "stderr", ts, text: text(record(payload.error).message, t("remainingUi.turnFailed")) }];
   if (eventType === "item.started" || eventType === "item.completed") {
     if (payload.kind === "usage") return [usageEntry(payload, ts)];
     return parseItemEvent(event, payload, eventType === "item.started" ? "started" : "completed", ts, state);
@@ -761,7 +762,7 @@ function parsePrpEvent(
   if (eventType === "item.failed") {
     const item = record(payload.item);
     const error = record(payload.error);
-    return [{ kind: "stderr", ts, text: text(error.message, text(item.error, "Runner item failed")) }];
+    return [{ kind: "stderr", ts, text: text(error.message, text(item.error, t("remainingUi.runnerItemFailed"))) }];
   }
   if (eventType === "item.delta") return parseDeltaEvent(event, payload, ts, state);
   if (eventType === "usage.reported") return [usageEntry(payload, ts)];

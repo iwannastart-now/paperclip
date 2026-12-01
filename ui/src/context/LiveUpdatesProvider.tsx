@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { LiveTranscriptInterests, DISCONNECTED_TRANSCRIPT_STREAM } from "../lib/live-transcript-interests";
 import { resolveAgentAppearance, TASK_IDENTITY_CHANGED_FIELD, issueActivityChangesTaskIdentity } from "@paperclipai/shared";
 import { getPageVisibility, usePageVisibility } from "../lib/page-visibility";
@@ -267,15 +268,15 @@ function resolveActorLabel(
   if (actorType === "agent" && actorId) {
     return (
       resolveAgentName(queryClient, companyId, actorId) ??
-      `Agent ${shortId(actorId)}`
+      t("runtimeGuidance.dynamic.agentValue0", { value0: shortId(actorId) })
     );
   }
-  if (actorType === "system") return "System";
+  if (actorType === "system") return t("liveUpdates.system");
   if (actorType === "user" && actorId) {
     return resolveUserName(queryClient, companyId, actorId) ??
-      (actorId === "board" || actorId === "local-board" ? "Board" : `User ${shortId(actorId)}`);
+      (actorId === "board" || actorId === "local-board" ? t("liveUpdates.board") : t("runtimeGuidance.dynamic.userValue0", { value0: shortId(actorId) }));
   }
-  return actorType === "plugin" ? "Plugin" : "Unknown actor";
+  return actorType === "plugin" ? "Plugin" : t("liveUpdates.unknownActor");
 }
 
 interface IssueToastContext {
@@ -380,7 +381,7 @@ function resolveIssueToastContext(
     readString(details?.identifier) ??
     readString(details?.issueIdentifier) ??
     cachedIssue?.identifier;
-  const ref = identifier ?? "Task";
+  const ref = identifier ?? t("liveUpdates.task");
   const title =
     readString(details?.title) ??
     readString(details?.issueTitle) ??
@@ -1102,29 +1103,29 @@ function describeIssueUpdate(
   if (!details) return null;
   const changes: string[] = [];
   if (typeof details.status === "string")
-    changes.push(`status -> ${details.status.replace(/_/g, " ")}`);
+    changes.push(t("liveUpdates.statusChange", { status: t(`liveUpdates.status.${details.status}`, { defaultValue: details.status.replace(/_/g, " ") }) }));
   if (typeof details.priority === "string")
-    changes.push(`priority -> ${details.priority}`);
+    changes.push(t("liveUpdates.priorityChange", { priority: t(`liveUpdates.priority.${details.priority}`, { defaultValue: details.priority }) }));
   if (
     typeof details.assigneeAgentId === "string" ||
     typeof details.assigneeUserId === "string"
   ) {
-    changes.push("reassigned");
+    changes.push(t("liveUpdates.change.reassigned"));
   } else if (
     details.assigneeAgentId === null ||
     details.assigneeUserId === null
   ) {
-    changes.push("unassigned");
+    changes.push(t("liveUpdates.change.unassigned"));
   }
   if (details.reopened === true) {
     const from = readString(details.reopenedFrom);
     changes.push(
-      from ? `reopened from ${from.replace(/_/g, " ")}` : "reopened",
+      from ? t("liveUpdates.reopenedFrom", { status: t(`liveUpdates.status.${from}`, { defaultValue: from.replace(/_/g, " ") }) }) : t("liveUpdates.reopened"),
     );
   }
-  if (typeof details.title === "string") changes.push("title changed");
+  if (typeof details.title === "string") changes.push(t("liveUpdates.change.title"));
   if (typeof details.description === "string")
-    changes.push("description changed");
+    changes.push(t("liveUpdates.change.description"));
   if (changes.length > 0) return changes.join(", ");
   return null;
 }
@@ -1187,10 +1188,10 @@ function buildActivityToast(
   if (action === "issue.created") {
     return {
       actor: toastActor,
-      title: `${actor} created ${issue.ref}`,
+      title: t("liveUpdates.created", { actor, task: issue.ref }),
       body: issue.title ? truncate(issue.title, 96) : undefined,
       tone: "success",
-      action: { label: `View ${issue.ref}`, href: issue.href },
+      action: { label: t("liveUpdates.viewTask", { task: issue.ref }), href: issue.href },
       dedupeKey: `activity:${action}:${entityId}`,
     };
   }
@@ -1210,10 +1211,10 @@ function buildActivityToast(
         : issue.label;
     return {
       actor: toastActor,
-      title: `${actor} updated ${issue.ref}`,
+      title: t("liveUpdates.updated", { actor, task: issue.ref }),
       body: truncate(body, 100),
       tone: "info",
-      action: { label: `View ${issue.ref}`, href: issue.href },
+      action: { label: t("liveUpdates.viewTask", { task: issue.ref }), href: issue.href },
       dedupeKey: `activity:${action}:${entityId}`,
     };
   }
@@ -1225,14 +1226,14 @@ function buildActivityToast(
   const reopenedFrom = readString(details?.reopenedFrom);
   const reopenedLabel = reopened
     ? reopenedFrom
-      ? `reopened from ${reopenedFrom.replace(/_/g, " ")}`
-      : "reopened"
+      ? t("liveUpdates.reopenedFrom", { status: t(`liveUpdates.status.${reopenedFrom}`, { defaultValue: reopenedFrom.replace(/_/g, " ") }) })
+      : t("liveUpdates.reopened")
     : null;
   const title = reopened
-    ? `${actor} reopened and commented on ${issue.ref}`
+    ? t("liveUpdates.reopenedComment", { actor, task: issue.ref })
     : updated
-      ? `${actor} commented and updated ${issue.ref}`
-      : `${actor} commented on ${issue.ref}`;
+      ? t("liveUpdates.commentedUpdated", { actor, task: issue.ref })
+      : t("liveUpdates.commented", { actor, task: issue.ref });
   const body = bodySnippet
     ? reopenedLabel
       ? `${reopenedLabel} - ${bodySnippet.replace(/^#+\s*/m, "").replace(/\n/g, " ")}`
@@ -1247,7 +1248,7 @@ function buildActivityToast(
     title,
     body: body ? truncate(body, 96) : undefined,
     tone: "info",
-    action: { label: `View ${issue.ref}`, href: issue.href },
+    action: { label: t("liveUpdates.viewTask", { task: issue.ref }), href: issue.href },
     dedupeKey: `activity:${action}:${entityId}:${commentId ?? "na"}`,
   };
 }
@@ -1265,13 +1266,13 @@ function buildJoinRequestToast(
     return null;
 
   const requestType = readString(details?.requestType);
-  const label = requestType === "agent" ? "Agent" : "Someone";
+  const label = requestType === "agent" ? t("liveUpdates.agent") : t("liveUpdates.someone");
 
   return {
-    title: `${label} wants to join`,
-    body: "A new join request is waiting for approval.",
+    title: t("liveUpdates.wantsJoin", { label }),
+    body: t("remainingMetadata.aNewJoinRequestIsWaitingForApproval"),
     tone: "info",
-    action: { label: "View inbox", href: "/inbox/mine" },
+    action: { label: t("apps.emailSetup.viewInbox"), href: "/inbox/mine" },
     dedupeKey: `join-request:${entityId}`,
   };
 }
@@ -1287,8 +1288,8 @@ function buildAgentStatusToast(
   if (!agentId || !status || !AGENT_TOAST_STATUSES.has(status)) return null;
 
   const tone = status === "error" ? "error" : "info";
-  const name = nameOf(agentId) ?? `Agent ${shortId(agentId)}`;
-  const title = status === "running" ? `${name} started` : `${name} errored`;
+  const name = nameOf(agentId) ?? t("liveUpdates.agentId", { id: shortId(agentId) });
+  const title = status === "running" ? t("liveUpdates.started", { name }) : t("liveUpdates.errored", { name });
 
   const agents = queryClient.getQueryData<Agent[]>(
     queryKeys.agents.list(companyId),
@@ -1300,7 +1301,7 @@ function buildAgentStatusToast(
     title,
     body,
     tone,
-    action: { label: "View agent", href: `/agents/${agentId}` },
+    action: { label: t("agents.builtInGate.viewAgent"), href: `/agents/${agentId}` },
     dedupeKey: `agent-status:${agentId}:${status}`,
   };
 }
@@ -1324,18 +1325,18 @@ function buildRunStatusToast(
   if (errorCode === "workspace_busy") return null;
   const contextSource = readString(payload.contextSource);
   const triggerDetail = readString(payload.triggerDetail);
-  const name = nameOf(agentId) ?? "Agent";
+  const name = nameOf(agentId) ?? t("liveUpdates.agent");
   if (
     status === "failed" &&
     errorCode === "low_trust_isolation_unavailable" &&
     contextSource?.startsWith("chat:")
   ) {
     return {
-      title: `${name} couldn't start this chat`,
-      body: "This external chat identity isn't linked, and isolated guest workspaces are disabled. Link the identity in Connectors or enable isolated workspaces, then start a new task.",
+      title: t("liveUpdates.chatFailed", { name }),
+      body: t("remainingMetadata.thisExternalChatIdentityIsnTLinkedAndIsolatedGuestWorkspacesAreDisable73011f"),
       tone: "warn",
       ttlMs: 10_000,
-      action: { label: "Open chat connections", href: "/apps" },
+      action: { label: t("liveUpdates.openChatConnections"), href: "/apps" },
       dedupeKey: `run-status:${runId}:${status}`,
     };
   }
@@ -1353,13 +1354,13 @@ function buildRunStatusToast(
         : status === "timed_out"
           ? "timed out"
           : "cancelled";
-  const title = `${name} run ${statusLabel}`;
+  const title = t("liveUpdates.runStatus", { name, status: t(`liveUpdates.status.${status}`, { defaultValue: statusLabel }) });
 
   let body: string | undefined;
   if (error) {
     body = truncate(error, 100);
   } else if (triggerDetail) {
-    body = `Trigger: ${triggerDetail}`;
+    body = t("liveUpdates.trigger", { detail: triggerDetail });
   }
 
   return {
@@ -1367,7 +1368,7 @@ function buildRunStatusToast(
     body,
     tone,
     ttlMs: status === "succeeded" ? 5000 : 7000,
-    action: { label: "View run", href: `/agents/${agentId}/runs/${runId}` },
+    action: { label: t("issues.thread.viewRun"), href: `/agents/${agentId}/runs/${runId}` },
     dedupeKey: `run-status:${runId}:${status}`,
   };
 }

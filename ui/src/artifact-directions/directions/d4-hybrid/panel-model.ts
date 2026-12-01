@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { LAB_KINDS, type LabArtifact, type LabKind, type LabRun } from "../../kit";
 import { isTaskDocument } from "./kinds";
 
@@ -45,7 +46,7 @@ export function buildSections(artifacts: LabArtifact[], filter: PanelFilter = "a
     const latest = items.reduce((newest, a) => (a.updatedAt > newest.updatedAt ? a : newest), items[0]);
     return {
       id,
-      title: run ? run.agent : items.every(isTaskDocument) ? "Task documents" : "Documents and links",
+      title: run ? run.agent : items.every(isTaskDocument) ? t("artifactLab.copy.taskDocuments") : t("artifactLab.copy.documentsAndLinks"),
       run,
       artifacts: items,
       reviewCount: items.filter(needsReview).length,
@@ -71,19 +72,19 @@ export function tallyKinds(artifacts: LabArtifact[]): KindTally[] {
 export const countReview = (artifacts: LabArtifact[]) => artifacts.filter(needsReview).length;
 
 const PLURAL: Record<LabKind, [string, string]> = {
-  document: ["Document", "Documents"],
-  image: ["Image", "Images"],
-  video: ["Video", "Videos"],
-  pdf: ["PDF", "PDFs"],
-  slides: ["Slide deck", "Slide decks"],
-  sheet: ["Sheet", "Sheets"],
-  archive: ["Archive", "Archives"],
-  code: ["Code file", "Code files"],
-  file: ["File", "Files"],
-  link: ["Link", "Links"],
+  document: ["artifactLab.copy.document", "artifactLab.copy.documents"],
+  image: ["artifactLab.copy.image", "artifactLab.copy.images"],
+  video: ["artifactLab.copy.video", "artifactLab.copy.videos"],
+  pdf: ["PDF", "artifactLab.copy.pdfs"],
+  slides: ["artifactLab.copy.slideDeck", "artifactLab.copy.slideDecks"],
+  sheet: ["artifactLab.copy.sheet", "artifactLab.copy.sheets"],
+  archive: ["artifactLab.copy.archive", "artifactLab.copy.archives"],
+  code: ["artifactLab.copy.codeFile", "artifactLab.copy.codeFiles"],
+  file: ["artifactLab.copy.file", "artifactLab.copy.files"],
+  link: ["artifactLab.copy.link", "artifactLab.copy.links"],
 };
 
-export const kindNoun = (kind: LabKind, count: number) => PLURAL[kind][count === 1 ? 0 : 1];
+export const kindNoun = (kind: LabKind, count: number) => t(PLURAL[kind][count === 1 ? 0 : 1]);
 
 /** The same noun inside a sentence: "documents", "slide decks" — and still "PDFs". */
 export function kindNounInline(kind: LabKind, count: number): string {

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { Agent } from "@paperclipai/shared";
 import type { CompanyUserProfile } from "./company-members";
 import { formatReviewPolicyValue } from "./review-policy";
@@ -23,189 +24,189 @@ interface ActivityFormatOptions {
 }
 
 const ACTIVITY_ROW_VERBS: Record<string, string> = {
-  "case.created": "created",
-  "case.updated": "updated",
-  "case.fields_changed": "updated details on",
-  "case.status_changed": "changed status on",
-  "case.issue_linked": "linked a task to",
-  "case.issue_unlinked": "unlinked a task from",
-  "case.child_linked": "linked a child to",
-  "case.attachment_added": "attached a file to",
-  "case.label_added": "added a label to",
-  "case.label_removed": "removed a label from",
-  "case.document_revised": "updated a document on",
-  "case.handoff_requested": "requested a handoff for",
-  "case.handoff_applied": "handed off",
-  "case.handoff_delivered": "delivered a handoff for",
-  "case.handoff_retry_requested": "retried a handoff for",
-  "case.handoff_cancelled": "cancelled a handoff for",
-  "case.handoff_completed": "completed",
-  "issue.created": "created",
-  "issue.updated": "updated",
-  "issue.read_marked": "read",
-  "issue.read_unmarked": "marked unread",
-  "issue.checked_out": "checked out",
-  "issue.released": "released",
-  "issue.comment_added": "commented on",
-  "issue.comment_cancelled": "cancelled a queued comment on",
-  "issue.queued_comment_edited": "edited a queued comment on",
-  "issue.queued_comments_reordered": "reordered queued comments on",
-  "issue.queued_comment_discarded": "discarded a queued comment on",
-  "issue.comment_deleted": "deleted a comment on",
-  "issue.attachment_added": "attached file to",
-  "issue.attachment_removed": "removed attachment from",
-  "issue.document_created": "created document for",
-  "issue.document_updated": "updated document on",
-  "issue.document_locked": "locked document on",
-  "issue.document_unlocked": "unlocked document on",
-  "issue.document_deleted": "deleted document from",
-  "issue.monitor_scheduled": "scheduled monitor on",
-  "issue.monitor_triggered": "triggered monitor for",
-  "issue.monitor_cleared": "cleared monitor on",
-  "issue.monitor_skipped": "skipped monitor for",
-  "issue.monitor_exhausted": "exhausted monitor on",
-  "issue.monitor_recovery_wake_queued": "queued monitor recovery for",
-  "issue.monitor_recovery_issue_created": "created monitor recovery for",
-  "issue.monitor_escalated_to_board": "escalated monitor for",
-  "issue.commented": "commented on",
-  "issue.deleted": "deleted",
-  "issue.successful_run_handoff_required": "flagged missing next step on",
-  "issue.successful_run_handoff_resolved": "recorded next step chosen on",
-  "issue.successful_run_handoff_escalated": "escalated missing next step on",
-  "issue.accepted_plan_decomposition_updated": "updated accepted-plan decomposition on",
-  "issue.recovery_action_opened": "opened a recovery action on",
-  "issue.workspace_recovered": "recovered saved work for",
-  "issue.workspace_recovery_requested": "requested workspace recovery for",
-  "issue.recovery_action_resolved": "resolved the recovery action on",
-  "issue.recovery_action_escalated": "escalated the recovery action on",
-  "agent.created": "created",
-  "agent.updated": "updated",
-  "agent.paused": "paused",
-  "agent.resumed": "resumed",
-  "agent.error_cleared": "cleared error on",
-  "agent.terminated": "terminated",
-  "agent.key_created": "created API key for",
-  "agent.budget_updated": "updated budget for",
-  "agent.runtime_session_reset": "reset session for",
-  "heartbeat.invoked": "invoked heartbeat for",
-  "heartbeat.cancelled": "cancelled heartbeat for",
-  "heartbeat.output_stale_source_resolved": "system-folded stale run on",
-  "heartbeat.output_stale_recovery_recursion_refused": "refused recovery-on-recovery for",
-  "approval.created": "requested approval",
-  "approval.approved": "approved",
-  "approval.rejected": "rejected",
+  get "case.created"() { return t("activity.verbs.created"); },
+  get "case.updated"() { return t("activity.verbs.updated"); },
+  get "case.fields_changed"() { return t("activity.verbs.updatedDetailsOn"); },
+  get "case.status_changed"() { return t("activity.verbs.changedStatusOn"); },
+  get "case.issue_linked"() { return t("activity.verbs.linkedATaskTo"); },
+  get "case.issue_unlinked"() { return t("activity.verbs.unlinkedATaskFrom"); },
+  get "case.child_linked"() { return t("activity.verbs.linkedAChildTo"); },
+  get "case.attachment_added"() { return t("activity.verbs.attachedAFileTo"); },
+  get "case.label_added"() { return t("activity.verbs.addedALabelTo"); },
+  get "case.label_removed"() { return t("activity.verbs.removedALabelFrom"); },
+  get "case.document_revised"() { return t("activity.verbs.updatedADocumentOn"); },
+  get "case.handoff_requested"() { return t("activity.verbs.requestedAHandoffFor"); },
+  get "case.handoff_applied"() { return t("activity.verbs.handedOff"); },
+  get "case.handoff_delivered"() { return t("activity.verbs.deliveredAHandoffFor"); },
+  get "case.handoff_retry_requested"() { return t("activity.verbs.retriedAHandoffFor"); },
+  get "case.handoff_cancelled"() { return t("activity.verbs.cancelledAHandoffFor"); },
+  get "case.handoff_completed"() { return t("activity.verbs.completed"); },
+  get "issue.created"() { return t("activity.verbs.created"); },
+  get "issue.updated"() { return t("activity.verbs.updated"); },
+  get "issue.read_marked"() { return t("activity.verbs.read"); },
+  get "issue.read_unmarked"() { return t("activity.verbs.markedUnread"); },
+  get "issue.checked_out"() { return t("activity.verbs.checkedOut"); },
+  get "issue.released"() { return t("activity.verbs.released"); },
+  get "issue.comment_added"() { return t("activity.verbs.commentedOn"); },
+  get "issue.comment_cancelled"() { return t("activity.verbs.cancelledAQueuedCommentOn"); },
+  get "issue.queued_comment_edited"() { return t("activity.verbs.editedAQueuedCommentOn"); },
+  get "issue.queued_comments_reordered"() { return t("activity.verbs.reorderedQueuedCommentsOn"); },
+  get "issue.queued_comment_discarded"() { return t("activity.verbs.discardedAQueuedCommentOn"); },
+  get "issue.comment_deleted"() { return t("activity.verbs.deletedACommentOn"); },
+  get "issue.attachment_added"() { return t("activity.verbs.attachedFileTo"); },
+  get "issue.attachment_removed"() { return t("activity.verbs.removedAttachmentFrom"); },
+  get "issue.document_created"() { return t("activity.verbs.createdDocumentFor"); },
+  get "issue.document_updated"() { return t("activity.verbs.updatedDocumentOn"); },
+  get "issue.document_locked"() { return t("activity.verbs.lockedDocumentOn"); },
+  get "issue.document_unlocked"() { return t("activity.verbs.unlockedDocumentOn"); },
+  get "issue.document_deleted"() { return t("activity.verbs.deletedDocumentFrom"); },
+  get "issue.monitor_scheduled"() { return t("activity.verbs.scheduledMonitorOn"); },
+  get "issue.monitor_triggered"() { return t("activity.verbs.triggeredMonitorFor"); },
+  get "issue.monitor_cleared"() { return t("activity.verbs.clearedMonitorOn"); },
+  get "issue.monitor_skipped"() { return t("activity.verbs.skippedMonitorFor"); },
+  get "issue.monitor_exhausted"() { return t("activity.verbs.exhaustedMonitorOn"); },
+  get "issue.monitor_recovery_wake_queued"() { return t("activity.verbs.queuedMonitorRecoveryFor"); },
+  get "issue.monitor_recovery_issue_created"() { return t("activity.verbs.createdMonitorRecoveryFor"); },
+  get "issue.monitor_escalated_to_board"() { return t("activity.verbs.escalatedMonitorFor"); },
+  get "issue.commented"() { return t("activity.verbs.commentedOn"); },
+  get "issue.deleted"() { return t("activity.verbs.deleted"); },
+  get "issue.successful_run_handoff_required"() { return t("activity.verbs.flaggedMissingNextStepOn"); },
+  get "issue.successful_run_handoff_resolved"() { return t("activity.verbs.recordedNextStepChosenOn"); },
+  get "issue.successful_run_handoff_escalated"() { return t("activity.verbs.escalatedMissingNextStepOn"); },
+  get "issue.accepted_plan_decomposition_updated"() { return t("activity.verbs.updatedAcceptedPlanDecompositionOn"); },
+  get "issue.recovery_action_opened"() { return t("activity.verbs.openedARecoveryActionOn"); },
+  get "issue.workspace_recovered"() { return t("activity.verbs.recoveredSavedWorkFor"); },
+  get "issue.workspace_recovery_requested"() { return t("activity.verbs.requestedWorkspaceRecoveryFor"); },
+  get "issue.recovery_action_resolved"() { return t("activity.verbs.resolvedTheRecoveryActionOn"); },
+  get "issue.recovery_action_escalated"() { return t("activity.verbs.escalatedTheRecoveryActionOn"); },
+  get "agent.created"() { return t("activity.verbs.created"); },
+  get "agent.updated"() { return t("activity.verbs.updated"); },
+  get "agent.paused"() { return t("activity.verbs.paused"); },
+  get "agent.resumed"() { return t("activity.verbs.resumed"); },
+  get "agent.error_cleared"() { return t("activity.verbs.clearedErrorOn"); },
+  get "agent.terminated"() { return t("activity.verbs.terminated"); },
+  get "agent.key_created"() { return t("activity.verbs.createdAPIKeyFor"); },
+  get "agent.budget_updated"() { return t("activity.verbs.updatedBudgetFor"); },
+  get "agent.runtime_session_reset"() { return t("activity.verbs.resetSessionFor"); },
+  get "heartbeat.invoked"() { return t("activity.verbs.invokedHeartbeatFor"); },
+  get "heartbeat.cancelled"() { return t("activity.verbs.cancelledHeartbeatFor"); },
+  get "heartbeat.output_stale_source_resolved"() { return t("activity.verbs.systemFoldedStaleRunOn"); },
+  get "heartbeat.output_stale_recovery_recursion_refused"() { return t("activity.verbs.refusedRecoveryOnRecoveryFor"); },
+  get "approval.created"() { return t("activity.verbs.requestedApproval"); },
+  get "approval.approved"() { return t("activity.verbs.approved"); },
+  get "approval.rejected"() { return t("activity.verbs.rejected"); },
   // Interaction outcomes (PAP-16506). An agent may now resolve one — including a
   // review of its own work — so these must read as outcomes in the feed instead
   // of falling through to the raw "issue thread interaction accepted" action id.
   // `details.interactionKind` sharpens the wording; see INTERACTION_OUTCOME_LABELS.
-  "issue.thread_interaction_created": "asked for a decision on",
-  "issue.thread_interaction_accepted": "accepted the request on",
-  "issue.thread_interaction_rejected": "rejected the request on",
-  "issue.thread_interaction_answered": "answered the request on",
-  "issue.thread_interaction_withdrawn": "withdrew the request on",
-  "issue.thread_interaction_cancelled": "cancelled the request on",
-  "issue.thread_interaction_skipped": "skipped the request on",
-  "issue.thread_interaction_dismissed": "deferred the request on",
-  "issue.thread_interaction_expired": "expired the request on",
-  "issue.thread_interaction_item_verdicts_submitted": "submitted verdicts on",
-  "issue.stalled_review_decided": "recorded a review verdict on",
-  "project.created": "created",
-  "project.updated": "updated",
-  "project.deleted": "deleted",
-  "goal.created": "created",
-  "goal.updated": "updated",
-  "goal.deleted": "deleted",
-  "cost.reported": "reported cost for",
-  "cost.recorded": "recorded cost for",
-  "company.created": "created organization",
-  "company.updated": "updated organization",
-  "company.archived": "archived",
-  "company.reactivated": "reactivated",
-  "company.budget_updated": "updated budget for",
-  "audit.exported": "exported the agent audit log for",
-  "tool_app.connected": "connected",
-  "tool_app.oauth_connected": "connected credentials for",
-  "tool_app.oauth_failed": "failed to connect credentials for",
-  "tool_app.oauth_access_finalized": "finished credential access for",
-  "tool_app.finished": "finished setup for",
-  "tool_app.reconnected": "reconnected",
-  "tool_connection.created": "created",
-  "tool_connection.updated": "updated",
-  "tool_connection.archived": "removed",
-  "tool_connection.catalog_refresh": "refreshed actions for",
-  "tool_connection.installs_synced": "changed agent installs for",
-  "tool_connection.install_access_extended": "extended agent access for",
-  "tool_connection.grant_audience_replaced": "changed human access for",
-  "tool_connection.grant_added": "added credentials to",
-  "tool_connection.grant_revoked": "revoked credentials from",
-  "tool_connection.grant_delegated": "delegated credentials for",
-  "tool_connection.grant_delegation_revoked": "revoked credential delegation for",
+  get "issue.thread_interaction_created"() { return t("activity.verbs.askedForADecisionOn"); },
+  get "issue.thread_interaction_accepted"() { return t("activity.verbs.acceptedTheRequestOn"); },
+  get "issue.thread_interaction_rejected"() { return t("activity.verbs.rejectedTheRequestOn"); },
+  get "issue.thread_interaction_answered"() { return t("activity.verbs.answeredTheRequestOn"); },
+  get "issue.thread_interaction_withdrawn"() { return t("activity.verbs.withdrewTheRequestOn"); },
+  get "issue.thread_interaction_cancelled"() { return t("activity.verbs.cancelledTheRequestOn"); },
+  get "issue.thread_interaction_skipped"() { return t("activity.verbs.skippedTheRequestOn"); },
+  get "issue.thread_interaction_dismissed"() { return t("activity.verbs.deferredTheRequestOn"); },
+  get "issue.thread_interaction_expired"() { return t("activity.verbs.expiredTheRequestOn"); },
+  get "issue.thread_interaction_item_verdicts_submitted"() { return t("activity.verbs.submittedVerdictsOn"); },
+  get "issue.stalled_review_decided"() { return t("activity.verbs.recordedAReviewVerdictOn"); },
+  get "project.created"() { return t("activity.verbs.created"); },
+  get "project.updated"() { return t("activity.verbs.updated"); },
+  get "project.deleted"() { return t("activity.verbs.deleted"); },
+  get "goal.created"() { return t("activity.verbs.created"); },
+  get "goal.updated"() { return t("activity.verbs.updated"); },
+  get "goal.deleted"() { return t("activity.verbs.deleted"); },
+  get "cost.reported"() { return t("activity.verbs.reportedCostFor"); },
+  get "cost.recorded"() { return t("activity.verbs.recordedCostFor"); },
+  get "company.created"() { return t("activity.verbs.createdOrganization"); },
+  get "company.updated"() { return t("activity.verbs.updatedOrganization"); },
+  get "company.archived"() { return t("activity.verbs.archived"); },
+  get "company.reactivated"() { return t("activity.verbs.reactivated"); },
+  get "company.budget_updated"() { return t("activity.verbs.updatedBudgetFor"); },
+  get "audit.exported"() { return t("activity.verbs.exportedTheAgentAuditLogFor"); },
+  get "tool_app.connected"() { return t("activity.verbs.connected"); },
+  get "tool_app.oauth_connected"() { return t("activity.verbs.connectedCredentialsFor"); },
+  get "tool_app.oauth_failed"() { return t("activity.verbs.failedToConnectCredentialsFor"); },
+  get "tool_app.oauth_access_finalized"() { return t("activity.verbs.finishedCredentialAccessFor"); },
+  get "tool_app.finished"() { return t("activity.verbs.finishedSetupFor"); },
+  get "tool_app.reconnected"() { return t("activity.verbs.reconnected"); },
+  get "tool_connection.created"() { return t("activity.verbs.created"); },
+  get "tool_connection.updated"() { return t("activity.verbs.updated"); },
+  get "tool_connection.archived"() { return t("activity.verbs.removed"); },
+  get "tool_connection.catalog_refresh"() { return t("activity.verbs.refreshedActionsFor"); },
+  get "tool_connection.installs_synced"() { return t("activity.verbs.changedAgentInstallsFor"); },
+  get "tool_connection.install_access_extended"() { return t("activity.verbs.extendedAgentAccessFor"); },
+  get "tool_connection.grant_audience_replaced"() { return t("activity.verbs.changedHumanAccessFor"); },
+  get "tool_connection.grant_added"() { return t("activity.verbs.addedCredentialsTo"); },
+  get "tool_connection.grant_revoked"() { return t("activity.verbs.revokedCredentialsFrom"); },
+  get "tool_connection.grant_delegated"() { return t("activity.verbs.delegatedCredentialsFor"); },
+  get "tool_connection.grant_delegation_revoked"() { return t("activity.verbs.revokedCredentialDelegationFor"); },
 };
 
 const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
-  "issue.created": "created the issue",
-  "issue.updated": "updated the issue",
-  "issue.checked_out": "checked out the issue",
-  "issue.released": "released the issue",
-  "issue.comment_added": "added a comment",
-  "issue.comment_cancelled": "cancelled a queued comment",
-  "issue.queued_comment_edited": "edited a queued comment",
-  "issue.queued_comments_reordered": "reordered queued comments",
-  "issue.queued_comment_discarded": "discarded a queued comment",
-  "issue.comment_deleted": "deleted a comment",
-  "issue.feedback_vote_saved": "saved feedback on an AI output",
-  "issue.attachment_added": "added an attachment",
-  "issue.attachment_removed": "removed an attachment",
-  "issue.document_created": "created a document",
-  "issue.document_updated": "updated a document",
-  "issue.document_locked": "locked a document",
-  "issue.document_unlocked": "unlocked a document",
-  "issue.document_deleted": "deleted a document",
-  "issue.monitor_scheduled": "scheduled a monitor",
-  "issue.monitor_triggered": "triggered a monitor",
-  "issue.monitor_cleared": "cleared a monitor",
-  "issue.monitor_skipped": "skipped a monitor",
-  "issue.monitor_exhausted": "exhausted a monitor",
-  "issue.monitor_recovery_wake_queued": "queued a monitor recovery wake",
-  "issue.monitor_recovery_issue_created": "created a monitor recovery issue",
-  "issue.monitor_escalated_to_board": "escalated a monitor to the board",
-  "issue.deleted": "deleted the issue",
-  "issue.successful_run_handoff_required": "Run finished without a clear next step",
-  "issue.successful_run_handoff_resolved": "Next step chosen",
-  "issue.successful_run_handoff_escalated": "Run finished without a next step - recovery escalated",
-  "issue.cross_issue_influence_cap_rejected": "hit the per-run cross-task write cap",
-  "issue.cross_issue_influence_observed": "made a cross-task write",
-  "issue.attribution_spoof_rejected": "tried to choose its own responsible user",
-  "issue.recovery_action_opened": "Opened a source-scoped recovery action",
-  "issue.workspace_recovered": "Saved work recovered.",
-  "issue.workspace_recovery_requested": "Requested workspace recovery",
-  "issue.recovery_action_resolved": "Resolved the recovery action",
-  "issue.recovery_action_escalated": "Escalated the recovery action",
-  "issue.accepted_plan_decomposition_updated": "updated the accepted-plan decomposition",
-  "agent.created": "created an agent",
-  "agent.updated": "updated the agent",
-  "agent.paused": "paused the agent",
-  "agent.resumed": "resumed the agent",
-  "agent.error_cleared": "cleared the agent error",
-  "agent.terminated": "terminated the agent",
-  "heartbeat.invoked": "invoked a heartbeat",
-  "heartbeat.cancelled": "cancelled a heartbeat",
-  "heartbeat.output_stale_source_resolved": "System folded a stale run",
-  "heartbeat.output_stale_recovery_recursion_refused": "Refused recovery-on-recovery escalation",
-  "approval.created": "requested approval",
-  "approval.approved": "approved",
-  "approval.rejected": "rejected",
-  "issue.thread_interaction_created": "asked for a decision",
-  "issue.thread_interaction_accepted": "accepted the request",
-  "issue.thread_interaction_rejected": "rejected the request",
-  "issue.thread_interaction_answered": "answered the request",
-  "issue.thread_interaction_withdrawn": "withdrew the request",
-  "issue.thread_interaction_cancelled": "cancelled the request",
-  "issue.thread_interaction_skipped": "skipped the request",
-  "issue.thread_interaction_dismissed": "deferred the request",
-  "issue.thread_interaction_expired": "expired the request",
-  "issue.thread_interaction_item_verdicts_submitted": "submitted verdicts on the request",
-  "issue.stalled_review_decided": "recorded a review verdict",
+  get "issue.created"() { return t("activity.verbs.createdTheIssue"); },
+  get "issue.updated"() { return t("activity.verbs.updatedTheIssue"); },
+  get "issue.checked_out"() { return t("activity.verbs.checkedOutTheIssue"); },
+  get "issue.released"() { return t("activity.verbs.releasedTheIssue"); },
+  get "issue.comment_added"() { return t("activity.verbs.addedAComment"); },
+  get "issue.comment_cancelled"() { return t("activity.verbs.cancelledAQueuedComment"); },
+  get "issue.queued_comment_edited"() { return t("activity.verbs.editedAQueuedComment"); },
+  get "issue.queued_comments_reordered"() { return t("activity.verbs.reorderedQueuedComments"); },
+  get "issue.queued_comment_discarded"() { return t("activity.verbs.discardedAQueuedComment"); },
+  get "issue.comment_deleted"() { return t("activity.verbs.deletedAComment"); },
+  get "issue.feedback_vote_saved"() { return t("activity.verbs.savedFeedbackOnAnAIOutput"); },
+  get "issue.attachment_added"() { return t("activity.verbs.addedAnAttachment"); },
+  get "issue.attachment_removed"() { return t("activity.verbs.removedAnAttachment"); },
+  get "issue.document_created"() { return t("activity.verbs.createdADocument"); },
+  get "issue.document_updated"() { return t("activity.verbs.updatedADocument"); },
+  get "issue.document_locked"() { return t("activity.verbs.lockedADocument"); },
+  get "issue.document_unlocked"() { return t("activity.verbs.unlockedADocument"); },
+  get "issue.document_deleted"() { return t("activity.verbs.deletedADocument"); },
+  get "issue.monitor_scheduled"() { return t("activity.verbs.scheduledAMonitor"); },
+  get "issue.monitor_triggered"() { return t("activity.verbs.triggeredAMonitor"); },
+  get "issue.monitor_cleared"() { return t("activity.verbs.clearedAMonitor"); },
+  get "issue.monitor_skipped"() { return t("activity.verbs.skippedAMonitor"); },
+  get "issue.monitor_exhausted"() { return t("activity.verbs.exhaustedAMonitor"); },
+  get "issue.monitor_recovery_wake_queued"() { return t("activity.verbs.queuedAMonitorRecoveryWake"); },
+  get "issue.monitor_recovery_issue_created"() { return t("activity.verbs.createdAMonitorRecoveryIssue"); },
+  get "issue.monitor_escalated_to_board"() { return t("activity.verbs.escalatedAMonitorToTheBoard"); },
+  get "issue.deleted"() { return t("activity.verbs.deletedTheIssue"); },
+  get "issue.successful_run_handoff_required"() { return t("activity.verbs.runFinishedWithoutAClearNextStep"); },
+  get "issue.successful_run_handoff_resolved"() { return t("activity.verbs.nextStepChosen"); },
+  get "issue.successful_run_handoff_escalated"() { return t("activity.verbs.runFinishedWithoutANextStepRecoveryEscalated"); },
+  get "issue.cross_issue_influence_cap_rejected"() { return t("activity.verbs.hitThePerRunCrossTaskWriteCap"); },
+  get "issue.cross_issue_influence_observed"() { return t("activity.verbs.madeACrossTaskWrite"); },
+  get "issue.attribution_spoof_rejected"() { return t("activity.verbs.triedToChooseItsOwnResponsibleUser"); },
+  get "issue.recovery_action_opened"() { return t("activity.verbs.openedASourceScopedRecoveryAction"); },
+  get "issue.workspace_recovered"() { return t("activity.verbs.savedWorkRecovered"); },
+  get "issue.workspace_recovery_requested"() { return t("activity.verbs.requestedWorkspaceRecovery"); },
+  get "issue.recovery_action_resolved"() { return t("activity.verbs.resolvedTheRecoveryAction"); },
+  get "issue.recovery_action_escalated"() { return t("activity.verbs.escalatedTheRecoveryAction"); },
+  get "issue.accepted_plan_decomposition_updated"() { return t("activity.verbs.updatedTheAcceptedPlanDecomposition"); },
+  get "agent.created"() { return t("activity.verbs.createdAnAgent"); },
+  get "agent.updated"() { return t("activity.verbs.updatedTheAgent"); },
+  get "agent.paused"() { return t("activity.verbs.pausedTheAgent"); },
+  get "agent.resumed"() { return t("activity.verbs.resumedTheAgent"); },
+  get "agent.error_cleared"() { return t("activity.verbs.clearedTheAgentError"); },
+  get "agent.terminated"() { return t("activity.verbs.terminatedTheAgent"); },
+  get "heartbeat.invoked"() { return t("activity.verbs.invokedAHeartbeat"); },
+  get "heartbeat.cancelled"() { return t("activity.verbs.cancelledAHeartbeat"); },
+  get "heartbeat.output_stale_source_resolved"() { return t("activity.verbs.systemFoldedAStaleRun"); },
+  get "heartbeat.output_stale_recovery_recursion_refused"() { return t("activity.verbs.refusedRecoveryOnRecoveryEscalation"); },
+  get "approval.created"() { return t("activity.verbs.requestedApproval"); },
+  get "approval.approved"() { return t("activity.verbs.approved"); },
+  get "approval.rejected"() { return t("activity.verbs.rejected"); },
+  get "issue.thread_interaction_created"() { return t("activity.verbs.askedForADecision"); },
+  get "issue.thread_interaction_accepted"() { return t("activity.verbs.acceptedTheRequest"); },
+  get "issue.thread_interaction_rejected"() { return t("activity.verbs.rejectedTheRequest"); },
+  get "issue.thread_interaction_answered"() { return t("activity.verbs.answeredTheRequest"); },
+  get "issue.thread_interaction_withdrawn"() { return t("activity.verbs.withdrewTheRequest"); },
+  get "issue.thread_interaction_cancelled"() { return t("activity.verbs.cancelledTheRequest"); },
+  get "issue.thread_interaction_skipped"() { return t("activity.verbs.skippedTheRequest"); },
+  get "issue.thread_interaction_dismissed"() { return t("activity.verbs.deferredTheRequest"); },
+  get "issue.thread_interaction_expired"() { return t("activity.verbs.expiredTheRequest"); },
+  get "issue.thread_interaction_item_verdicts_submitted"() { return t("activity.verbs.submittedVerdictsOnTheRequest"); },
+  get "issue.stalled_review_decided"() { return t("activity.verbs.recordedAReviewVerdict"); },
 };
 
 /**
@@ -214,9 +215,9 @@ const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
  * Mirrors `StalledReviewDecisionAction` in shared.
  */
 const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
-  approve: "approved the review",
-  request_changes: "requested changes on the review",
-  send_back: "sent the review back to work",
+  get approve() { return t("activity.verbs.approvedTheReview"); },
+  get request_changes() { return t("activity.verbs.requestedChangesOnTheReview"); },
+  get send_back() { return t("activity.verbs.sentTheReviewBackToWork"); },
 };
 
 /**
@@ -227,17 +228,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
  * is also the fallback for an event that carries no kind.
  */
 const INTERACTION_ACCEPTED_LABELS: Record<string, string> = {
-  request_confirmation: "approved the request",
-  request_checkbox_confirmation: "approved the request",
-  suggest_tasks: "accepted the task suggestions",
-  ask_user_questions: "accepted the answers",
+  get request_confirmation() { return t("activity.verbs.approvedTheRequest"); },
+  get request_checkbox_confirmation() { return t("activity.verbs.approvedTheRequest"); },
+  get suggest_tasks() { return t("activity.verbs.acceptedTheTaskSuggestions"); },
+  get ask_user_questions() { return t("activity.verbs.acceptedTheAnswers"); },
 };
 
 const INTERACTION_REJECTED_LABELS: Record<string, string> = {
-  request_confirmation: "rejected the request",
-  request_checkbox_confirmation: "rejected the request",
-  suggest_tasks: "declined the task suggestions",
-  ask_user_questions: "declined the questions",
+  get request_confirmation() { return t("activity.verbs.rejectedTheRequest"); },
+  get request_checkbox_confirmation() { return t("activity.verbs.rejectedTheRequest"); },
+  get suggest_tasks() { return t("activity.verbs.declinedTheTaskSuggestions"); },
+  get ask_user_questions() { return t("activity.verbs.declinedTheQuestions"); },
 };
 
 /**
@@ -261,8 +262,8 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function humanizeValue(value: unknown): string {
-  if (typeof value !== "string") return String(value ?? "none");
-  return value.replace(/_/g, " ");
+  if (typeof value !== "string") return value == null ? t("activity.values.none") : String(value);
+  return t(`activity.values.${value}`, { defaultValue: value.replace(/_/g, " ") });
 }
 
 function isActivityParticipant(value: unknown): value is ActivityParticipant {
@@ -288,17 +289,17 @@ function readIssueReferences(details: ActivityDetails, key: string): ActivityIss
 }
 
 function formatUserLabel(userId: string | null | undefined, options: ActivityFormatOptions = {}): string {
-  if (!userId || userId === "local-board") return "Board";
-  if (options.currentUserId && userId === options.currentUserId) return "You";
+  if (!userId || userId === "local-board") return t("activity.verbs.board");
+  if (options.currentUserId && userId === options.currentUserId) return t("activity.verbs.you");
   const profile = options.userProfileMap?.get(userId);
   if (profile) return profile.label;
-  return `user ${userId.slice(0, 5)}`;
+  return t("activity.dynamic.user", { id: userId.slice(0, 5) });
 }
 
 function formatParticipantLabel(participant: ActivityParticipant, options: ActivityFormatOptions): string {
   if (participant.type === "agent") {
     const agentId = participant.agentId ?? "";
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? t("activity.dynamic.agent");
   }
   return formatUserLabel(participant.userId, options);
 }
@@ -307,7 +308,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
   if (reference.identifier) return reference.identifier;
   if (reference.title) return reference.title;
   if (reference.id) return reference.id.slice(0, 8);
-  return "task";
+  return t("activity.dynamic.task");
 }
 
 function formatChangedEntityLabel(
@@ -338,13 +339,13 @@ function formatAcceptedPlanDecompositionDetail(details: ActivityDetails): string
   const newlyCreated = readStringArrayLength(details.newlyCreatedChildIssueIds);
   const reused = Math.max(0, totalChildren - newlyCreated);
   const parts: string[] = [];
-  if (newlyCreated > 0) parts.push(`created ${newlyCreated} new`);
-  if (reused > 0) parts.push(`reused ${reused} existing`);
-  if (parts.length === 0 && requested !== null) parts.push(`${requested} requested`);
+  if (newlyCreated > 0) parts.push(t("activity.dynamic.createdNew", { count: newlyCreated }));
+  if (reused > 0) parts.push(t("activity.dynamic.reusedExisting", { count: reused }));
+  if (parts.length === 0 && requested !== null) parts.push(t("activity.dynamic.requestedCount", { count: requested }));
   const summary = parts.length > 0 ? parts.join(", ") : null;
-  if (status === "completed" && summary) return `decomposition completed (${summary})`;
-  if (status === "completed") return "decomposition completed";
-  if (status === "in_flight" && summary) return `decomposition in flight (${summary})`;
+  if (status === "completed" && summary) return t("activity.dynamic.decompositionSummary", { summary });
+  if (status === "completed") return t("activity.verbs.decompositionCompleted");
+  if (status === "in_flight" && summary) return t("activity.dynamic.decompositionFlight", { summary });
   return summary;
 }
 
@@ -355,14 +356,14 @@ function formatIssueUpdatedVerb(details: ActivityDetails): string | null {
     const from = previous.status;
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     return from
-      ? `changed status from ${humanizeValue(from)} to ${to} on`
-      : `changed status to ${to} on`;
+      ? t("activity.dynamic.statusFromOn", { from: humanizeValue(from), to })
+      : t("activity.dynamic.statusToOn", { to });
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     return from
-      ? `changed priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)} on`
-      : `changed priority to ${humanizeValue(details.priority)} on`;
+      ? t("activity.dynamic.priorityFromOn", { from: humanizeValue(from), to: humanizeValue(details.priority) })
+      : t("activity.dynamic.priorityToOn", { to: humanizeValue(details.priority) });
   }
   return null;
 }
@@ -372,7 +373,7 @@ function formatAssigneeName(details: ActivityDetails, options: ActivityFormatOpt
   const agentId = details.assigneeAgentId;
   const userId = details.assigneeUserId;
   if (typeof agentId === "string" && agentId) {
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? t("activity.dynamic.agent");
   }
   if (typeof userId === "string" && userId) {
     return formatUserLabel(userId, options);
@@ -390,29 +391,29 @@ function formatIssueUpdatedAction(details: ActivityDetails, options: ActivityFor
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     parts.push(
       from
-        ? `changed the status from ${humanizeValue(from)} to ${to}`
-        : `changed the status to ${to}`,
+        ? t("activity.dynamic.statusFrom", { from: humanizeValue(from), to })
+        : t("activity.dynamic.statusTo", { to }),
     );
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     parts.push(
       from
-        ? `changed the priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)}`
-        : `changed the priority to ${humanizeValue(details.priority)}`,
+        ? t("activity.dynamic.priorityFrom", { from: humanizeValue(from), to: humanizeValue(details.priority) })
+        : t("activity.dynamic.priorityTo", { to: humanizeValue(details.priority) }),
     );
   }
   if (details.assigneeAgentId !== undefined || details.assigneeUserId !== undefined) {
     const assigneeName = formatAssigneeName(details, options);
-    parts.push(assigneeName ? `made ${assigneeName} responsible for the task` : "cleared the responsible");
+    parts.push(assigneeName ? t("activity.dynamic.assignee", { name: assigneeName }) : t("activity.verbs.clearedTheResponsible"));
   }
   if (details.reviewPolicy !== undefined) {
     // `null` is the default ("anyone can approve"), so it must not read as
     // "changed the review policy to none" (PAP-16506).
-    parts.push(`changed who can approve to ${formatReviewPolicyValue(details.reviewPolicy)}`);
+    parts.push(t("activity.dynamic.reviewPolicy", { policy: formatReviewPolicyValue(details.reviewPolicy) }));
   }
-  if (details.title !== undefined) parts.push("updated the title");
-  if (details.description !== undefined) parts.push("updated the description");
+  if (details.title !== undefined) parts.push(t("activity.verbs.updatedTheTitle"));
+  if (details.description !== undefined) parts.push(t("activity.verbs.updatedTheDescription"));
 
   return parts.length > 0 ? parts.join(", ") : null;
 }
@@ -430,30 +431,30 @@ function formatStructuredIssueChange(input: {
     const added = readIssueReferences(details, "addedBlockedByIssues").map(formatIssueReferenceLabel);
     const removed = readIssueReferences(details, "removedBlockedByIssues").map(formatIssueReferenceLabel);
     if (added.length > 0 && removed.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      const changed = formatChangedEntityLabel(t("activity.verbs.blocker"), t("activity.verbs.blockers"), added);
+      return input.forIssueDetail ? t("activity.dynamic.added", { item: changed }) : t("activity.dynamic.addedTo", { item: changed });
     }
     if (removed.length > 0 && added.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      const changed = formatChangedEntityLabel(t("activity.verbs.blocker"), t("activity.verbs.blockers"), removed);
+      return input.forIssueDetail ? t("activity.dynamic.removed", { item: changed }) : t("activity.dynamic.removedFrom", { item: changed });
     }
-    return input.forIssueDetail ? "updated blockers" : "updated blockers on";
+    return input.forIssueDetail ? t("activity.verbs.updatedBlockers") : t("activity.verbs.updatedBlockersOn");
   }
 
   if (input.action === "issue.reviewers_updated" || input.action === "issue.approvers_updated") {
     const added = readParticipants(details, "addedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
     const removed = readParticipants(details, "removedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
-    const singular = input.action === "issue.reviewers_updated" ? "reviewer" : "approver";
-    const plural = input.action === "issue.reviewers_updated" ? "reviewers" : "approvers";
+    const singular = input.action === "issue.reviewers_updated" ? t("activity.verbs.reviewer") : t("activity.verbs.approver");
+    const plural = input.action === "issue.reviewers_updated" ? t("activity.verbs.reviewers") : t("activity.verbs.approvers");
     if (added.length > 0 && removed.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      return input.forIssueDetail ? t("activity.dynamic.added", { item: changed }) : t("activity.dynamic.addedTo", { item: changed });
     }
     if (removed.length > 0 && added.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      return input.forIssueDetail ? t("activity.dynamic.removed", { item: changed }) : t("activity.dynamic.removedFrom", { item: changed });
     }
-    return input.forIssueDetail ? `updated ${plural}` : `updated ${plural} on`;
+    return input.forIssueDetail ? t("activity.dynamic.updated", { items: plural }) : t("activity.dynamic.updatedOn", { items: plural });
   }
 
   return null;
@@ -469,16 +470,16 @@ export function formatActivityVerb(
       ? details.tool
       : typeof details?.upstreamToolName === "string"
         ? details.upstreamToolName
-        : "an app action";
+        : t("activity.verbs.anAppAction");
     const tool = rawTool.replace(/[._-]+/g, " ");
     const isTest = details?.source === "test";
-    if (action === "tool_gateway.call_completed") return `${isTest ? "tested" : "used"} ${tool} on`;
-    if (action === "tool_gateway.call_allowed") return `${isTest ? "started a test of" : "was allowed to use"} ${tool} on`;
-    if (action === "tool_gateway.call_denied") return `was blocked from using ${tool} on`;
-    if (action === "tool_gateway.approval_requested") return `asked to use ${tool} on`;
-    if (action === "tool_gateway.session_created") return "opened an app session for";
-    if (action === "tool_gateway.session_rejected") return "was blocked from opening an app session for";
-    if (action === "tool_gateway.discovery") return "discovered app actions for";
+    if (action === "tool_gateway.call_completed") return t("activity.dynamic.toolCompleted", { verb: isTest ? t("activity.verbs.tested") : t("activity.verbs.used"), tool });
+    if (action === "tool_gateway.call_allowed") return t("activity.dynamic.toolAllowed", { verb: isTest ? t("activity.verbs.startedATestOf") : t("activity.verbs.wasAllowedToUse"), tool });
+    if (action === "tool_gateway.call_denied") return t("activity.dynamic.toolBlocked", { tool });
+    if (action === "tool_gateway.approval_requested") return t("activity.dynamic.toolAsked", { tool });
+    if (action === "tool_gateway.session_created") return t("activity.verbs.openedAnAppSessionFor");
+    if (action === "tool_gateway.session_rejected") return t("activity.verbs.wasBlockedFromOpeningAnAppSessionFor");
+    if (action === "tool_gateway.discovery") return t("activity.verbs.discoveredAppActionsFor");
   }
 
   if (action === "issue.updated") {
@@ -489,11 +490,11 @@ export function formatActivityVerb(
   if (action === "issue.stalled_review_decided") {
     const decision = typeof details?.action === "string" ? details.action : null;
     const label = decision ? STALLED_REVIEW_DECISION_LABELS[decision] : null;
-    if (label) return `${label} on`;
+    if (label) return t("activity.dynamic.outcomeOn", { label });
   }
 
   const outcomeLabel = formatInteractionOutcomeLabel(action, details);
-  if (outcomeLabel) return `${outcomeLabel} on`;
+  if (outcomeLabel) return t("activity.dynamic.outcomeOn", { label: outcomeLabel });
 
   const structuredChange = formatStructuredIssueChange({
     action,
@@ -543,7 +544,7 @@ export function formatIssueActivityAction(
       ? details.serviceName.trim()
       : null;
     const base = ISSUE_ACTIVITY_LABELS[action] ?? action.replace(/[._]/g, " ");
-    return serviceName ? `${base} for ${serviceName}` : base;
+    return serviceName ? t("activity.dynamic.monitorService", { action: base, service: serviceName }) : base;
   }
 
   if (
@@ -556,7 +557,7 @@ export function formatIssueActivityAction(
     ) &&
     details
   ) {
-    const key = typeof details.key === "string" ? details.key : "document";
+    const key = typeof details.key === "string" ? details.key : t("activity.dynamic.document");
     const title = typeof details.title === "string" && details.title ? ` (${details.title})` : "";
     return `${ISSUE_ACTIVITY_LABELS[action] ?? action} ${key}${title}`;
   }

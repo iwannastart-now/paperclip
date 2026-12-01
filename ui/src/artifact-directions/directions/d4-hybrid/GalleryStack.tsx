@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useId } from "react";
 import type { LabGroup } from "../../kit";
 import { GalleryTile } from "./GalleryTile";
@@ -22,11 +23,12 @@ import { countReview } from "./panel-model";
  */
 
 function Caption({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   return (
     <div data-stack-caption className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 px-1">
       <KindTally artifacts={group.artifacts} named />
       <ReviewTally count={countReview(group.artifacts)} />
-      <MetaLine wrap parts={[artifactCount(group.count), `Updated ${group.updatedLabel}`]} className="ml-auto" />
+      <MetaLine wrap parts={[artifactCount(group.count), t("artifactLab.dynamic.updatedValue0", { value0: group.updatedLabel })]} className="ml-auto" />
     </div>
   );
 }
@@ -51,9 +53,10 @@ function Section({ section }: { section: StackSection }) {
 }
 
 export function GalleryStack({ group }: { group: LabGroup }) {
+  const { t } = useTranslation();
   if (group.artifacts.length === 0) {
     // The shipped empty state's copy.
-    return <p className="py-16 text-center text-sm font-medium text-foreground">No artifacts in this stack match the current filters.</p>;
+    return <p className="py-16 text-center text-sm font-medium text-foreground">{t("artifactLab.noArtifactsInThisStackMatchTheCurrentFilters")}</p>;
   }
   return (
     <div data-surface="gallery-stack" className="flex flex-col gap-6">

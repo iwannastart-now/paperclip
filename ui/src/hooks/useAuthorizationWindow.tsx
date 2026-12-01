@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import type { ToolOAuthStartResult } from "@paperclipai/shared";
 import { prepareOAuthNavigation, savePendingCloudHandoff } from "@/lib/oauthHandoff";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 /** Reserve during the click, before any request, and keep the connector page open. */
 export function useAuthorizationWindow() {
+  useTranslation();
   const popup = useRef<Window | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const reserve = useCallback(() => {
@@ -27,7 +29,7 @@ export function useAuthorizationWindow() {
       const target = await prepareOAuthNavigation(request);
       const destination = popup.current;
       if (target.kind === "reauthentication" && request.handoff) {
-        if (!destination || destination.closed) throw new Error("Allow a sign-in window and try again to refresh your account.");
+        if (!destination || destination.closed) throw new Error(t("remainingUi.allowASignInWindowAndTryAgainToRefreshYourAccount"));
         savePendingCloudHandoff(request.handoff.session, destination.sessionStorage);
       }
       // Reauthentication requires the session already stored in this window.
@@ -38,9 +40,9 @@ export function useAuthorizationWindow() {
       }
       return target;
     } catch (error) { cancel(); throw error; }
-  }, [cancel]);
+  }, [cancel, t]);
   const fallback = fallbackUrl ? <Button variant="outline" asChild>
-    <a href={fallbackUrl} target="_blank" rel="noopener noreferrer">Open sign-in in a new tab</a>
+    <a href={fallbackUrl} target="_blank" rel="noopener noreferrer">{t("apps.setupFlow.openSignInInANewTab")}</a>
   </Button> : null;
   return { reserve, open, cancel, fallback, windowRef: popup };
 }

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { ToolProfileStatus, ToolProfileSummary, ToolProfileWithDetails } from "@paperclipai/shared";
 
 /**
@@ -8,15 +9,15 @@ import type { ToolProfileStatus, ToolProfileSummary, ToolProfileWithDetails } fr
  */
 
 function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
+  return t(`tools.count.${one}`, { count: n, defaultValue: `${n} ${n === 1 ? one : many}` });
 }
 
 /** "9 tools · 3 apps" / "All tools" / "All except 2 tools". */
 export function allowsLabel(summary: ToolProfileSummary): string {
   if (summary.accessMode === "all_except") {
     return summary.excludedToolCount === 0
-      ? "All tools"
-      : `All except ${plural(summary.excludedToolCount, "tool")}`;
+      ? t("tools.allTools")
+      : t("tools.allExceptTools", { tools: plural(summary.excludedToolCount, "tool") });
   }
   const parts = [plural(summary.allowedToolCount, "tool")];
   if (summary.allowedApplicationCount > 0) {
@@ -33,21 +34,21 @@ export interface AssignedLabel {
 
 /** "Organization default" / "2 agents" / "Not assigned yet". */
 export function assignedLabel(summary: ToolProfileSummary): AssignedLabel {
-  if (summary.isCompanyDefault) return { text: "Organization default", unassigned: false };
+  if (summary.isCompanyDefault) return { text: t("tools.organizationDefault"), unassigned: false };
   if (summary.appliesToAgentCount > 0) {
     return { text: plural(summary.appliesToAgentCount, "agent"), unassigned: false };
   }
   if (summary.assignmentCount > 0) {
     return { text: plural(summary.assignmentCount, "assignment"), unassigned: false };
   }
-  return { text: "Not assigned yet", unassigned: true };
+  return { text: t("tools.notAssignedYet"), unassigned: true };
 }
 
 export const STATUS_LABEL: Record<ToolProfileStatus, string> = {
-  draft: "Draft",
-  active: "Active",
-  disabled: "Off",
-  archived: "Archived",
+  get draft() { return t("tools.draft"); },
+  get active() { return t("tools.active"); },
+  get disabled() { return t("tools.off"); },
+  get archived() { return t("tools.archived"); },
 };
 
 export function isDraft(profile: Pick<ToolProfileWithDetails, "status">): boolean {

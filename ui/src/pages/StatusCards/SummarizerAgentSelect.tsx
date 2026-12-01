@@ -62,7 +62,7 @@ export function SummarizerAgentSelect({
       options={agentOptions}
       placeholder={t("agents.summarizer.summarizerDefault")}
       noneLabel={t("agents.summarizer.summarizerDefault")}
-      searchPlaceholder="Search agents..."
+      searchPlaceholder={t("issues.properties.searchAgents")}
       emptyMessage={t("agents.summarizer.noAgentsFound")}
       onChange={(next) => onChange(next.startsWith("agent:") ? next.slice("agent:".length) : "")}
       className="h-8 text-sm"

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import type { LabArtifact, LabGroup } from "../../kit";
 import type { SolidAction } from "./actions";
@@ -89,19 +90,19 @@ export interface GalleryActions {
 export function galleryActions(a: LabArtifact): GalleryActions {
   const primary: SolidAction = {
     id: "document",
-    label: `Open in ${a.taskIdentifier}`,
+    label: t("artifactLab.dynamic.openInValue0", { value0: a.taskIdentifier }),
     icon: ArrowRight,
     href: isTaskDocument(a) ? `#document-${slug(a)}` : `#work-product-${a.id}`,
   };
   if (isTaskDocument(a)) return { primary, secondary: [] };
   if (a.kind === "link") {
-    return { primary, secondary: [{ id: "preview", label: "Open link in new tab", icon: ExternalLink, href: a.url ?? "#", external: true }] };
+    return { primary, secondary: [{ id: "preview", label: t("artifactLab.copy.openLinkInNewTab"), icon: ExternalLink, href: a.url ?? "#", external: true }] };
   }
   return {
     primary,
     secondary: [
-      { id: "preview", label: "Open file in new tab", icon: ExternalLink, href: `#file-${a.id}`, external: true },
-      { id: "download", label: "Download file", icon: Download, href: `#download-${a.id}` },
+      { id: "preview", label: t("artifactLab.copy.openFileInNewTab"), icon: ExternalLink, href: `#file-${a.id}`, external: true },
+      { id: "download", label: t("artifactLab.copy.downloadFile"), icon: Download, href: `#download-${a.id}` },
     ],
   };
 }

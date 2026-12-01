@@ -66,7 +66,7 @@ export function NewProjectForm({ companyId, onClose }: { companyId: string; onCl
         {create.status === "error" && <p role="alert" className="px-5 pt-3 text-sm text-destructive">{describeError(create.error).body}</p>}
         <div className="flex shrink-0 justify-end gap-2 px-5 py-5">
           <Button type="button" variant="ghost" disabled={create.isPending} onClick={onClose}>{t("projects.new.cancel")}</Button>
-          <Button type="submit" disabled={!name.trim() || create.isPending}>{create.isPending ? "Creating…" : t("projects.new.createProject")}</Button>
+          <Button type="submit" disabled={!name.trim() || create.isPending}>{create.isPending ? t("apps.gateways.creating") : t("projects.new.createProject")}</Button>
         </div>
       </form>}
     </DialogContent>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -136,7 +137,7 @@ export function useBrowserViewport({
                 desiredMode = stateRef.current.preset;
                 pending = null;
                 setError(
-                  "Browser size could not be changed. Choose a size in Browser options to try again.",
+                  t("remainingUi.browserSizeCouldNotBeChangedChooseASizeInBrowserOptionsToTryAgain"),
                 );
               }
             } finally {
@@ -244,7 +245,7 @@ export function useBrowserViewport({
       setResizing(false);
       release();
     };
-  }, [issueId, browserId, enabled, active, frameRef, viewerId]);
+  }, [issueId, browserId, enabled, active, frameRef, viewerId, t]);
 
   return {
     state,

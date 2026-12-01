@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { fileKindForName } from "@/components/task-chat/task-chat-attachments";
 import type { LabArtifact } from "../../kit";
 
@@ -54,17 +55,17 @@ export function pathOf(url: string | undefined): string {
 
 /** "Document", "Image", "PDF", "Markdown", "Slides", "Sheet", "ZIP", "HTML", "File", "Link". */
 export function kindLabel(a: LabArtifact): string {
-  if (isTaskDocument(a)) return "Document";
+  if (isTaskDocument(a)) return t("artifactLab.copy.document");
   switch (a.kind) {
     case "image":
-      return "Image";
+      return t("artifactLab.copy.image");
     case "video":
-      return "Video";
+      return t("artifactLab.copy.video");
     case "link":
-      return "Link";
+      return t("artifactLab.copy.link");
     case "slides":
       // The product's mapper has no entry for .pptx and says "File"; the object is a slide, so the word is too.
-      return "Slides";
+      return t("finalCopy.slides");
     default:
       return fileKindForName(a.filename ?? "").label;
   }
@@ -120,36 +121,36 @@ export const taskHref = anchor;
  */
 export function galleryActions(a: LabArtifact): ArtifactAction[] {
   if (isTaskDocument(a)) return [];
-  if (a.kind === "link") return [{ label: "Open link in new tab", icon: "external", href: anchor(a) }];
+  if (a.kind === "link") return [{ label: t("artifactLab.copy.openLinkInNewTab"), icon: "external", href: anchor(a) }];
   return [
-    { label: "Open file in new tab", icon: "external", href: anchor(a) },
-    { label: "Download file", icon: "download", href: anchor(a) },
+    { label: t("artifactLab.copy.openFileInNewTab"), icon: "external", href: anchor(a) },
+    { label: t("artifactLab.copy.downloadFile"), icon: "download", href: anchor(a) },
   ];
 }
 
 /** THREAD — the one thing to do with it (RichWorkProductCard.tsx:148-191). */
 export function primaryAction(a: LabArtifact): ArtifactAction {
-  if (isTaskDocument(a)) return { label: "Open document", icon: "open", href: anchor(a) };
-  if (a.kind === "image" || a.kind === "video") return { label: "Open gallery", icon: "gallery" };
-  if (a.kind === "link") return { label: "Open preview", icon: "external", href: anchor(a) };
-  if (isTextLike(a)) return { label: "Open in tab", icon: "open", href: anchor(a) };
-  return { label: "Download", icon: "download", href: anchor(a) };
+  if (isTaskDocument(a)) return { label: t("artifactLab.copy.openDocument"), icon: "open", href: anchor(a) };
+  if (a.kind === "image" || a.kind === "video") return { label: t("artifactLab.copy.openGallery"), icon: "gallery" };
+  if (a.kind === "link") return { label: t("artifactLab.copy.openPreview"), icon: "external", href: anchor(a) };
+  if (isTextLike(a)) return { label: t("artifactLab.copy.openInTab"), icon: "open", href: anchor(a) };
+  return { label: t("artifactLab.download"), icon: "download", href: anchor(a) };
 }
 
 /** THREAD — text-like files open in the side panel and keep Download as its own target. */
 export function secondaryAction(a: LabArtifact): ArtifactAction | null {
-  return isTextLike(a) ? { label: "Download", icon: "download", href: anchor(a) } : null;
+  return isTextLike(a) ? { label: t("artifactLab.download"), icon: "download", href: anchor(a) } : null;
 }
 
 /** PANEL — the wording of the pane's buttons (RichArtifactCards.tsx). */
 export function panelActions(a: LabArtifact): ArtifactAction[] {
-  if (a.kind === "document") return [{ label: "Read document", icon: "open", href: anchor(a) }];
-  if (a.kind === "image") return [{ label: "View image", icon: "gallery" }];
-  if (a.kind === "video") return [{ label: "Open video", icon: "gallery" }];
-  if (a.kind === "link") return [{ label: "Open link", icon: "external", href: anchor(a) }];
+  if (a.kind === "document") return [{ label: t("artifactLab.copy.readDocument"), icon: "open", href: anchor(a) }];
+  if (a.kind === "image") return [{ label: t("artifactLab.copy.viewImage"), icon: "gallery" }];
+  if (a.kind === "video") return [{ label: t("artifactLab.copy.openVideo"), icon: "gallery" }];
+  if (a.kind === "link") return [{ label: t("artifactLab.copy.openLink"), icon: "external", href: anchor(a) }];
   return [
-    { label: "Open file", icon: "external", href: anchor(a) },
-    { label: "Download file", icon: "download", href: anchor(a) },
+    { label: t("artifactLab.copy.openFile"), icon: "external", href: anchor(a) },
+    { label: t("artifactLab.copy.downloadFile"), icon: "download", href: anchor(a) },
   ];
 }
 
@@ -159,9 +160,9 @@ export function panelActions(a: LabArtifact): ArtifactAction[] {
  */
 export function panelIconActions(a: LabArtifact): ArtifactAction[] {
   if (isTaskDocument(a) || !isTextLike(a)) return [];
-  const inTab: ArtifactAction = { label: "Open in tab", icon: "open", href: anchor(a) };
+  const inTab: ArtifactAction = { label: t("artifactLab.copy.openInTab"), icon: "open", href: anchor(a) };
   if (a.kind !== "document") return [inTab];
-  return [inTab, { label: "Open raw", icon: "external", href: anchor(a) }, { label: "Download", icon: "download", href: anchor(a) }];
+  return [inTab, { label: t("artifactLab.copy.openRaw"), icon: "external", href: anchor(a) }, { label: t("artifactLab.download"), icon: "download", href: anchor(a) }];
 }
 
 /**
@@ -188,7 +189,7 @@ export const RING_ON = {
   desk: "focus-visible:ring-offset-(--tac-desk)",
 } as const;
 
-export const REVIEW_LABEL = { needs_review: "Review", changes_requested: "Changes requested" } as const;
+export const REVIEW_LABEL = { get needs_review() { return t("artifactLab.review"); }, get changes_requested() { return t("artifactLab.copy.changesRequested"); } } as const;
 export const REVIEW_VAR = {
   needs_review: "var(--status-task-in_review)",
   changes_requested: "var(--status-task-blocked)",

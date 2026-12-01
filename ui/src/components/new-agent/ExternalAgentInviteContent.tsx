@@ -175,7 +175,7 @@ export function ExternalAgentInviteContent({
     : connection.problem === "offline" ? t("agents.external.updatesPaused")
     : connection.problem === "event_timeout" ? t("agents.external.needsAttentiond6f57")
     : connection.phase === "finishing" ? t("agents.external.finishingSetup")
-    : connection.phase === "connected" ? "Connecting…" : t("agents.external.confirmingConnection");
+    : connection.phase === "connected" ? t("aiConnections.connecting") : t("agents.external.confirmingConnection");
   return <>
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">

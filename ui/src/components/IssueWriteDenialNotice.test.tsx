@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ISSUE_WRITE_DENIAL_CODES } from "@paperclipai/shared";
+import { i18n } from "@/i18n";
 import { IssueWriteDenialNotice } from "./IssueWriteDenialNotice";
 import { issueWriteDenialForActivity } from "../lib/issue-write-denial-activity";
 
@@ -100,4 +101,26 @@ describe("issueWriteDenialForActivity", () => {
     expect(bad?.context.issueIdentifier).toBeNull();
     expect(bad?.context.cap).toBeNull();
   });
+});
+
+
+it("localizes every denial while retaining actor names, limits and attempt counts", async () => {
+  const previous = i18n.language;
+  try {
+    await i18n.changeLanguage("id");
+    for (const code of ISSUE_WRITE_DENIAL_CODES) {
+      const html = renderToStaticMarkup(<IssueWriteDenialNotice code={code} context={{ actorLabel: "Fable", assigneeLabel: "CodexCoder", issueIdentifier: "TASK-482", responsibleUserName: "Ada", cap: 20, count: 21 }} />);
+      expect(html, code).toContain(`data-denial-code="${code}"`);
+      expect(html, code).not.toContain("denialCopy.");
+      expect(html, code).not.toContain("{{");
+      expect(html, code).toContain("Yang dapat bertindak:");
+    }
+    const cap = renderToStaticMarkup(<IssueWriteDenialNotice code="cross_issue_influence_cap_exceeded" context={{ actorLabel: "Fable", cap: 20, count: 21 }} />);
+    expect(cap).toContain("Fable");
+    expect(cap).toContain("20");
+    expect(cap).toContain("percobaan ke-21");
+    expect(cap).not.toContain("this agent");
+  } finally {
+    await i18n.changeLanguage(previous);
+  }
 });

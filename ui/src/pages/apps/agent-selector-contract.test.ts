@@ -17,7 +17,15 @@ describe("Apps agent selector contract", () => {
     expect(appConnect).toContain("<ConnectionSetupFlow");
     expect(connectionSetupFlow).toContain("<AgentMultiSelect");
     expect(permissions).toContain("<AgentMultiSelect");
-    expect(tester).toContain('placeholder="Search agents…"');
+    const placeholderKeys = [...tester.matchAll(/placeholder=\{t\("([^"]+)"\)\}/g)].map((match) => match[1]);
+    const english = JSON.parse(source("../../i18n/locales/en.json"));
+    const indonesian = JSON.parse(source("../../i18n/locales/id.json"));
+    const translatedPlaceholders = (messages: Record<string, unknown>) => placeholderKeys.map((key) =>
+      key.split(".").reduce<unknown>((value, part) =>
+        value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, messages),
+    );
+    expect(translatedPlaceholders(english)).toContain("Search agents…");
+    expect(translatedPlaceholders(indonesian)).toContain("Cari agen…");
 
     expect(profiles.match(/<AgentSelect/g)).toHaveLength(2);
     expect(profiles).not.toContain("<Select value={agentId}");

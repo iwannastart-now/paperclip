@@ -1,3 +1,5 @@
+import { Translation } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import {
   Component,
   createContext,
@@ -423,7 +425,7 @@ class LauncherErrorBoundary extends Component<LauncherErrorBoundaryProps, Launch
     if (this.state.hasError) {
       return (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-          {this.props.launcher.pluginDisplayName}: failed to render
+          <Translation>{(t) => t("plugins.runtime.renderFailed", { plugin: this.props.launcher.pluginDisplayName })}</Translation>
         </div>
       );
     }
@@ -438,6 +440,7 @@ function LauncherRenderContent({
   instance: LauncherInstance;
   renderEnvironment: PluginRenderEnvironmentContext;
 }) {
+  const { t } = useTranslation();
   const component = instance.component;
   const { data: session } = useQuery({
     queryKey: queryKeys.auth.session,
@@ -462,7 +465,7 @@ function LauncherRenderContent({
 
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-        {instance.launcher.pluginDisplayName}: could not resolve launcher target "{instance.launcher.action.target}".
+        {t("plugins.runtime.targetUnavailable", { plugin: instance.launcher.pluginDisplayName, target: instance.launcher.action.target })}
       </div>
     );
   }
@@ -502,6 +505,7 @@ function LauncherModalShell({
   requestBounds: (key: string, request: PluginModalBoundsRequest) => Promise<void>;
   closeLauncher: (key: string, event: PluginRenderCloseEvent) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
 
@@ -602,7 +606,7 @@ function LauncherModalShell({
             className="ml-auto"
             onClick={() => void closeLauncher(instance.key, { reason: "programmatic" })}
           >
-            Close
+            {t("plugins.runtime.close")}
           </Button>
         </div>
         <div

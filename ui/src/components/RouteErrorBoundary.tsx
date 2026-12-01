@@ -1,3 +1,4 @@
+import { Trans } from "react-i18next";
 import { describeError } from "@/api/errors";
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@/lib/router";
@@ -82,9 +83,9 @@ class RouteErrorBoundaryInner extends Component<RouteErrorBoundaryInnerProps, Ro
     return (
       <div className="mx-auto max-w-2xl space-y-4 px-4 py-10">
         <div>
-          <h1 className="text-lg font-semibold">This page hit an error</h1>
+          <h1 className="text-lg font-semibold"><Trans i18nKey="errorBoundary.thisPageHitAnError" /></h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Something went wrong while rendering this page. You can go back and try again, or reload.
+            <Trans i18nKey="errorBoundary.somethingWentWrongWhileRenderingThisPageYouCanGoBackAndTryAgainOrReload" />
           </p>
         </div>
         <pre className="overflow-auto rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive whitespace-pre-wrap">
@@ -92,10 +93,10 @@ class RouteErrorBoundaryInner extends Component<RouteErrorBoundaryInnerProps, Ro
         </pre>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={this.props.onReset}>
-            Go back
+            <Trans i18nKey="errorBoundary.goBack" />
           </Button>
           <Button size="sm" onClick={() => window.location.reload()}>
-            Reload page
+            <Trans i18nKey="errorBoundary.reloadPage" />
           </Button>
         </div>
       </div>

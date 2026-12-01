@@ -929,7 +929,7 @@ export function AgentDetail() {
         <AgentActionButtons
           agent={currentAgent}
           companyId={resolvedCompanyId}
-          assignLabel="New task"
+          assignLabel={t("keyboardShortcuts.newTask")}
           size="default"
           showAssignIcon={false}
           showChat
@@ -938,7 +938,7 @@ export function AgentDetail() {
           menuItems={[{ label: t("agents.detail.agentHistory"), icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
           actionsDisabled={agentAction.isPending || (activeView === "advanced" && configSaving)}
           workActionsDisabled={hasInvalidOrgChain}
-          workActionsDisabledReason="Repair this agent's reporting chain before assigning tasks or starting runs"
+          workActionsDisabledReason={t("remainingAttributes.repairThisAgentSReportingChainBeforeAssigningTasksOrStartingRuns")}
           hasPendingNavigationChanges={configDirty}
           onBeforeNavigate={prepareAgentNavigation}
           onActionError={setActionError}
@@ -1221,7 +1221,7 @@ export function AgentDetail() {
         </p>
         <div className="flex gap-2">
           <Button variant="ghost" disabled={!configDirty || configSaving} onClick={() => cancelConfigActionRef.current?.()}>{t("agents.detail.discard")}</Button>
-          <Button disabled={!configDirty || configSaving} onClick={() => {Promise.resolve(saveConfigActionRef.current?.()).catch(() => {});}}>{configSaving ? "Saving…" : t("agents.detail.saveChanges")}</Button>
+          <Button disabled={!configDirty || configSaving} onClick={() => {Promise.resolve(saveConfigActionRef.current?.()).catch(() => {});}}>{configSaving ? t("agents.advanced.saving") : t("agents.detail.saveChanges")}</Button>
         </div>
       </footer>}
 
@@ -2815,7 +2815,7 @@ function RunListItem({ run, isSelected, agentId }: { run: HeartbeatRun; isSelect
       {(metrics.usageUnavailable || (metrics.totalTokens ?? 0) > 0 || (metrics.cost ?? 0) > 0) && (
         <div className="flex items-center gap-2 pl-5.5 text-(length:--text-micro) text-muted-foreground tabular-nums">
           {metrics.usageUnavailable && <span>{t("agents.detail.usageAndCostUnavailable")}</span>}
-          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} tok</span>}
+          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} {t("costs.quotaCard.tok")}</span>}
           {metrics.cost !== null && metrics.cost > 0 && <span>${metrics.cost.toFixed(3)}</span>}
         </div>
       )}
@@ -3199,7 +3199,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig }
                   disabled={resumeRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {resumeRun.isPending ? "Resuming…" : t("agents.detail.resume")}
+                  {resumeRun.isPending ? t("agents.miscText.resuming") : t("agents.detail.resume")}
                 </Button>
               )}
               {canRetryRun && !canResumeLostRun && (
@@ -3211,7 +3211,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig }
                   disabled={retryRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {retryRun.isPending ? "Retrying…" : t("agents.detail.retry")}
+                  {retryRun.isPending ? t("remainingUi.retrying") : t("agents.detail.retry")}
                 </Button>
               )}
               <Button
@@ -3236,7 +3236,7 @@ function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterConfig }
                   disabled={rerunWithTrace.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {rerunWithTrace.isPending ? "Starting…" : t("agents.detail.reRunWithProviderTrace")}
+                  {rerunWithTrace.isPending ? t("statusCards.tile.starting") : t("agents.detail.reRunWithProviderTrace")}
                 </Button>
               ) : null}
             </div>

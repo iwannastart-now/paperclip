@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { AgentDetail } from "@paperclipai/shared";
 
 const INSTRUCTION_CONFIG_KEYS = [
@@ -39,7 +40,7 @@ function cloneRecord(value: Record<string, unknown> | null | undefined): Record<
 
 export function duplicateAgentName(name: string): string {
   const trimmed = name.trim();
-  return `${trimmed || "Agent"} Copy`;
+  return `${trimmed || t("activity.common.agent")} Copy`;
 }
 
 export function buildDuplicateAgentPayload(

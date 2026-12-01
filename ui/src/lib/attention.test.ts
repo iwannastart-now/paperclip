@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AttentionFeed, AttentionItem, AttentionSourceKind } from "@paperclipai/shared";
 import {
@@ -73,7 +74,8 @@ describe("attention group preference persistence", () => {
 
   it("defaults to None and lists it as the first group option", () => {
     expect(loadAttentionGroupBy()).toBe("none");
-    expect(ATTENTION_GROUP_BY_OPTIONS[0]).toEqual(["none", "None"]);
+    const [value, labelKey] = ATTENTION_GROUP_BY_OPTIONS[0];
+    expect([value, t(labelKey)]).toEqual(["none", "None"]);
   });
 
   it("round-trips explicit grouped choices and treats stale values as None", () => {

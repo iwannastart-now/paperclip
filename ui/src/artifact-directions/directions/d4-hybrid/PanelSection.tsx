@@ -1,3 +1,4 @@
+import { t , useTranslation } from "@/i18n";
 import { useId } from "react";
 import { MetaLine } from "./MetaLine";
 import { PanelCard } from "./PanelCard";
@@ -16,10 +17,11 @@ import type { PanelSection as Section } from "./panel-model";
  * is what tells two same-day runs apart, so it is never cut).
  */
 export function PanelSection({ section }: { section: Section }) {
+  const { t } = useTranslation();
   const count = section.artifacts.length;
   const headingId = useId();
   // A run's start keeps its year (the product prints it); the cards under it drop theirs while it is the current one.
-  const when = section.run ? `Run ${section.run.startedLabel}` : `Latest ${shortDateTime(section.latest.updatedLabel, section.latest.updatedAt)}`;
+  const when = section.run ? `Run ${section.run.startedLabel}` : t("artifactLab.dynamic.latestValue0", { value0: shortDateTime(section.latest.updatedLabel, section.latest.updatedAt) });
   return (
     <section data-section={section.run ? "run" : "documents"} aria-labelledby={headingId} className="flex flex-col gap-2">
       <header className="flex min-w-0 items-start gap-3 px-1">
@@ -27,7 +29,7 @@ export function PanelSection({ section }: { section: Section }) {
           <h3 id={headingId} className="wrap-anywhere text-xs font-medium leading-4 text-foreground">
             {section.title}
           </h3>
-          <MetaLine wrap parts={[when, `${count} ${count === 1 ? "artifact" : "artifacts"}`]} />
+          <MetaLine wrap parts={[when, t("artifactLab.units.artifact", { count })]} />
         </div>
         <ReviewTally count={section.reviewCount} className="mt-2" />
       </header>

@@ -162,7 +162,7 @@ export function SetMyUserSecretDialog({
             {t("settings.mySecretDialog.cancel")}
           </Button>
           <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-            {save.isPending ? "Saving…" : existingSecret ? t("settings.mySecretDialog.updateValue") : t("settings.mySecretDialog.saveValue")}
+            {save.isPending ? t("agents.advanced.saving") : existingSecret ? t("settings.mySecretDialog.updateValue") : t("settings.mySecretDialog.saveValue")}
           </Button>
         </DialogFooter>
       </DialogContent>

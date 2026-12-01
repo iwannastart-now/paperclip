@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n";
+import { governancePresentation } from "./governance-presentation";
 import { describe, expect, it } from "vitest";
 import type { TranscriptEntry } from "@/adapters";
 import type { HeartbeatRunEvent } from "@paperclipai/shared";
@@ -3107,5 +3109,27 @@ describe("edit diff review fixes", () => {
     if (card?.kind !== "protocol" || card.surface !== "workspace_change") throw new Error("expected changes");
     expect(card.files.map((file) => file.path)).toEqual(["big.js"]);
     expect(card.files[0]).toMatchObject({ additions: 900, deletions: 40, diffTruncated: true });
+  });
+});
+
+
+describe("localized activity metadata", () => {
+  it("keeps a denied safety review blocked while its display labels are Indonesian", async () => {
+    const language = i18n.language;
+    try {
+      await i18n.changeLanguage("id");
+      const items = transcriptToTaskChatItems([{
+        kind: "provider_activity", ts: TS, family: "safety", eventType: "safety.review.completed", status: "completed", title: "Provider review", summary: "Human refused deletion",
+        payload: { decision: "denied", action: "delete_record", riskLevel: "high", rationale: "Human refused deletion" },
+      }], { runId: "id-review", agentName: "Codex", running: false });
+      const review = items.find(item => item.kind === "protocol" && item.surface === "provider_activity");
+      expect(review).toBeDefined();
+      if (!review || review.kind !== "protocol" || review.surface !== "provider_activity") throw new Error("Expected provider review");
+      expect(review.details).toContainEqual(expect.objectContaining({ label: "Decision", value: "denied" }));
+      expect(governancePresentation(review)).toMatchObject({ tone: "blocked", note: "Human refused deletion" });
+      expect(governancePresentation(review)?.detail).toContain("delete_record");
+    } finally {
+      await i18n.changeLanguage(language);
+    }
   });
 });

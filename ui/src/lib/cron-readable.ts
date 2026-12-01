@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * Tiny best-effort cron → plain-English helper for the routine Triggers section.
  * Not a full cron parser: it covers the common shapes Paperclip schedule triggers
@@ -20,18 +21,19 @@ function describeTime(minute: string, hour: string): string | null {
 }
 
 function describeDayOfWeek(dow: string): string | null {
-  if (dow === "*" || dow === "?") return "every day";
-  if (dow === "1-5") return "every weekday";
-  if (dow === "0,6" || dow === "6,0" || dow === "0,7") return "every weekend";
+  if (dow === "*" || dow === "?") return t("routines.cronReadable.everyDay");
+  if (dow === "1-5") return t("routines.cronReadable.everyWeekday");
+  if (dow === "0,6" || dow === "6,0" || dow === "0,7") return t("routines.cronReadable.everyWeekend");
   const parts = dow.split(",").map((part) => part.trim());
   const names = parts.map((part) => {
     const n = Number(part);
     if (!Number.isInteger(n)) return null;
-    return DOW_NAMES[n % 7];
+    const name = DOW_NAMES[n % 7];
+    return name == null ? name : t("routines.weekdays." + name, { defaultValue: name });
   });
   if (names.some((name) => name === null)) return null;
-  if (names.length === 1) return `every ${names[0]}`;
-  return `every ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  if (names.length === 1) return t("routines.scheduleDetails.everyDayLower", { day: names[0] });
+  return t("routines.scheduleDetails.everyDaysLower", { days: names.slice(0, -1).join(", "), last: names[names.length - 1] });
 }
 
 export function describeCron(expression: string | null | undefined): string | null {
@@ -45,18 +47,18 @@ export function describeCron(expression: string | null | undefined): string | nu
   // Every N minutes
   const everyMinutes = minute.match(/^\*\/(\d+)$/);
   if (everyMinutes && hour === "*" && dom === "*" && month === "*" && dow === "*") {
-    return `Every ${everyMinutes[1]} minutes`;
+    return t("routines.scheduleDetails.everyMinutes", { interval: everyMinutes[1] });
   }
 
   // Every N hours, on the minute
   const everyHours = hour.match(/^\*\/(\d+)$/);
   if (everyHours && /^\d+$/.test(minute) && dom === "*" && month === "*" && dow === "*") {
-    return `Every ${everyHours[1]} hours at :${pad2(Number(minute))}`;
+    return t("routines.scheduleDetails.everyHours", { interval: everyHours[1], minute: pad2(Number(minute)) });
   }
 
   // Hourly
   if (/^\d+$/.test(minute) && hour === "*" && dom === "*" && month === "*" && dow === "*") {
-    return `Every hour at :${pad2(Number(minute))}`;
+    return t("routines.scheduleDetails.hourly", { minute: pad2(Number(minute)) });
   }
 
   // Daily / weekly at a fixed time
@@ -64,14 +66,14 @@ export function describeCron(expression: string | null | undefined): string | nu
     const time = describeTime(minute, hour);
     if (!time) return null;
     if (dom === "*" && (dow === "*" || dow === "?")) {
-      return `Every day at ${time}`;
+      return t("routines.scheduleDetails.daily", { time });
     }
     if (dom === "*") {
       const dowText = describeDayOfWeek(dow);
-      if (dowText) return `${dowText[0].toUpperCase()}${dowText.slice(1)} at ${time}`;
+      if (dowText) return t("routines.scheduleDetails.atTime", { days: `${dowText[0].toUpperCase()}${dowText.slice(1)}`, time });
     }
     if (/^\d+$/.test(dom) && (dow === "*" || dow === "?")) {
-      return `Day ${dom} of every month at ${time}`;
+      return t("routines.scheduleDetails.monthDay", { day: dom, time });
     }
   }
 

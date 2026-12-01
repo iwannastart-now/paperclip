@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface ShortcutEntry {
@@ -15,48 +17,48 @@ interface ShortcutSection {
 
 const sections: ShortcutSection[] = [
   {
-    title: "Inbox",
+    get title() { return t("keyboardShortcuts.inbox"); },
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
-      { keys: ["←"], label: "Collapse selected group" },
-      { keys: ["→"], label: "Expand selected group" },
-      { keys: ["Enter"], label: "Open selected item" },
-      { keys: ["a"], label: "Archive item" },
-      { keys: ["y"], label: "Archive item" },
-      { keys: ["r"], label: "Mark as read" },
-      { keys: ["U"], label: "Mark as unread" },
+      { keys: ["j"], get label() { return t("keyboardShortcuts.moveDown"); } },
+      { keys: ["↓"], get label() { return t("keyboardShortcuts.moveDown"); } },
+      { keys: ["k"], get label() { return t("keyboardShortcuts.moveUp"); } },
+      { keys: ["↑"], get label() { return t("keyboardShortcuts.moveUp"); } },
+      { keys: ["←"], get label() { return t("keyboardShortcuts.collapseSelectedGroup"); } },
+      { keys: ["→"], get label() { return t("keyboardShortcuts.expandSelectedGroup"); } },
+      { keys: ["Enter"], get label() { return t("keyboardShortcuts.openSelectedItem"); } },
+      { keys: ["a"], get label() { return t("keyboardShortcuts.archiveItem"); } },
+      { keys: ["y"], get label() { return t("keyboardShortcuts.archiveItem"); } },
+      { keys: ["r"], get label() { return t("keyboardShortcuts.markAsRead"); } },
+      { keys: ["U"], get label() { return t("keyboardShortcuts.markAsUnread"); } },
     ],
   },
   {
-    title: "Task detail",
+    get title() { return t("keyboardShortcuts.taskDetail"); },
     shortcuts: [
-      { keys: ["y"], label: "Quick-archive back to inbox" },
-      { keys: ["g", "i"], label: "Go to inbox" },
-      { keys: ["g", "c"], label: "Focus comment composer" },
+      { keys: ["y"], get label() { return t("keyboardShortcuts.quickArchiveBackToInbox"); } },
+      { keys: ["g", "i"], get label() { return t("keyboardShortcuts.goToInbox"); } },
+      { keys: ["g", "c"], get label() { return t("keyboardShortcuts.focusCommentComposer"); } },
     ],
   },
   {
-    title: "Decisions",
+    get title() { return t("keyboardShortcuts.decisions"); },
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
-      { keys: ["Enter"], label: "Open or close selected decision" },
-      { keys: ["x"], label: "Dismiss selected decision" },
+      { keys: ["j"], get label() { return t("keyboardShortcuts.moveDown"); } },
+      { keys: ["↓"], get label() { return t("keyboardShortcuts.moveDown"); } },
+      { keys: ["k"], get label() { return t("keyboardShortcuts.moveUp"); } },
+      { keys: ["↑"], get label() { return t("keyboardShortcuts.moveUp"); } },
+      { keys: ["Enter"], get label() { return t("keyboardShortcuts.openOrCloseSelectedDecision"); } },
+      { keys: ["x"], get label() { return t("keyboardShortcuts.dismissSelectedDecision"); } },
     ],
   },
   {
-    title: "Global",
+    get title() { return t("keyboardShortcuts.global"); },
     shortcuts: [
-      { keys: ["/"], label: "Search current page or quick search" },
-      { keys: ["c"], label: "New task" },
-      { keys: ["["], label: "Toggle sidebar" },
-      { keys: ["]"], label: "Toggle panel" },
-      { keys: ["?"], label: "Show keyboard shortcuts" },
+      { keys: ["/"], get label() { return t("keyboardShortcuts.searchCurrentPageOrQuickSearch"); } },
+      { keys: ["c"], get label() { return t("keyboardShortcuts.newTask"); } },
+      { keys: ["["], get label() { return t("keyboardShortcuts.toggleSidebar"); } },
+      { keys: ["]"], get label() { return t("keyboardShortcuts.togglePanel"); } },
+      { keys: ["?"], get label() { return t("keyboardShortcuts.showKeyboardShortcuts"); } },
     ],
   },
 ];
@@ -70,6 +72,7 @@ function KeyCap({ children }: { children: string }) {
 }
 
 export function KeyboardShortcutsCheatsheetContent() {
+  const { t } = useTranslation();
   return (
     <>
       <div className="divide-y divide-border border-t border-border">
@@ -90,7 +93,7 @@ export function KeyboardShortcutsCheatsheetContent() {
                       <span key={key} className="flex items-center gap-1">
                         {i > 0 && (
                           <span className="text-xs text-muted-foreground">
-                            {shortcut.combo ? "+" : "then"}
+                            {shortcut.combo ? "+" : t("keyboardShortcuts.then")}
                           </span>
                         )}
                         <KeyCap>{key}</KeyCap>
@@ -104,9 +107,7 @@ export function KeyboardShortcutsCheatsheetContent() {
         ))}
       </div>
       <div className="border-t border-border px-5 py-3">
-        <p className="text-xs text-muted-foreground">
-          Press <KeyCap>Esc</KeyCap> to close &middot; Shortcuts are disabled in text fields
-        </p>
+        <p className="text-xs text-muted-foreground"><Trans i18nKey="keyboardShortcuts.closeHint" components={[<KeyCap>Esc</KeyCap>]} /></p>
       </div>
     </>
   );
@@ -119,11 +120,12 @@ export function KeyboardShortcutsCheatsheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden" showCloseButton={false}>
         <DialogHeader className="px-5 pt-5 pb-3">
-          <DialogTitle className="text-base">Keyboard shortcuts</DialogTitle>
+          <DialogTitle className="text-base">{t("keyboardShortcuts.keyboardShortcuts")}</DialogTitle>
         </DialogHeader>
         <KeyboardShortcutsCheatsheetContent />
       </DialogContent>

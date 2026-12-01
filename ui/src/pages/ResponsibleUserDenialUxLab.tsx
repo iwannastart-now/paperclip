@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import type { ReactNode } from "react";
 import { ResponsibleUserDenialNotice } from "@/components/ResponsibleUserDenialNotice";
 import { cn } from "@/lib/utils";
@@ -48,31 +50,32 @@ function RunLedgerRow({
   onBehalfOf?: string | null;
   denial?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <article className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium text-foreground">Run</span>
+        <span className="font-medium text-foreground">{t("denialLab.run")}</span>
         <span className="min-w-0 max-w-full truncate font-mono text-foreground">a1b2c3d4</span>
-        <span>by CodexCoder</span>
+        <span>{t("denialLab.byCodexCoder")}</span>
         {onBehalfOf ? (
           <span className="min-w-0 max-w-full truncate text-muted-foreground">
-            on behalf of <span className="text-foreground">{onBehalfOf}</span>
+            {t("common.onBehalfOf")} <span className="text-foreground">{onBehalfOf}</span>
           </span>
         ) : null}
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
-          {denial ? "Failed" : "Succeeded"}
+          {denial ? t("denialLab.failed") : t("denialLab.succeeded")}
         </span>
-        <span className="ml-auto shrink-0">2m ago</span>
+        <span className="ml-auto shrink-0">{t("denialLab.2mAgo")}</span>
       </div>
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         <div className="min-w-0">
-          <span className="text-foreground">Elapsed</span> 1m 4s
+          <span className="text-foreground">{t("runLedger.elapsed")}</span> 1m 4s
         </div>
         <div className="min-w-0">
-          <span className="text-foreground">Last useful action</span> 2m ago
+          <span className="text-foreground">{t("runLedger.lastUsefulAction")}</span> {t("denialLab.2mAgo")}
         </div>
         <div className="min-w-0">
-          <span className="text-foreground">Stop</span> {denial ? "Denied" : "Completed"}
+          <span className="text-foreground">{t("issues.thread.stop")}</span> {denial ? t("runs.transcript.denied") : t("apps.channels.completed")}
         </div>
       </div>
       {denial}
@@ -82,10 +85,11 @@ function RunLedgerRow({
 
 /** A faithful copy of the run-detail header identity block (see AgentDetail.tsx RunDetail). */
 function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; denial?: ReactNode }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <span className="text-lg font-semibold text-foreground">Run a1b2c3d4</span>
+        <span className="text-lg font-semibold text-foreground">{t("denialLab.runA1b2c3d4")}</span>
         <span className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) capitalize text-muted-foreground">
           {denial ? "failed" : "succeeded"}
         </span>
@@ -98,7 +102,7 @@ function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; d
       </div>
       {onBehalfOf ? (
         <div className="text-xs text-muted-foreground">
-          On behalf of <span className="text-foreground">{onBehalfOf}</span>
+          {t("agents.detail.onBehalfOf")} <span className="text-foreground">{onBehalfOf}</span>
         </div>
       ) : null}
       {denial}
@@ -107,6 +111,7 @@ function RunDetailHeader({ onBehalfOf, denial }: { onBehalfOf?: string | null; d
 }
 
 export function ResponsibleUserDenialUxLab() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-muted/20 p-6">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -115,44 +120,44 @@ export function ResponsibleUserDenialUxLab() {
             PAP-12462 · P7
           </div>
           <h1 className="mt-1 text-xl font-semibold text-foreground">
-            Run "on behalf of" surfacing + denial copy
+            {t("denialLab.runOnBehalfOfSurfacingDenialCopy")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Before/after of the two run surfaces and the four denial-related states.
+            {t("denialLab.beforeAfterOfTheTwoRunSurfacesAndTheFourDenialRelatedStates")}
           </p>
         </header>
 
         <LabSection
-          title="1 · Run identity — “on behalf of {user}”"
-          description="A run acting for a human now names that user on both the issue run ledger and the run detail header."
+          title={t("denialLab.1RunIdentityOnBehalfOfUser")}
+          description={t("denialLab.aRunActingForAHumanNowNamesThatUserOnBothTheIssueRunLedgerAndTheRunDetailHeader")}
         >
-          <BeforeAfter label="Before — run ledger">
+          <BeforeAfter label={t("denialLab.beforeRunLedger")}>
             <RunLedgerRow />
           </BeforeAfter>
-          <BeforeAfter label="After — run ledger">
+          <BeforeAfter label={t("denialLab.afterRunLedger")}>
             <RunLedgerRow onBehalfOf="Ada Lovelace" />
           </BeforeAfter>
-          <BeforeAfter label="Before — run detail">
+          <BeforeAfter label={t("denialLab.beforeRunDetail")}>
             <RunDetailHeader />
           </BeforeAfter>
-          <BeforeAfter label="After — run detail">
+          <BeforeAfter label={t("denialLab.afterRunDetail")}>
             <RunDetailHeader onBehalfOf="Ada Lovelace" />
           </BeforeAfter>
         </LabSection>
 
         <LabSection
-          title="2 · Denial state — responsible user not authorized"
-          description="The agent is allowed, but the user the run acts for is not. Distinct from a plain agent-lacks-permission failure."
+          title={t("denialLab.2DenialStateResponsibleUserNotAuthorized")}
+          description={t("denialLab.theAgentIsAllowedButTheUserTheRunActsForIsNotDistinctFromAPlainAgentLacksPermissionFailure")}
         >
-          <BeforeAfter label="Before — generic failure text">
+          <BeforeAfter label={t("denialLab.beforeGenericFailureText")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: action not permitted
+                {t("denialLab.forbiddenActionNotPermitted")}
               </span>
               <span className="ml-1 text-muted-foreground">(RESPONSIBLE_USER_UNAUTHORIZED)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="After — actionable denial copy">
+          <BeforeAfter label={t("denialLab.afterActionableDenialCopy")}>
             <ResponsibleUserDenialNotice
               code="RESPONSIBLE_USER_UNAUTHORIZED"
               userName="Ada Lovelace"
@@ -161,37 +166,37 @@ export function ResponsibleUserDenialUxLab() {
         </LabSection>
 
         <LabSection
-          title="3 · Denial state — agent lacks permission (unchanged)"
-          description="A denial that is NOT a responsible-user code keeps the existing generic error copy — no responsible-user notice."
+          title={t("denialLab.3DenialStateAgentLacksPermissionUnchanged")}
+          description={t("denialLab.aDenialThatIsNOTAResponsibleUserCodeKeepsTheExistingGenericErrorCopyNob89221")}
         >
-          <BeforeAfter label="Agent-lacks-permission failure">
+          <BeforeAfter label={t("denialLab.agentLacksPermissionFailure")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: agent is not permitted to perform this action
+                {t("denialLab.forbiddenAgentIsNotPermittedToPerformThisAction")}
               </span>
               <span className="ml-1 text-muted-foreground">(deny_missing_membership)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="No responsible-user notice rendered">
+          <BeforeAfter label={t("denialLab.noResponsibleUserNoticeRendered")}>
             <div className="text-xs text-muted-foreground">
-              Responsible-user denial notice intentionally absent for non-responsible-user codes.
+              {t("denialLab.responsibleUserDenialNoticeIntentionallyAbsentForNonResponsibleUserCodes")}
             </div>
           </BeforeAfter>
         </LabSection>
 
         <LabSection
-          title="4 · Denial state — responsible user unavailable"
-          description="The user this run acts for was removed or deactivated. Steers the agent to mark work blocked."
+          title={t("denialLab.4DenialStateResponsibleUserUnavailable")}
+          description={t("denialLab.theUserThisRunActsForWasRemovedOrDeactivatedSteersTheAgentToMarkWorkBlocked")}
         >
-          <BeforeAfter label="Before — generic failure text">
+          <BeforeAfter label={t("denialLab.beforeGenericFailureText")}>
             <div className="text-xs">
               <span className="text-red-600 dark:text-red-400">
-                Forbidden: responsible user unavailable
+                {t("denialLab.forbiddenResponsibleUserUnavailable")}
               </span>
               <span className="ml-1 text-muted-foreground">(RESPONSIBLE_USER_UNAVAILABLE)</span>
             </div>
           </BeforeAfter>
-          <BeforeAfter label="After — actionable denial copy">
+          <BeforeAfter label={t("denialLab.afterActionableDenialCopy")}>
             <ResponsibleUserDenialNotice
               code="RESPONSIBLE_USER_UNAVAILABLE"
               userName="Grace Hopper"
@@ -200,10 +205,10 @@ export function ResponsibleUserDenialUxLab() {
         </LabSection>
 
         <LabSection
-          title="In-context — denial inside a failed run ledger row"
-          description="How the notice reads within a run row on the issue timeline."
+          title={t("denialLab.inContextDenialInsideAFailedRunLedgerRow")}
+          description={t("denialLab.howTheNoticeReadsWithinARunRowOnTheIssueTimeline")}
         >
-          <BeforeAfter label="Unauthorized">
+          <BeforeAfter label={t("denialLab.unauthorized")}>
             <RunLedgerRow
               onBehalfOf="Ada Lovelace"
               denial={
@@ -214,7 +219,7 @@ export function ResponsibleUserDenialUxLab() {
               }
             />
           </BeforeAfter>
-          <BeforeAfter label="Unavailable">
+          <BeforeAfter label={t("agents.detail.unavailable")}>
             <RunLedgerRow
               onBehalfOf="Grace Hopper"
               denial={
@@ -227,9 +232,7 @@ export function ResponsibleUserDenialUxLab() {
           </BeforeAfter>
         </LabSection>
 
-        <p className={cn("text-center text-(length:--text-micro) text-muted-foreground")}>
-          Copy is sourced from the shared <code>describeResponsibleUserDenial</code> contract.
-        </p>
+        <p className={cn("text-center text-(length:--text-micro) text-muted-foreground")}><Trans i18nKey="denialLab.source" components={[<code />]} /></p>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IssueContextCompaction, IssueContextUsage } from "@paperclipai/shared";
@@ -37,7 +38,7 @@ export function contextCompactState(
   if (!compaction) return null;
   if (requesting || compaction.status === "pending") return { status: "pending" };
   if (compaction.status === "unavailable") {
-    return { status: "unavailable", reason: compaction.reason ?? "Compaction is unavailable right now." };
+    return { status: "unavailable", reason: compaction.reason ?? t("remainingUi.compactionIsUnavailableRightNow") };
   }
   return { status: "available", onCompact };
 }
@@ -61,6 +62,7 @@ export function IssueContextUsageRow({
   issueStatus?: string;
   hasActiveRun: boolean;
 }) {
+  const { t } = useTranslation();
   const query = useQuery({
     queryKey: queryKeys.issues.contextUsage(issueId, assigneeAgentId),
     queryFn: () => issuesApi.getContextUsage(issueId),
@@ -83,8 +85,8 @@ export function IssueContextUsageRow({
     },
     onError: (error) => {
       toast?.pushToast({
-        title: "Could not compact the context",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: t("remainingMetadata.couldNotCompactTheContext"),
+        body: error instanceof Error ? error.message : t("remainingUi.tryAgainInAMoment"),
         tone: "error",
       });
     },
@@ -104,7 +106,7 @@ export function IssueContextUsageRow({
 
   if (view.data) {
     return (
-      <PropertyRow label="Context">
+      <PropertyRow label={t("issues.properties.context")}>
         <ContextUsageMeter
           usage={contextUsageFromIssue(view.data)}
           compact={contextCompactState(view.data.compaction, compact.isPending, () => compact.mutate())}
@@ -114,11 +116,11 @@ export function IssueContextUsageRow({
   }
   if (view.kind !== "error") return null;
   return (
-    <PropertyRow label="Context">
+    <PropertyRow label={t("issues.properties.context")}>
       <QueryErrorState
         error={view.error}
         size="inline"
-        action="load the context window"
+        action={t("uiAttributes.loadTheContextWindow")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />

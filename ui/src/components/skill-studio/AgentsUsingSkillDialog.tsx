@@ -55,6 +55,7 @@ export function AgentsUsingSkillBadge({
   skill: CompanySkillDetail;
   canManage?: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const count = skill.usedByAgents.length;
   const label = t("agents.miscText.agentsUseSkill", { count });
@@ -73,7 +74,7 @@ export function AgentsUsingSkillBadge({
         )}
       >
         <Users className="h-3.5 w-3.5" aria-hidden="true" />
-        {count} {count === 1 ? "agent" : "agents"}
+        {t("skills.dynamic.agents", { count })}
       </button>
       <AgentsUsingSkillDialog
         open={open}
@@ -445,7 +446,7 @@ function AddAgentPicker({
       loading={loading}
       loadingMessage={t("agents.usingSkill.loadingAgents")}
       placeholder={t("agents.usingSkill.addAgent")}
-      searchPlaceholder="Search agents..."
+      searchPlaceholder={t("issues.properties.searchAgents")}
       emptyMessage={t("agents.usingSkill.allEligibleAgentsAlreadyHaveThisSkill")}
       disabled={disabled}
       onValueChange={(_value, option) => {

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { UserCheck, UserMinus, type LucideIcon } from "lucide-react";
 import { ISSUE_REVIEW_POLICIES, type IssueReviewPolicy } from "@paperclipai/shared";
 
@@ -32,23 +33,23 @@ export interface IssueReviewPolicyBadge {
 const BADGES: Partial<Record<IssueReviewPolicy, IssueReviewPolicyBadge>> = {
   not_creator: {
     value: "not_creator",
-    label: "Anyone else",
-    description: "Anyone except whoever asked for the review can approve it.",
+    get label() { return t("reviewPolicy.anyoneElse"); },
+    get description() { return t("reviewPolicy.anyoneExceptWhoeverAskedForTheReviewCanApproveIt"); },
     Icon: UserMinus,
   },
   human_only: {
     value: "human_only",
-    label: "Human only",
-    description: "Only a person can approve this review. Agents cannot give the verdict.",
+    get label() { return t("reviewPolicy.humanOnly"); },
+    get description() { return t("reviewPolicy.onlyAPersonCanApproveThisReviewAgentsCannotGiveTheVerdict"); },
     Icon: UserCheck,
   },
 };
 
 /** Mid-sentence wording for activity lines and field-change receipts. */
 const VALUE_LABELS: Record<IssueReviewPolicy, string> = {
-  anyone: "anyone",
-  not_creator: "anyone else",
-  human_only: "human only",
+  get anyone() { return t("reviewPolicy.anyone"); },
+  get not_creator() { return t("reviewPolicy.anyoneElse9d0d4"); },
+  get human_only() { return t("reviewPolicy.humanOnly4215a"); },
 };
 
 /**

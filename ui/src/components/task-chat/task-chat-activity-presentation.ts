@@ -92,7 +92,7 @@ function modelRouteDetail(item: TaskChatProviderActivityItem): string | undefine
   if (!to || to === "unknown") return undefined;
   const reason = providerDetail(item, "Reason");
   const route = from && from !== "unknown" && from !== to ? `${from} → ${to}` : to;
-  return reason && reason !== t("chatTools.providerReroute") ? `${route} · ${reason}` : route;
+  return reason && reason !== "Provider reroute" ? `${route} · ${reason}` : route;
 }
 
 export function providerActivityPresentation(item: TaskChatProviderActivityItem): TaskChatActivityPresentation {

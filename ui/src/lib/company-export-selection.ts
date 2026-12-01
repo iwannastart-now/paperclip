@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type {
   CompanyPortabilityEmbeddedAssetManifestEntry,
   CompanyPortabilityIssueManifestEntry,
@@ -39,12 +40,12 @@ export const EXPORT_CATEGORY_ORDER: ExportCategoryKey[] = [
 ];
 
 export const EXPORT_CATEGORY_LABELS: Record<ExportCategoryKey, string> = {
-  agents: "Agents",
-  projects: "Projects",
-  skills: "Skills",
-  routines: "Routines",
-  tasks: "Tasks",
-  attachments: "Attachments",
+  get agents() { return t("settings.exportCategories.agents"); },
+  get projects() { return t("settings.exportCategories.projects"); },
+  get skills() { return t("settings.exportCategories.skills"); },
+  get routines() { return t("settings.exportCategories.routines"); },
+  get tasks() { return t("settings.exportCategories.tasks"); },
+  get attachments() { return t("settings.exportCategories.attachments"); },
 };
 
 /** Everything exports by default. */

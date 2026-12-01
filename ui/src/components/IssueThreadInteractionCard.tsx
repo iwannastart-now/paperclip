@@ -2704,7 +2704,7 @@ function RequestConfirmationCard({
   const allowRevise = interaction.payload.allowDeclineReason !== false;
   const reasonPlaceholder =
     interaction.payload.declineReasonPlaceholder
-    ?? (interaction.payload.acceptLabel === t("issues.remaining.approvePlan")
+    ?? (interaction.payload.acceptLabel === "Approve plan"
       ? t("issues.interactions.planRevisionPlaceholder")
       : t("issues.interactions.revisionPlaceholder"));
 

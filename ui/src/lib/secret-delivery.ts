@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { SecretAccessEvent } from "@paperclipai/shared";
 
 /**
@@ -32,11 +33,11 @@ export function deliveryModeForConfigPath(configPath: string | null | undefined)
 export function deliveryModeLabel(mode: SecretDeliveryMode): string {
   switch (mode) {
     case "env":
-      return "Env var";
+      return t("settings.secretDelivery.envVar");
     case "api":
-      return "API access";
+      return t("settings.secretDelivery.apiAccess");
     default:
-      return "Config";
+      return t("settings.secretDelivery.config");
   }
 }
 
@@ -44,11 +45,11 @@ export function deliveryModeLabel(mode: SecretDeliveryMode): string {
 export function deliveryModeDescription(mode: SecretDeliveryMode): string {
   switch (mode) {
     case "env":
-      return "Injected as an environment variable at run start.";
+      return t("settings.secretDelivery.injectedAsAnEnvironmentVariableAtRunStart");
     case "api":
-      return "Fetched on demand via the run-bound agent API. Never written to the environment.";
+      return t("settings.secretDelivery.fetchedOnDemandViaTheRunBoundAgentAPINeverWrittenToTheEnvironment");
     default:
-      return "Provided through adapter configuration.";
+      return t("settings.secretDelivery.providedThroughAdapterConfiguration");
   }
 }
 
@@ -72,11 +73,11 @@ export function aliasFromConfigPath(configPath: string | null | undefined): stri
 export function consumerTypeLabel(consumerType: SecretAccessEvent["consumerType"]): string {
   switch (consumerType) {
     case "agent_api":
-      return "Agent API";
+      return t("settings.secretDelivery.agentAPI");
     case "plugin_worker":
-      return "Plugin worker";
+      return t("settings.secretDelivery.pluginWorker");
     case "tool_connection":
-      return "Tool connection";
+      return t("settings.secretDelivery.toolConnection");
     default:
       return consumerType.charAt(0).toUpperCase() + consumerType.slice(1);
   }

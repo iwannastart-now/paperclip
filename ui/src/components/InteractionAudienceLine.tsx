@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { Users } from "lucide-react";
 import type { InteractionAudienceDescription } from "../lib/interaction-audience";
 import { cn } from "../lib/utils";
@@ -25,6 +26,7 @@ export function InteractionAudienceLine({
   variant?: "card" | "compact";
   className?: string;
 }) {
+  const { t } = useTranslation();
   const compact = variant === "compact";
   return (
     <div
@@ -56,7 +58,7 @@ export function InteractionAudienceLine({
         {compact ? null : (
           <>
             <span className="font-medium text-foreground">{audience.label}</span>
-            {" — "}
+            {t("issues.audience.separator")}
           </>
         )}
         <span data-testid="interaction-audience-summary">

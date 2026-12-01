@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IssueDocument } from "@paperclipai/shared";
+import { i18n } from "@/i18n";
 import { ThemeProvider } from "@/context/ThemeContext";
 import {
   planPreviewContent,
@@ -65,9 +66,18 @@ describe("TaskChatPlanPreviewCard", () => {
     root = createRoot(container);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
     act(() => root.unmount());
     container.remove();
+  });
+
+  it("keeps checklist fallback visible when an empty plan streams in Indonesian", async () => {
+    await i18n.changeLanguage("id");
+    const activity = { ...livePlan([{ id: "step-1", label: "Verify layout", status: "pending" }]), family: "plan_proposal" as const, eventType: "plan.proposed", output: "## Implementation" };
+    act(() => root.render(<ThemeProvider><TaskChatPlanPreviewCard source={{ kind: "live", activity }} /></ThemeProvider>));
+    expect(container.textContent).toContain("Verify layout");
+    expect(container.textContent).toContain("Rencana");
   });
 
   it("extracts the Markdown H1 and the first three meaningful plan lines, skipping section headings", () => {

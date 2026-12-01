@@ -1,3 +1,5 @@
+import { Trans } from "react-i18next";
+import { t, useTranslation } from "@/i18n";
 import { useId, useState } from "react";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,7 +43,7 @@ export function partitionRunHealthItems(items: readonly TaskChatItem[]): {
       rest.push(item);
       continue;
     }
-    const serverName = detailValue(item, "server") ?? "An";
+    const serverName = detailValue(item, "server") ?? t("issues.health.unnamedServer");
     byServer.set(serverName, { id: item.id, serverName, reason: detailValue(item, "reason") ?? null });
   }
   // Keep the caller's array identity when nothing was lifted out.
@@ -51,8 +53,7 @@ export function partitionRunHealthItems(items: readonly TaskChatItem[]): {
 function failureLine(failure: TaskChatMcpStartupFailure) {
   return (
     <>
-      <span className="font-medium text-foreground">{failure.serverName}</span>
-      <span> MCP server failed to start</span>
+      <Trans i18nKey="issues.health.serverFailed" values={{ server: failure.serverName }} components={[<span className="font-medium text-foreground" />]} />
       {failure.reason ? <span className="text-muted-foreground">: {failure.reason}</span> : null}
     </>
   );
@@ -65,6 +66,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
  * scrolling away as one more activity row.
  */
 export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskChatMcpStartupFailure[] }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const listId = `task-chat-run-health-${useId().replaceAll(":", "")}`;
   if (failures.length === 0) return null;
@@ -86,9 +88,10 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
         <span className={cn("min-w-0 flex-1", open ? "whitespace-normal break-words" : "truncate")}>
           {single ? failureLine(single) : (
             <>
-              <span className="font-medium text-foreground">{failures.length} MCP servers</span>
-              <span> failed to start: </span>
-              <span className="text-muted-foreground">{failures.map((failure) => failure.serverName).join(", ")}</span>
+              <Trans i18nKey="issues.health.serversFailed" values={{ count: failures.length, names: failures.map((failure) => failure.serverName).join(", ") }} components={[
+                <span className="font-medium text-foreground" />,
+                <span className="text-muted-foreground" />,
+              ]} />
             </>
           )}
         </span>
@@ -102,7 +105,7 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
           {single ? null : failures.map((failure) => (
             <p key={failure.id} className="min-w-0 whitespace-pre-wrap break-words">{failureLine(failure)}</p>
           ))}
-          <p>The agent ran without these tools. Fix the server&apos;s command or credentials, then try again.</p>
+          <p>{t("issues.chatCards.mcpFailedDescription")}</p>
         </div>
       ) : null}
     </div>

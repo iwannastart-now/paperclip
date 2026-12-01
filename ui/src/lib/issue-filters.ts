@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { isAgentCreatedIssue, type ExternalObjectSummary, type Issue } from "@paperclipai/shared";
 
 export type IssueFilterWorkspaceLookup = {
@@ -66,32 +67,32 @@ export const externalObjectFilterOrder = [
 ];
 
 const EXTERNAL_OBJECT_FILTER_LABELS: Record<string, string> = {
-  failed: "Any failed",
-  waiting: "Any waiting",
-  running: "Any running",
-  auth_required: "Auth required",
-  rate_limited: "Rate limited",
-  unreachable: "Unreachable",
-  stale: "Stale",
-  none: "No external objects",
+  failed: "issues.externalFilter.failed",
+  waiting: "issues.externalFilter.waiting",
+  running: "issues.externalFilter.running",
+  auth_required: "issues.externalFilter.auth_required",
+  rate_limited: "issues.externalFilter.rate_limited",
+  unreachable: "issues.externalFilter.unreachable",
+  stale: "issues.externalFilter.stale",
+  none: "issues.externalFilter.none",
 };
 
 export function externalObjectFilterLabel(value: string): string {
-  return EXTERNAL_OBJECT_FILTER_LABELS[value] ?? issueFilterLabel(value);
+  return EXTERNAL_OBJECT_FILTER_LABELS[value] ? t(EXTERNAL_OBJECT_FILTER_LABELS[value]) : issueFilterLabel(value);
 }
 
 export const issueStatusOrder = ["in_progress", "monitoring", "todo", "backlog", "in_review", "blocked", "done", "cancelled"];
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { label: "issues.quickFilter.all", statuses: [] as string[] },
+  { label: "issues.quickFilter.active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
+  { label: "issues.quickFilter.backlog", statuses: ["backlog"] },
+  { label: "issues.quickFilter.done", statuses: ["done", "cancelled"] },
 ];
 
 export function issueFilterLabel(value: string): string {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  return t(`issues.${issuePriorityOrder.includes(value) ? "priority" : "status"}.${value}`, { defaultValue: value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase()) });
 }
 
 export function issueFilterArraysEqual(a: string[], b: string[]): boolean {

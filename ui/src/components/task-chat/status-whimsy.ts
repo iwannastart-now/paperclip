@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * Whimsical gerunds for the live status pill when the label carries no real
  * signal ("Running"/"Working"). Two curated pools: Paperclip's analog-office
@@ -14,41 +15,41 @@
  * Board-curated round 2 (PAP-349): dropped Cataloguing / Carbon-copying /
  * Archiving, added the workshop-and-whiteboard verbs. */
 export const ANALOG_OFFICE_WORDS: readonly string[] = [
-  "Clipping",
-  "Organizing",
-  "Sorting",
-  "Synthesizing",
-  "Analyzing",
-  "Filing",
-  "Collating",
-  "Stapling",
-  "Indexing",
-  "Annotating",
-  "Drafting",
-  "Proofreading",
-  "Alphabetizing",
-  "Photocopying",
-  "Laminating",
-  "Hole-punching",
-  "Bookmarking",
-  "Highlighting",
-  "Typing",
-  "Trimming",
-  "Aligning",
-  "Combining",
-  "Whiteboarding",
-  "Diagramming",
-  "Sketching",
-  "Labeling",
-  "Sticky-noting",
+  "chatWhimsy.clipping",
+  "chatWhimsy.organizing",
+  "chatWhimsy.sorting",
+  "chatWhimsy.synthesizing",
+  "chatWhimsy.analyzing",
+  "chatWhimsy.filing",
+  "chatWhimsy.collating",
+  "chatWhimsy.stapling",
+  "chatWhimsy.indexing",
+  "chatWhimsy.annotating",
+  "chatWhimsy.drafting",
+  "chatWhimsy.proofreading",
+  "chatWhimsy.alphabetizing",
+  "chatWhimsy.photocopying",
+  "chatWhimsy.laminating",
+  "chatWhimsy.holepunching",
+  "chatWhimsy.bookmarking",
+  "chatWhimsy.highlighting",
+  "chatWhimsy.typing",
+  "chatWhimsy.trimming",
+  "chatWhimsy.aligning",
+  "chatWhimsy.combining",
+  "chatWhimsy.whiteboarding",
+  "chatWhimsy.diagramming",
+  "chatWhimsy.sketching",
+  "chatWhimsy.labeling",
+  "chatWhimsy.stickynoting",
 ];
 
 /** Claude-Code-style whimsy pool — board-curated round 2 kept only these four. */
 export const CLAUDE_CODE_WORDS: readonly string[] = [
-  "Brewing",
-  "Tinkering",
-  "Distilling",
-  "Deliberating",
+  "chatWhimsy.brewing",
+  "chatWhimsy.tinkering",
+  "chatWhimsy.distilling",
+  "chatWhimsy.deliberating",
 ];
 
 /** Interleaved so consecutive rotations alternate flavors rather than running
@@ -73,7 +74,7 @@ export const WHIMSY_ROTATE_MS = 10_000;
  */
 export function isGenericStatusLabel(label: string | undefined | null): boolean {
   const raw = (label ?? "").trim().toLowerCase();
-  return raw === "running" || raw === "working";
+  return raw === "running" || raw === "working" || raw === t("dashboard.runs.running").toLowerCase() || raw === t("issues.thread.working").toLowerCase();
 }
 
 /** FNV-1a 32-bit — stable, dependency-free string hash for the seed. */
@@ -93,5 +94,5 @@ function fnv1a(str: string): number {
  */
 export function whimsyWord(seed: string, elapsedMs = 0): string {
   const tick = Math.floor(Math.max(0, elapsedMs) / WHIMSY_ROTATE_MS);
-  return WHIMSY_WORDS[(fnv1a(seed) + tick) % WHIMSY_WORDS.length];
+  return t(WHIMSY_WORDS[(fnv1a(seed) + tick) % WHIMSY_WORDS.length]);
 }

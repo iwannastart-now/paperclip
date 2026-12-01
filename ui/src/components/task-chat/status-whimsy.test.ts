@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n, t } from "@/i18n";
 import {
   ANALOG_OFFICE_WORDS,
   CLAUDE_CODE_WORDS,
@@ -8,10 +9,12 @@ import {
   whimsyWord,
 } from "./status-whimsy";
 
+afterEach(async () => { await i18n.changeLanguage("en"); });
+
 describe("whimsy word pools", () => {
   it("always includes the Clipping brand nod in the analog-office pool", () => {
-    expect(ANALOG_OFFICE_WORDS).toContain("Clipping");
-    expect(WHIMSY_WORDS).toContain("Clipping");
+    expect(ANALOG_OFFICE_WORDS.map((key) => t(key))).toContain("Clipping");
+    expect(WHIMSY_WORDS.map((key) => t(key))).toContain("Clipping");
   });
 
   it("keeps the pools unique and analog-office dominant (round-2 curation)", () => {
@@ -21,12 +24,12 @@ describe("whimsy word pools", () => {
   });
 
   it("holds only the four board-kept Claude-Code words", () => {
-    expect([...CLAUDE_CODE_WORDS]).toEqual(["Brewing", "Tinkering", "Distilling", "Deliberating"]);
+    expect(CLAUDE_CODE_WORDS.map((key) => t(key))).toEqual(["Brewing", "Tinkering", "Distilling", "Deliberating"]);
   });
 
   it("applies the round-2 analog-office edits", () => {
     for (const removed of ["Cataloguing", "Carbon-copying", "Archiving"]) {
-      expect(ANALOG_OFFICE_WORDS).not.toContain(removed);
+      expect(ANALOG_OFFICE_WORDS.map((key) => t(key))).not.toContain(removed);
     }
     for (const added of [
       "Trimming",
@@ -38,14 +41,14 @@ describe("whimsy word pools", () => {
       "Labeling",
       "Sticky-noting",
     ]) {
-      expect(ANALOG_OFFICE_WORDS).toContain(added);
+      expect(ANALOG_OFFICE_WORDS.map((key) => t(key))).toContain(added);
     }
     // "Grepping" is an informative taxonomy verb, never random whimsy.
-    expect(WHIMSY_WORDS).not.toContain("Grepping");
+    expect(WHIMSY_WORDS.map((key) => t(key))).not.toContain("Grepping");
   });
 
   it("keeps every word a gerund so it reads sensibly after-the-fact", () => {
-    for (const word of WHIMSY_WORDS) expect(word).toMatch(/^[A-Z][a-z]+(?:-[a-z]+)*ing$/);
+    for (const word of WHIMSY_WORDS.map((key) => t(key))) expect(word).toMatch(/^[A-Z][a-z]+(?:-[a-z]+)*ing$/);
   });
 });
 
@@ -64,6 +67,18 @@ describe("isGenericStatusLabel", () => {
 });
 
 describe("whimsyWord", () => {
+  it("keeps the selected slot when the language changes", async () => {
+    const english = whimsyWord("run-1:status", 0);
+    const key = WHIMSY_WORDS.find((key) => t(key) === english)!;
+    await i18n.changeLanguage("id");
+    expect(whimsyWord("run-1:status", 0)).toBe(t(key));
+    expect(whimsyWord("run-1:status", 0)).not.toBe(english);
+    expect(isGenericStatusLabel(t("dashboard.runs.running"))).toBe(true);
+    expect(isGenericStatusLabel(t("issues.thread.working"))).toBe(true);
+    expect(isGenericStatusLabel(t("issues.chatCards.thinking"))).toBe(false);
+    await i18n.changeLanguage("en");
+    expect(whimsyWord("run-1:status", 0)).toBe(english);
+  });
   it("picks deterministically from the seed", () => {
     expect(whimsyWord("run-1:status")).toBe(whimsyWord("run-1:status"));
     expect(whimsyWord("run-1:status", 0)).toBe(whimsyWord("run-1:status", WHIMSY_ROTATE_MS - 1));
@@ -72,8 +87,8 @@ describe("whimsyWord", () => {
   it("rotates to the next word every rotation interval", () => {
     const first = whimsyWord("run-1:status", 0);
     const second = whimsyWord("run-1:status", WHIMSY_ROTATE_MS);
-    const index = WHIMSY_WORDS.indexOf(first);
-    expect(second).toBe(WHIMSY_WORDS[(index + 1) % WHIMSY_WORDS.length]);
+    const index = WHIMSY_WORDS.findIndex((key) => t(key) === first);
+    expect(second).toBe(t(WHIMSY_WORDS[(index + 1) % WHIMSY_WORDS.length]));
     expect(second).not.toBe(first);
   });
 

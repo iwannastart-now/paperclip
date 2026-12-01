@@ -51,23 +51,23 @@ export interface TaskViewGroup {
 
 export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
   {
-    label: "My work",
+    label: "nav.command.myWork",
     views: [
-      { key: "mine", label: "Mine", surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
-      { key: "unread", label: "Unread", surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
-      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
-      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
-      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
+      { key: "mine", label: "inbox.mine", surface: "inbox", inboxTab: "mine", hint: "issues.views.mineHint" },
+      { key: "unread", label: "inbox.unread", surface: "inbox", inboxTab: "unread", hint: "issues.views.unreadHint" },
+      { key: "blocked", label: "inbox.blocked", surface: "inbox", inboxTab: "blocked", hint: "issues.views.blockedHint" },
+      { key: "recent", label: "nav.recent", surface: "inbox", inboxTab: "recent", hint: "issues.views.recentHint" },
+      { key: "everything", label: "issues.views.everything", surface: "inbox", inboxTab: "all", hint: "issues.views.everythingHint" },
     ],
   },
   {
-    label: "Organization",
+    label: "nav.organization",
     views: [
-      { key: "needs_attention", label: "Needs attention", surface: "issues", statuses: [], hint: "Tasks with pending decisions", coordinatorOnly: true },
-      { key: "all", label: "All tasks", surface: "issues", statuses: [], hint: "Every task in the organization" },
-      { key: "active", label: "Active", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "Open tasks, running or not" },
-      { key: "backlog", label: "Backlog", surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
-      { key: "done", label: "Done", surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
+      { key: "needs_attention", label: "inbox.blockedReasons.needsAttention", surface: "issues", statuses: [], hint: "issues.views.attentionHint", coordinatorOnly: true },
+      { key: "all", label: "issues.views.allTasks", surface: "issues", statuses: [], hint: "issues.views.allHint" },
+      { key: "active", label: "issues.views.active", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "issues.views.activeHint" },
+      { key: "backlog", label: "common.status.backlog", surface: "issues", statuses: ["backlog"], hint: "issues.views.backlogHint" },
+      { key: "done", label: "common.done", surface: "issues", statuses: ["done", "cancelled"], hint: "issues.views.doneHint" },
     ],
   },
 ];

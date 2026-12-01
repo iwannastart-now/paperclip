@@ -1,3 +1,4 @@
+import { taskStatusLabel } from "@/lib/task-status-presentation";
 import { t, useTranslation } from "@/i18n";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { memo, useMemo } from "react";
@@ -228,7 +229,7 @@ export const AgentRunCard = memo(function AgentRunCard({
                   status={taskStatus}
                   size="md"
                   className="self-center"
-                  title={issue ? t("dashboard.runs.taskTitle", { status: taskStatus.replace(/_/g, " ") }) : undefined}
+                  title={issue ? t("dashboard.runs.taskTitle", { status: taskStatusLabel(taskStatus).toLowerCase() }) : undefined}
                 />
                 <span className="truncate">{taskTitle}</span>
               </span>

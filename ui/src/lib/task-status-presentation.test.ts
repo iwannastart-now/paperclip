@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import { resolveTaskStatusPresentation } from "./task-status-presentation";
 
+afterEach(async () => { await i18n.changeLanguage("en"); });
+
 describe("execution-backed task status", () => {
+  it("localizes labels without changing lifecycle or projected glyph values", async () => {
+    const task = { status: "in_progress", displayStatus: "in_review" };
+    await i18n.changeLanguage("id");
+    expect(resolveTaskStatusPresentation(task)).toEqual({ glyphStatus: "in_review", label: "Ditinjau", ariaLabel: "Ditinjau" });
+    expect(task).toEqual({ status: "in_progress", displayStatus: "in_review" });
+    await i18n.changeLanguage("en");
+    expect(resolveTaskStatusPresentation(task).label).toBe("In Review");
+  });
   it.each([
     ["todo", "Todo"],
     ["in_review", "In Review"],

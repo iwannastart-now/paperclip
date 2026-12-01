@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   AlertTriangle,
   BookOpen,
@@ -91,7 +92,7 @@ function modelRouteDetail(item: TaskChatProviderActivityItem): string | undefine
   if (!to || to === "unknown") return undefined;
   const reason = providerDetail(item, "Reason");
   const route = from && from !== "unknown" && from !== to ? `${from} → ${to}` : to;
-  return reason && reason !== "provider reroute" ? `${route} · ${reason}` : route;
+  return reason && reason !== t("chatTools.providerReroute") ? `${route} · ${reason}` : route;
 }
 
 export function providerActivityPresentation(item: TaskChatProviderActivityItem): TaskChatActivityPresentation {
@@ -103,13 +104,13 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       const query = providerDetail(item, "Query");
       const url = providerDetail(item, "Url");
       if (action === "open_page") {
-        return { icon: Globe, runningLabel: "Opening a web page", completedLabel: "Opened a web page", failedLabel: "Couldn’t open the web page", interruptedLabel: "Stopped opening the web page", detail: url ? compactUrl(url) : detail };
+        return { icon: Globe, runningLabel: t("chatActivity.openingAWebPage"), completedLabel: t("chatActivity.openedAWebPage"), failedLabel: t("chatActivity.couldnTOpenTheWebPage"), interruptedLabel: t("chatActivity.stoppedOpeningTheWebPage"), detail: url ? compactUrl(url) : detail };
       }
       if (action === "find_in_page") {
         const pattern = providerDetail(item, "Pattern");
-        return { icon: Search, runningLabel: "Searching the page", completedLabel: "Searched the page", failedLabel: "Page search failed", interruptedLabel: "Page search stopped", detail: [pattern ? `“${pattern}”` : undefined, url ? compactUrl(url) : undefined].filter(Boolean).join(" in ") || detail };
+        return { icon: Search, runningLabel: t("chatActivity.searchingThePage"), completedLabel: t("chatActivity.searchedThePage"), failedLabel: t("chatActivity.pageSearchFailed"), interruptedLabel: t("chatActivity.pageSearchStopped"), detail: [pattern ? `“${pattern}”` : undefined, url ? compactUrl(url) : undefined].filter(Boolean).join(t("chatActivity.inWord")) || detail };
       }
-      return { icon: Search, runningLabel: "Searching the web", completedLabel: "Searched the web", failedLabel: "Web search failed", interruptedLabel: "Web search stopped", detail: query ? `“${query}”` : detail };
+      return { icon: Search, runningLabel: t("chatTools.searchingTheWeb"), completedLabel: t("chatTools.searchedTheWeb"), failedLabel: t("chatActivity.webSearchFailed"), interruptedLabel: t("chatActivity.webSearchStopped"), detail: query ? `“${query}”` : detail };
     }
     case "tool_execution": {
       const name = providerDetail(item, "Name");
@@ -145,34 +146,34 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       };
     }
     case "plan_proposal":
-      return { icon: FileText, runningLabel: "Writing a plan", completedLabel: "Proposed a plan", failedLabel: "Plan proposal failed", interruptedLabel: "Plan proposal stopped", detail };
+      return { icon: FileText, runningLabel: t("chatActivity.writingAPlan"), completedLabel: t("chatActivity.proposedAPlan"), failedLabel: t("chatActivity.planProposalFailed"), interruptedLabel: t("chatActivity.planProposalStopped"), detail };
     case "plan":
-      return { icon: ListChecks, runningLabel: "Updating the plan", completedLabel: "Updated the plan", failedLabel: "Plan update failed", interruptedLabel: "Plan update stopped", detail };
+      return { icon: ListChecks, runningLabel: t("chatActivity.updatingThePlan"), completedLabel: t("chatActivity.updatedThePlan"), failedLabel: t("chatActivity.planUpdateFailed"), interruptedLabel: t("chatActivity.planUpdateStopped"), detail };
     case "delegation": {
       const action = providerDetail(item, "Action")?.toLowerCase();
-      if (action === "message") return { icon: Users, runningLabel: "Messaging a subagent", completedLabel: "Messaged a subagent", failedLabel: "Subagent message failed", interruptedLabel: "Subagent message stopped", detail };
-      if (action === "resume") return { icon: Users, runningLabel: "Resuming a subagent", completedLabel: "Resumed a subagent", failedLabel: "Couldn’t resume the subagent", interruptedLabel: "Subagent resume stopped", detail };
-      if (action === "close") return { icon: Users, runningLabel: "Closing a subagent", completedLabel: "Closed a subagent", failedLabel: "Couldn’t close the subagent", interruptedLabel: "Subagent close stopped", detail };
-      if (action === "wait") return { icon: Users, runningLabel: "Waiting for subagents", completedLabel: "Finished waiting for subagents", failedLabel: "Subagent wait failed", interruptedLabel: "Stopped waiting for subagents", detail };
-      return { icon: Users, runningLabel: "Starting a subagent", completedLabel: "Started a subagent", failedLabel: "Subagent start failed", interruptedLabel: "Subagent start stopped", detail };
+      if (action === "message") return { icon: Users, runningLabel: t("chatTools.messagingASubagent"), completedLabel: t("chatTools.messagedASubagent"), failedLabel: t("chatActivity.subagentMessageFailed"), interruptedLabel: t("chatActivity.subagentMessageStopped"), detail };
+      if (action === "resume") return { icon: Users, runningLabel: t("chatActivity.resumingASubagent"), completedLabel: t("chatActivity.resumedASubagent"), failedLabel: t("chatActivity.couldnTResumeTheSubagent"), interruptedLabel: t("chatActivity.subagentResumeStopped"), detail };
+      if (action === "close") return { icon: Users, runningLabel: t("chatActivity.closingASubagent"), completedLabel: t("chatActivity.closedASubagent"), failedLabel: t("chatActivity.couldnTCloseTheSubagent"), interruptedLabel: t("chatActivity.subagentCloseStopped"), detail };
+      if (action === "wait") return { icon: Users, runningLabel: t("chatActivity.waitingForSubagents"), completedLabel: t("chatActivity.finishedWaitingForSubagents"), failedLabel: t("chatActivity.subagentWaitFailed"), interruptedLabel: t("chatActivity.stoppedWaitingForSubagents"), detail };
+      return { icon: Users, runningLabel: t("chatTools.startingASubagent"), completedLabel: t("chatTools.startedASubagent"), failedLabel: t("chatActivity.subagentStartFailed"), interruptedLabel: t("chatActivity.subagentStartStopped"), detail };
     }
     case "model_identity":
       return item.eventType === "model.route.changed"
-        ? { icon: Bot, runningLabel: "Switching models", completedLabel: "Switched models", failedLabel: "Model switch failed", interruptedLabel: "Model switch stopped", detail: modelRouteDetail(item) ?? detail }
-        : { icon: Bot, runningLabel: "Verifying the model", completedLabel: "Verified the model", failedLabel: "Model verification failed", interruptedLabel: "Model verification stopped", detail };
+        ? { icon: Bot, runningLabel: t("chatActivity.switchingModels"), completedLabel: t("chatTools.switchedModels"), failedLabel: t("chatActivity.modelSwitchFailed"), interruptedLabel: t("chatActivity.modelSwitchStopped"), detail: modelRouteDetail(item) ?? detail }
+        : { icon: Bot, runningLabel: t("chatActivity.verifyingTheModel"), completedLabel: t("chatActivity.verifiedTheModel"), failedLabel: t("chatActivity.modelVerificationFailed"), interruptedLabel: t("chatActivity.modelVerificationStopped"), detail };
     case "context":
-      return { icon: Database, runningLabel: "Compacting context", completedLabel: "Compacted context", failedLabel: "Context compaction failed", interruptedLabel: "Context compaction stopped", detail };
+      return { icon: Database, runningLabel: t("chatTools.compactingContext"), completedLabel: t("chatTools.compactedContext"), failedLabel: t("chatTools.contextCompactionFailed"), interruptedLabel: t("chatActivity.contextCompactionStopped"), detail };
     case "artifact": {
       const viewed = item.eventType === "artifact.viewed";
       return viewed
-        ? { icon: Box, runningLabel: "Viewing an artifact", completedLabel: "Viewed an artifact", failedLabel: "Couldn’t view the artifact", interruptedLabel: "Artifact view stopped", detail }
-        : { icon: Box, runningLabel: "Generating an artifact", completedLabel: "Generated an artifact", failedLabel: "Artifact generation failed", interruptedLabel: "Artifact generation stopped", detail };
+        ? { icon: Box, runningLabel: t("chatActivity.viewingAnArtifact"), completedLabel: t("chatActivity.viewedAnArtifact"), failedLabel: t("chatActivity.couldnTViewTheArtifact"), interruptedLabel: t("chatActivity.artifactViewStopped"), detail }
+        : { icon: Box, runningLabel: t("chatActivity.generatingAnArtifact"), completedLabel: t("chatActivity.generatedAnArtifact"), failedLabel: t("chatActivity.artifactGenerationFailed"), interruptedLabel: t("chatActivity.artifactGenerationStopped"), detail };
     }
     case "review": {
       const state = providerDetail(item, "State")?.toLowerCase();
       return state === "exited"
-        ? { icon: FileCheck2, runningLabel: "Leaving review mode", completedLabel: "Left review mode", failedLabel: "Couldn’t leave review mode", interruptedLabel: "Review-mode change stopped", detail }
-        : { icon: FileCheck2, runningLabel: "Entering review mode", completedLabel: "Entered review mode", failedLabel: "Couldn’t enter review mode", interruptedLabel: "Review-mode change stopped", detail };
+        ? { icon: FileCheck2, runningLabel: t("chatActivity.leavingReviewMode"), completedLabel: t("chatActivity.leftReviewMode"), failedLabel: t("chatActivity.couldnTLeaveReviewMode"), interruptedLabel: t("chatActivity.reviewModeChangeStopped"), detail }
+        : { icon: FileCheck2, runningLabel: t("chatActivity.enteringReviewMode"), completedLabel: t("chatActivity.enteredReviewMode"), failedLabel: t("chatActivity.couldnTEnterReviewMode"), interruptedLabel: t("chatActivity.reviewModeChangeStopped"), detail };
     }
     case "hook":
     case "safety": {
@@ -189,47 +190,47 @@ export function providerActivityPresentation(item: TaskChatProviderActivityItem)
       };
     }
     case "memory":
-      return { icon: BookOpen, runningLabel: "Checking memory", completedLabel: "Referenced memory", failedLabel: "Memory lookup failed", interruptedLabel: "Memory lookup stopped", detail };
+      return { icon: BookOpen, runningLabel: t("chatActivity.checkingMemory"), completedLabel: t("chatActivity.referencedMemory"), failedLabel: t("chatActivity.memoryLookupFailed"), interruptedLabel: t("chatActivity.memoryLookupStopped"), detail };
     case "terminal":
-      return { icon: TerminalSquare, runningLabel: "Sending terminal input", completedLabel: "Sent terminal input", failedLabel: "Terminal input failed", interruptedLabel: "Terminal input stopped", detail };
+      return { icon: TerminalSquare, runningLabel: t("chatActivity.sendingTerminalInput"), completedLabel: t("chatActivity.sentTerminalInput"), failedLabel: t("chatActivity.terminalInputFailed"), interruptedLabel: t("chatActivity.terminalInputStopped"), detail };
     case "wait": {
       const planned = durationLabel(providerDetail(item, "Planned Duration Ms"));
       const elapsed = durationLabel(providerDetail(item, "Elapsed Duration Ms"));
       return {
         icon: Clock3,
-        runningLabel: planned ? `Waiting ${planned}` : "Waiting",
-        completedLabel: elapsed ?? planned ? `Waited ${elapsed ?? planned}` : "Finished waiting",
-        failedLabel: "Wait failed",
-        interruptedLabel: elapsed ? `Stopped waiting after ${elapsed}` : "Wait stopped",
+        runningLabel: planned ? t("chatActivity.waiting", { duration: planned }) : t("chatTools.waiting"),
+        completedLabel: elapsed ?? planned ? t("chatActivity.waited", { duration: elapsed ?? planned }) : t("chatTools.finishedWaiting"),
+        failedLabel: t("chatActivity.waitFailed"),
+        interruptedLabel: elapsed ? t("chatActivity.stoppedWaiting", { duration: elapsed }) : t("chatActivity.waitStopped"),
       };
     }
     case "verification": {
       const status = providerDetail(item, "Status");
       return {
         icon: status === "passed" ? CircleCheck : status === "failed" ? CircleX : CircleDashed,
-        runningLabel: "Running a check",
-        completedLabel: status === "not_run" ? "Check not run" : "Check passed",
-        failedLabel: "Check failed",
-        interruptedLabel: "Check not run",
+        runningLabel: t("chatActivity.runningACheck"),
+        completedLabel: status === "not_run" ? t("chatActivity.checkNotRun") : t("chatActivity.checkPassed"),
+        failedLabel: t("chatTools.checkFailed"),
+        interruptedLabel: t("chatActivity.checkNotRun"),
         detail: item.summary,
       };
     }
     case "provider_notice":
-      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: "Provider notice", completedLabel: "Provider notice", failedLabel: "Provider error", interruptedLabel: "Provider notice", detail };
+      return { icon: providerNoticeSeverity(item) === "info" ? Info : AlertTriangle, runningLabel: t("chatActivity.providerNotice"), completedLabel: t("chatActivity.providerNotice"), failedLabel: t("chatTools.providerError"), interruptedLabel: t("chatActivity.providerNotice"), detail };
   }
 }
 
 function workspaceChangePresentation(item: TaskChatWorkspaceChangeItem): TaskChatActivityPresentation {
   const count = item.totals.files || item.files.length;
-  const detail = count > 0 ? `${count} ${count === 1 ? "file" : "files"}` : undefined;
-  return { icon: FilePenLine, runningLabel: "Editing files", completedLabel: "Edited files", detail };
+  const detail = count > 0 ? t("chatActivity.fileCount", { count }) : undefined;
+  return { icon: FilePenLine, runningLabel: t("chatActivity.editingFiles"), completedLabel: t("chatTools.editedFiles"), detail };
 }
 
 function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatActivityPresentation {
   return {
     icon: FileText,
-    runningLabel: "Referencing a file",
-    completedLabel: "Referenced a file",
+    runningLabel: t("chatActivity.referencingAFile"),
+    completedLabel: t("chatActivity.referencedAFile"),
     detail: item.line == null ? item.path : `${item.path}:${item.line}`,
   };
 }
@@ -237,8 +238,8 @@ function workspaceFilePresentation(item: TaskChatWorkspaceFileItem): TaskChatAct
 function resourcePresentation(item: TaskChatMaterializedResourceItem): TaskChatActivityPresentation {
   return {
     icon: item.resourceKind === "document" ? FileText : PackageCheck,
-    runningLabel: "Saving a resource",
-    completedLabel: item.resourceKind === "document" ? "Added a document" : "Added a deliverable",
+    runningLabel: t("chatActivity.savingAResource"),
+    completedLabel: item.resourceKind === "document" ? t("chatActivity.addedADocument") : t("chatActivity.addedADeliverable"),
     detail: item.title,
   };
 }
@@ -266,7 +267,7 @@ export function protocolActivityLabel(item: TaskChatProtocolItem, presentation: 
   if (item.surface !== "provider_activity") {
     return protocolActivityIsRunning(item) ? presentation.runningLabel : presentation.completedLabel;
   }
-  if (item.status === "failed") return presentation.failedLabel ?? `${presentation.completedLabel} · failed`;
-  if (item.status === "interrupted") return presentation.interruptedLabel ?? `${presentation.completedLabel} · interrupted`;
+  if (item.status === "failed") return presentation.failedLabel ?? t("issues.text.failedActivity", { label: presentation.completedLabel });
+  if (item.status === "interrupted") return presentation.interruptedLabel ?? t("issues.text.interruptedActivity", { label: presentation.completedLabel });
   return item.status === "running" ? presentation.runningLabel : presentation.completedLabel;
 }

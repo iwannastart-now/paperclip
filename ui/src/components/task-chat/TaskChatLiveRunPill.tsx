@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import type { ExecutionProjection } from "@paperclipai/shared";
 import { Loader2 } from "lucide-react";
 import type { TranscriptEntry } from "../../adapters";
@@ -30,8 +31,8 @@ export function toolCountSummaryFromEntries(entries: readonly TranscriptEntry[])
     else other += 1;
   }
   const parts: string[] = [];
-  if (commands > 0) parts.push(`ran ${commands} command${commands === 1 ? "" : "s"}`);
-  if (other > 0) parts.push(`called ${other} tool${other === 1 ? "" : "s"}`);
+  if (commands > 0) parts.push(t("issues.thread.ranCommands", { count: commands }));
+  if (other > 0) parts.push(t("issues.thread.calledTools", { count: other }));
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
@@ -58,6 +59,7 @@ export function TaskChatLiveRunPill({
   finishedAtMs?: number | null;
   toolSummary: string | null;
 }) {
+  const { t } = useTranslation();
   const active = !isTerminalRunStatus(status);
   const shimmer = useTaskChatShimmer("working");
   // One shared page-wide ticker drives the live elapsed readout, matching the
@@ -70,8 +72,8 @@ export function TaskChatLiveRunPill({
     ? formatDurationWords(elapsedMs)
     : null;
   const failed = ["failed", "timed_out", "cancelled", "interrupted"].includes(status);
-  const verb = active ? "Working" : failed ? "Stopped" : "Worked";
-  const suffix = elapsed ? `for ${elapsed}` : null;
+  const verb = active ? t("issues.thread.working") : failed ? t("inbox.blockedReasons.stopped") : t("issues.thread.worked");
+  const suffix = elapsed ? t("issues.thread.forDuration", { duration: elapsed }) : null;
 
   return (
     <div

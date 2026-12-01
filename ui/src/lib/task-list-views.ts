@@ -1,10 +1,10 @@
 import type { Issue } from "@paperclipai/shared";
 
 export const taskListViews = [
-  { value: "inbox", label: "Mine" },
-  { value: "unread", label: "Unread" },
-  { value: "blocked", label: "Needs attention" },
-  { value: "all", label: "All tasks" },
+  { value: "inbox", label: "issues.listControls.viewMine" },
+  { value: "unread", label: "issues.listControls.viewUnread" },
+  { value: "blocked", label: "issues.listControls.viewNeedsattention" },
+  { value: "all", label: "issues.listControls.viewAlltasks" },
 ] as const;
 
 export type TaskListView = typeof taskListViews[number]["value"];

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Brain, CirclePause, Gauge, Layers3 } from "lucide-react";
 import type { TaskChatActivityPhaseItem } from "./task-chat-model";
 import {
@@ -9,20 +10,20 @@ import { protocolActivityPresentation, providerNoticeSeverity } from "./task-cha
 
 type Activity = TaskChatActivityPhaseItem["items"][number];
 const labels: Record<ToolFamily, string> = {
-  terminal: "Ran commands",
-  grep: "Searched files",
-  search: "Searched files",
-  read: "Read files",
-  edit: "Edited files",
-  web: "Searched the web",
-  plan: "Worked on a plan",
-  question: "Requested input",
-  agent: "Worked with agents",
-  safety: "Reviewed safety",
-  image: "Worked with images",
-  wait: "Waited",
-  mcp: "Used connected tools",
-  other: "Used tools",
+  terminal: "chatTools.ranCommands",
+  grep: "chatTools.searchedFiles",
+  search: "chatTools.searchedFiles",
+  read: "chatTools.readFiles",
+  edit: "chatTools.editedFiles",
+  web: "chatTools.searchedTheWeb",
+  plan: "chatTools.workedPlan",
+  question: "chatTools.requestedInput",
+  agent: "chatTools.workedAgents",
+  safety: "chatTools.reviewedSafety",
+  image: "chatTools.workedImages",
+  wait: "chatTools.waited",
+  mcp: "chatTools.usedConnected",
+  other: "chatTools.usedTools",
 };
 
 /** Describe observed activities, never infer success from a finished group. */
@@ -85,18 +86,18 @@ export function completedActivitySummary(items: Activity[]) {
           // A hook or reviewer that stopped an action is the headline of the
           // group; routine passes only describe a group with nothing else.
           if (p.tone === "blocked" || p.tone === "failed") add(p.completedLabel, p.icon, -1);
-          else quietGovernance.push({ label: item.family === "hook" ? "Ran hooks" : "Auto-reviewed actions", single: p.completedLabel, icon: p.icon, order });
+          else quietGovernance.push({ label: item.family === "hook" ? t("chatTools.ranHooks") : t("chatTools.autoReviewed"), single: p.completedLabel, icon: p.icon, order });
           continue;
         }
         if (item.surface === "provider_activity" && item.family === "verification") {
           // A failed check stays visible even when the compact label truncates.
-          if (item.status === "failed") add("Check failed", p.icon, -1);
-          else if (item.details.find((entry) => entry.label === "Status")?.value === "not_run") add("Skipped checks", p.icon, order);
-          else add("Ran checks", p.icon, order);
+          if (item.status === "failed") add(t("chatTools.checkFailed"), p.icon, -1);
+          else if (item.details.find((entry) => entry.label === "Status")?.value === "not_run") add(t("chatTools.skippedChecks"), p.icon, order);
+          else add(t("chatTools.ranChecks"), p.icon, order);
           continue;
         }
         if (item.surface === "provider_activity" && item.eventType === "model.route.changed") {
-          add("Switched models", p.icon, order);
+          add(t("chatTools.switchedModels"), p.icon, order);
           continue;
         }
         const family =
@@ -104,24 +105,24 @@ export function completedActivitySummary(items: Activity[]) {
         const label =
           (
             {
-              research: "Searched the web",
-              plan: "Worked on a plan",
-              delegation: "Worked with agents",
-              artifact: "Worked with artifacts",
-              context: "Managed context",
-              memory: "Checked memory",
-              model_identity: "Checked model settings",
-              review: "Worked in review mode",
-              hook: "Ran hooks",
-              safety: "Reviewed safety",
-              terminal: "Ran commands",
-              wait: "Waited",
-              verification: "Ran checks",
-              workspace_change: "Worked on files",
-              workspace_file: "Referenced files",
-              resource: "Added resources",
+              research: t("chatTools.searchedTheWeb"),
+              plan: t("chatTools.workedPlan"),
+              delegation: t("chatTools.workedAgents"),
+              artifact: t("chatTools.workedArtifacts"),
+              context: t("chatTools.managedContext"),
+              memory: t("chatTools.checkedMemory"),
+              model_identity: t("chatTools.checkedModelSettings"),
+              review: t("chatTools.workedReviewMode"),
+              hook: t("chatTools.ranHooks"),
+              safety: t("chatTools.reviewedSafety"),
+              terminal: t("chatTools.ranCommands"),
+              wait: t("chatTools.waited"),
+              verification: t("chatTools.ranChecks"),
+              workspace_change: t("chatTools.workedFiles"),
+              workspace_file: t("chatTools.referencedFiles"),
+              resource: t("chatTools.addedResources"),
             } as Record<string, string>
-          )[family] ?? "Used tools";
+          )[family] ?? t("chatTools.usedTools");
         add(label, p.icon, order);
       }
     }
@@ -131,12 +132,12 @@ export function completedActivitySummary(items: Activity[]) {
       ?? notices.find((notice) => notice.severity === "warning")
       ?? notices[0]!;
     const label = notices.length === 1
-      ? strongest.summary || "Received a provider update"
+      ? strongest.summary || t("chatTools.providerUpdateReceived")
       : strongest.severity === "error"
-        ? "Provider error reported"
+        ? t("chatTools.providerErrorReported")
         : strongest.severity === "warning"
-          ? "Provider warning reported"
-          : "Received provider updates";
+          ? t("chatTools.providerWarningReported")
+          : t("chatTools.providerUpdatesReceived");
     // One notice category leaves room for actual work. Keep warnings and errors
     // visible when the compact label truncates other activity categories.
     add(label, strongest.icon, strongest.severity === "info" ? notices[0]!.order : -1);
@@ -149,10 +150,10 @@ export function completedActivitySummary(items: Activity[]) {
     const succeeded = completedFamilies.has(tool.family);
     const label =
       tool.family === "read" && !succeeded
-        ? "Checked files"
+        ? t("chatTools.checkedFiles")
         : tool.family === "edit" && !succeeded
-          ? "Worked on files"
-          : labels[tool.family];
+          ? t("chatTools.workedFiles")
+          : t(labels[tool.family]);
     add(label, tool.icon, tool.order);
   }
   if (!categories.size) {
@@ -162,10 +163,10 @@ export function completedActivitySummary(items: Activity[]) {
   }
   if (!categories.size) {
     if (items.some((item) => item.kind === "thinking"))
-      add("Thought through the task", Brain);
+      add(t("chatTools.thoughtTask"), Brain);
     else if (items.some((item) => item.kind === "marker"))
-      add("Activity stopped", CirclePause);
-    else add("Recorded usage", Gauge);
+      add(t("chatTools.activityStopped"), CirclePause);
+    else add(t("chatTools.recordedUsage"), Gauge);
   }
   const values = [...categories.values()].sort((a, b) => a.order - b.order);
   const join = (parts: string[]) =>
@@ -176,7 +177,7 @@ export function completedActivitySummary(items: Activity[]) {
   return {
     label:
       values.length > 3
-        ? `${join(values.slice(0, 2).map((v) => v.label))}, and more`
+        ? t("chatTools.moreSummary", { summary: join(values.slice(0, 2).map((v) => v.label)) })
         : fullLabel,
     fullLabel,
     icon: values.length === 1 ? values[0].icon : Layers3,

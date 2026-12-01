@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 // @vitest-environment jsdom
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -32,7 +33,7 @@ vi.mock("@/context/BreadcrumbContext", () => ({ useBreadcrumbs: () => ({ setBrea
 vi.mock("@/components/TaskListToolbar", () => ({ TaskListToolbar: ({ filters, view, onViewChange, onLayoutChange }: { filters: Omit<ComponentProps<typeof IssueFilterPanel>, "onClear">; view: TaskListView; onViewChange: (view: TaskListView) => void; onLayoutChange: (layout: "list" | "board") => void }) => <>
   {mocks.realFilters ? <IssueFilterPanel {...filters} onClear={() => filters.onChange({ labels: [] })} /> : null}
   <span data-selected-view>{view}</span>
-  {taskListViews.map(option => <button key={option.value} onClick={() => onViewChange(option.value)}>{option.label}</button>)}
+  {taskListViews.map(option => <button key={option.value} onClick={() => onViewChange(option.value)}>{t(option.label)}</button>)}
   <button onClick={() => filters.onChange({ routineTasksOnly: true })}>Routine tasks</button>
   <button onClick={() => filters.onChange({ routineTasksOnly: false })}>Show other tasks</button>
   <button onClick={() => filters.onChange({ liveOnly: true })}>Live runs only</button>
@@ -84,7 +85,8 @@ describe("Coordinator tasks using the proposed table", () => {
     expect([...host.querySelectorAll("[data-task-id]")].map(row => row.getAttribute("data-task-id"))).toEqual(ids);
     expect(host.querySelector("output")?.textContent).toBe(`?view=${view}`);
   });
-  it.each(taskListViews)("remembers $label when leaving Tasks and returning without a view URL", async ({ value, label }) => {
+  it.each(taskListViews)("remembers $label when leaving Tasks and returning without a view URL", async ({ value, label: labelKey }) => {
+    const label = t(labelKey);
     await mount("/issues");
     flushSync(() => [...host.querySelectorAll("button")].find(button => button.textContent === label)!.click());
     await vi.waitFor(() => expect(localStorage.getItem(taskListViewStorageKey("coordinator", "person"))).toBe(value));

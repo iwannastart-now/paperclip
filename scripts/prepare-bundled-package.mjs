@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const nativeTargets = ["linux-x64", "darwin-arm64", "darwin-x64"];
 
-export function materializePublishManifest(pkg) {
+export function materializePublishManifest(pkg, workspaceVersions = {}) {
   const publishConfig = pkg.publishConfig ?? {};
   const publishManifest = { ...pkg };
 
@@ -24,7 +24,8 @@ export function materializePublishManifest(pkg) {
         if (typeof specifier !== "string" || !specifier.startsWith("workspace:")) return [name, specifier];
         const range = specifier.slice("workspace:".length);
         const prefix = range === "^" || range === "~" ? range : "";
-        return [name, `${prefix}${pkg.version}`];
+        // Git-ref installs keep each workspace package's own version (release.sh aligns them first).
+        return [name, `${prefix}${workspaceVersions[name] ?? pkg.version}`];
       }),
     );
   }
@@ -401,7 +402,14 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
 
   const deployedPackagePath = resolve(destinationDir, "package.json");
-  const publishManifest = materializePublishManifest(sourcePackage);
+  const releaseManifestPath = resolve(sourceRoot, "scripts", "release-package-manifest.json");
+  const workspaceVersions = existsSync(releaseManifestPath)
+    ? Object.fromEntries(JSON.parse(readFileSync(releaseManifestPath, "utf8")).flatMap((entry) => {
+      const entryPackagePath = resolve(sourceRoot, entry.dir, "package.json");
+      return existsSync(entryPackagePath) ? [[entry.name, JSON.parse(readFileSync(entryPackagePath, "utf8")).version]] : [];
+    }))
+    : {};
+  const publishManifest = materializePublishManifest(sourcePackage, workspaceVersions);
   const rootPackage = JSON.parse(readFileSync(resolve(sourceRoot, "package.json"), "utf8"));
   const profileData = bundledDependencies.includes("@agentclientprotocol/codex-acp")
     ? JSON.parse(readFileSync(resolve(sourceRoot, "packages/paperclip-runner/acpx-profiles.json"), "utf8")) : undefined;
@@ -463,6 +471,11 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
   writeFileSync(deployedPackagePath, `${JSON.stringify(stageBundledEsbuildOptionalDependencies(destinationDir,
     JSON.parse(readFileSync(deployedPackagePath, "utf8"))), null, 2)}\n`);
+  // The staged copy is already built. npm pack runs lifecycle hooks in the staged directory, outside the
+  // workspace, where build hooks such as the server prepack (prepare:ui-dist + build) cannot work.
+  const packedManifest = JSON.parse(readFileSync(deployedPackagePath, "utf8"));
+  for (const hook of ["prepack", "postpack", "prepare", "prepublishOnly"]) delete packedManifest.scripts?.[hook];
+  writeFileSync(deployedPackagePath, `${JSON.stringify(packedManifest, null, 2)}\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

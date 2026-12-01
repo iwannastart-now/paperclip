@@ -37,24 +37,24 @@ describe("LanguageToggle", () => {
   it("switches to the next locale, persists it, and updates the document language", async () => {
     let afterToggleCalls = 0;
     act(() => {
-      root.render(<LanguageToggle locales={["en", "pt-BR"]} onAfterToggle={() => { afterToggleCalls += 1; }} />);
+      root.render(<LanguageToggle locales={["en", "id"]} onAfterToggle={() => { afterToggleCalls += 1; }} />);
     });
 
     const button = container.querySelector("button");
-    expect(button?.textContent).toBe("Switch language to Português (Brasil)");
-    expect(button?.getAttribute("aria-label")).toBe("Switch language to Português (Brasil)");
+    expect(button?.textContent).toBe("Switch language to Indonesia");
+    expect(button?.getAttribute("aria-label")).toBe("Switch language to Indonesia");
 
     await act(async () => {
       button?.click();
       await Promise.resolve();
     });
 
-    expect(i18n.language).toBe("pt-BR");
-    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("pt-BR");
-    expect(document.documentElement.lang).toBe("pt-BR");
+    expect(i18n.language).toBe("id");
+    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("id");
+    expect(document.documentElement.lang).toBe("id");
     expect(afterToggleCalls).toBe(1);
-    expect(container.querySelector("button")?.textContent).toBe("Mudar o idioma para English");
-    expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Mudar o idioma para English");
+    expect(container.querySelector("button")?.textContent).toBe("Ganti bahasa ke English");
+    expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Ganti bahasa ke English");
   });
 
   it("renders nothing when only one locale is selectable", () => {

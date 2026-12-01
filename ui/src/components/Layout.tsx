@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n";
 import { CoordinatorPresentation } from "./coordinator/CoordinatorPresentation";
 import { CoordinatorChatReferencesProvider } from "./coordinator/CoordinatorChatReferences";
 import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceEnabled";
@@ -85,6 +86,7 @@ const RESERVED_APP_SUBPATHS = new Set([
 ]);
 
 export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
+  const { t } = useTranslation();
   const designSandbox = useDesignSandbox();
   const {
     sidebarOpen,
@@ -319,8 +321,8 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     });
     if (bounce) {
       pushToast?.({
-        title: `${matchedCompany.name} is archived`,
-        body: `Switched to ${bounce.name}.`,
+        title: t("nav.company.archived", { company: matchedCompany.name }),
+        body: t("nav.company.switched", { company: bounce.name }),
         tone: "info",
         dedupeKey: `archived-company-bounce:${matchedCompany.id}`,
       });
@@ -338,7 +340,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     ) {
       setSelectedCompanyId(matchedCompany.id, { source: "route_sync" });
     }
-  }, [
+  }, [t,
     companyPrefix,
     companies,
     companiesLoading,
@@ -612,7 +614,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
             type="button"
             className="fixed inset-0 z-40 bg-black/50"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
+            aria-label={t("nav.closeSidebar")}
           />
         )}
 

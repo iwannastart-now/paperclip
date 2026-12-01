@@ -12,6 +12,7 @@ import {
   writeStoredLocale,
 } from "./locale-preference";
 import { availableLocales } from ".";
+import { localeMessages, supportedLocales } from "./locales";
 
 const english = { a: "One", b: "Two", c: { d: "Three", e: "Four" } };
 
@@ -37,8 +38,11 @@ describe("locale preference", () => {
     expect(selectableLocales(locales, 0.2)).toEqual(["en", "de", "pt-BR"]);
   });
 
-  it("includes Brazilian Portuguese in the bundled selectable locales", () => {
-    expect(availableLocales).toEqual(expect.arrayContaining(["en", "pt-BR"]));
+  it("keeps bundled locales while offering only those with sufficient coverage", () => {
+    expect(supportedLocales).toEqual(expect.arrayContaining(["en", "id", "pt-BR"]));
+    expect(availableLocales).toEqual(expect.arrayContaining(["en", "id"]));
+    expect(localeCoverage(localeMessages.id, localeMessages.en)).toBeGreaterThanOrEqual(0.8);
+    expect(availableLocales.includes("pt-BR")).toBe(localeCoverage(localeMessages["pt-BR"], localeMessages.en) >= 0.8);
     expect(availableLocales).not.toContain("de");
   });
 

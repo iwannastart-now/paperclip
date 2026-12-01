@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeToggle } from "./ThemeToggle";
+import { i18n } from "@/i18n";
 
 const mockToggleTheme = vi.hoisted(() => vi.fn());
 const mockTheme = vi.hoisted(() => ({ value: "dark" as "dark" | "light" }));
@@ -37,6 +38,28 @@ describe("ThemeToggle", () => {
     container.remove();
     document.body.innerHTML = "";
     vi.clearAllMocks();
+  });
+
+  it("updates a mounted menu when the language changes and restores English", async () => {
+    const root = createRoot(container);
+    try {
+      await act(async () => {
+        await i18n.changeLanguage("en");
+        root.render(<ThemeToggle variant="menu-action" />);
+      });
+      expect(container.textContent).toContain("Switch to light mode");
+      await act(async () => { await i18n.changeLanguage("id"); });
+      expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Gunakan mode terang");
+      expect(container.textContent).toContain("Ubah tampilan aplikasi.");
+      await act(async () => { await i18n.changeLanguage("en"); });
+      expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Switch to light mode");
+      expect(container.textContent).toContain("Toggle the app appearance.");
+    } finally {
+      await act(async () => {
+        root.unmount();
+        await i18n.changeLanguage("en");
+      });
+    }
   });
 
   it("renders an icon button by default with the 'switch to light' label when current theme is dark", async () => {

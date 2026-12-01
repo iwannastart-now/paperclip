@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectPopover } from "../../components/ui/select";
 import { AdapterMark } from "../../components/AdapterMark";
 import { MuseRunnerConnection } from "../../components/MuseRunnerConnection";
@@ -38,7 +39,7 @@ import {
 const inputClass =
   "w-full rounded-md border border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40";
 const instructionsFileHint =
-  "Absolute path to a markdown file (e.g. AGENTS.md) that defines this agent's behavior. Injected into the system prompt at runtime. Note: Codex may still auto-apply repo-scoped AGENTS.md files from the workspace.";
+  "adapters.config.absolutePathToAMarkdownFileEGAGENTSMdThatDefinesThisAgentSBehaviorInjefc347d";
 const defaultOpenCodeRunnerModel = "openrouter/deepseek/deepseek-v4-flash-0731";
 const defaultAcpxClaudeModel = "claude-opus-5-5";
 const defaultClaudeManagedModel = "claude-sonnet-5";
@@ -48,8 +49,8 @@ const runnerHarnessOptions = [
   { value: "opencode", label: "OpenCode 1.18.34", adapter: "opencode_local" },
   { value: "claude_managed", label: "Claude Managed", adapter: "claude_local" },
   { value: "aws_agentcore", label: "AWS AgentCore", adapter: "aws_agentcore" },
-  { value: "acpx", label: "ACP agents", adapter: "acpx_local" },
-  { value: "cursor_cloud", label: "Cursor Cloud (experimental)", adapter: "cursor_cloud" },
+  { value: "acpx", get label() { return t("adapters.config.acpAgents"); }, adapter: "acpx_local" },
+  { value: "cursor_cloud", get label() { return t("adapters.config.cursorCloudExperimental"); }, adapter: "cursor_cloud" },
   { value: "grok", label: "Grok Build", adapter: "grok_local" },
 ];
 
@@ -85,6 +86,7 @@ export function CodexLocalConfigFields({
   managedSandboxOnly,
   hideRunnerHarness,
 }: AdapterConfigFieldsProps) {
+  const { t } = useTranslation();
   const runnerManaged = adapterType === "paperclip_runner";
   // The execution engine picks which binary runs on the execution host, and the
   // ACP sub-fields below name host paths. The platform-managed environment owns
@@ -100,7 +102,7 @@ export function CodexLocalConfigFields({
   const runnerPermissionCapability: PaperclipRunnerPermissionCapability =
     isPaperclipRunnerProvider(runnerProvider)
       ? PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[runnerProvider]
-      : { configurable: false, defaultMode: "provider-managed", options: [], description: "Unknown provider configuration is preserved." };
+      : { configurable: false, defaultMode: "provider-managed", options: [], description: t("adapters.config.unknownProviderConfigurationIsPreserved") };
   const isMuse = runnerProvider === "muse";
   const isCursorCloud = runnerProvider === "cursor_cloud";
   const isExternal = isMuse || runnerProvider === "openai_dot" || runnerProvider === "grok_bot";
@@ -193,20 +195,20 @@ export function CodexLocalConfigFields({
   const supportedModelsLabel =
     CODEX_LOCAL_FAST_MODE_SUPPORTED_MODELS.join(", ");
   const fastModeMessage = fastModeManualModel
-    ? "Fast mode will be passed through for this manual model. If Codex rejects it, turn the toggle off."
+    ? t("adapters.config.fastModeWillBePassedThroughForThisManualModelIfCodexRejectsItTurnTheToggleOff")
     : fastModeSupported
-      ? "Fast mode consumes credits/tokens much faster than standard Codex runs."
-      : `Fast mode currently only works on ${supportedModelsLabel} or manual model IDs. Paperclip will ignore this toggle until the model is switched.`;
+      ? t("adapters.config.fastModeConsumesCreditsTokensMuchFasterThanStandardCodexRuns")
+      : t("adapters.text.fastModels", { models: supportedModelsLabel });
 
   return configFieldsForSection(section, (
     <>
       {!hideEngineChoice && (
         <Field
-          label="Execution engine"
-          hint="Default uses ACP. If ACP is unavailable, the run fails with a setup error. Choose CLI explicitly to use it."
+          label={t("adapters.config.executionEngine")}
+          hint={t("adapters.config.defaultUsesACPIfACPIsUnavailableTheRunFailsWithASetupErrorChooseCLIExplicitlyToUseIt")}
         >
           <SelectPopover
-            aria-label="Execution engine"
+            aria-label={t("adapters.config.executionEngine")}
             value={engine}
             onValueChange={(next) => {
               const value =
@@ -224,7 +226,7 @@ export function CodexLocalConfigFields({
                   );
             }}
             options={[
-              { value: "auto", label: "Default (ACP)" },
+              { value: "auto", label: t("adapters.config.defaultACP") },
               { value: "cli", label: "Codex CLI" },
               { value: "acp", label: "ACP" },
             ]}
@@ -233,8 +235,8 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && !hideRunnerHarness && !isExternal && (
         <Field configSection="adapter"
-          label="Harness"
-          hint="Choose the agent harness that runs your tasks."
+          label={t("adapters.config.harness")}
+          hint={t("adapters.config.chooseTheAgentHarnessThatRunsYourTasks")}
         >
           <Select
             value={runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") === "grok" ? "grok" : runnerProvider}
@@ -289,13 +291,13 @@ export function CodexLocalConfigFields({
               }
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Harness"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label={t("adapters.config.harness")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {!isPaperclipRunnerProvider(runnerProvider) && <SelectItem value={runnerProvider} disabled>{runnerProvider} (unknown provider)</SelectItem>}
+              {!isPaperclipRunnerProvider(runnerProvider) && <SelectItem value={runnerProvider} disabled>{runnerProvider} {t("adapters.config.unknownProvider")}</SelectItem>}
               {runnerHarnessOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   <AdapterMark type={option.adapter} className="size-4" />
-                  {option.label}
+                  {t(`adapters.permissions.${runnerProvider}.${option.value}`, { defaultValue: option.label })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -304,12 +306,12 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && runnerProvider === "grok_bot" && <GrokBotConnection companyId={companyId} agentId={agentId} />}
       {runnerManaged && isCursorCloud && <>
-        <p className="text-sm text-muted-foreground">Experimental. Cursor hosts this agent’s execution environment. A Paperclip computer is not required. Cursor manages command permissions; effective model identity is unavailable. Agent environment settings support only CURSOR_API_KEY. Configure hosted secrets in your Cursor Cloud environment.</p>
+        <p className="text-sm text-muted-foreground">{t("adapters.config.experimentalCursorHostsThisAgentSExecutionEnvironmentAPaperclipCompute7a99a9")}</p>
         {[
-          { key: "repoUrl", label: "GitHub repository", fallback: "", legacy: undefined, placeholder: "https://github.com/your-org/repo", hint: "Select a repository or a named Cursor cloud environment." },
-          { key: "repoRef", label: "Starting ref", fallback: config.repoStartingRef ?? "", legacy: "repoStartingRef", placeholder: "Repository default" },
-          { key: "prUrl", label: "Pull request URL", fallback: config.repoPullRequestUrl ?? "", legacy: "repoPullRequestUrl", placeholder: "Optional" },
-          { key: "cloudEnvName", label: "Cursor cloud environment", fallback: config.runtimeEnvName ?? "", legacy: "runtimeEnvName", placeholder: "Use instead of a repository" },
+          { key: "repoUrl", label: t("adapters.config.githubRepository"), fallback: "", legacy: undefined, placeholder: "https://github.com/your-org/repo", hint: t("adapters.config.selectARepositoryOrANamedCursorCloudEnvironment") },
+          { key: "repoRef", label: t("adapters.config.startingRef"), fallback: config.repoStartingRef ?? "", legacy: "repoStartingRef", placeholder: t("adapters.config.repositoryDefault") },
+          { key: "prUrl", label: t("adapters.config.pullRequestURL"), fallback: config.repoPullRequestUrl ?? "", legacy: "repoPullRequestUrl", placeholder: t("adapters.config.optional") },
+          { key: "cloudEnvName", label: t("adapters.config.cursorCloudEnvironment"), fallback: config.runtimeEnvName ?? "", legacy: "runtimeEnvName", placeholder: t("adapters.config.useInsteadOfARepository") },
         ].map(field => <Field key={field.key} configSection="adapter" label={field.label} hint={field.hint}>
           <DraftInput value={String(runnerSchemaValue(field.key, field.fallback))} placeholder={field.placeholder} className={inputClass}
             onCommit={value => {
@@ -318,32 +320,32 @@ export function CodexLocalConfigFields({
             }} />
         </Field>)}
         {[
-          { key: "workOnCurrentBranch", label: "Work on current branch" },
-          { key: "autoCreatePR", label: "Auto-create pull request" },
-          { key: "skipReviewerRequest", label: "Skip reviewer request" },
+          { key: "workOnCurrentBranch", label: t("adapters.config.workOnCurrentBranch") },
+          { key: "autoCreatePR", label: t("adapters.config.autoCreatePullRequest") },
+          { key: "skipReviewerRequest", label: t("adapters.config.skipReviewerRequest") },
         ].map(field => <ToggleField key={field.key} label={field.label}
           checked={runnerSchemaValue(field.key, false) === true} onChange={value => updateRunnerSchemaValue(field.key, value)} />)}
       </>}
       {runnerManaged && runnerProvider === "openai_dot" && <>
-        <Field configSection="adapter" label="Dot connection" hint="A verified event round trip is required before assigning work.">
+        <Field configSection="adapter" label={t("adapters.config.dotConnection")} hint={t("adapters.config.aVerifiedEventRoundTripIsRequiredBeforeAssigningWork")}>
           <DotRunnerConnection companyId={companyId} agentId={agentId} bindingId={String(runnerSchemaValue("dotBindingId", ""))} onBinding={id => updateRunnerSchemaValue("dotBindingId", id)} />
         </Field>
-        <ToggleField label="Read task attachments" hint="Let Dot read files attached to its current assigned task. File contents are sent to OpenAI. Does not require workspace command access; off by default."
+        <ToggleField label={t("adapters.config.readTaskAttachments")} hint={t("adapters.config.letDotReadFilesAttachedToItsCurrentAssignedTaskFileContentsAreSentToOpa37a60")}
           checked={runnerSchemaValue("dotAttachmentAccess", false) === true} onChange={value => updateRunnerSchemaValue("dotAttachmentAccess", value)} />
-        <ToggleField label="Workspace files and commands" hint="Let Dot read and write its assigned workspace and publish files. Requires a local Runner. Commands are available only on Linux with bubblewrap; they cannot read your home directory or use injected credentials."
+        <ToggleField label={t("adapters.config.workspaceFilesAndCommands")} hint={t("adapters.config.letDotReadAndWriteItsAssignedWorkspaceAndPublishFilesRequiresALocalRuncb764c")}
           checked={runnerSchemaValue("dotWorkspaceAccess", false) === true} onChange={value => updateRunnerSchemaValue("dotWorkspaceAccess", value)} />
-        <ToggleField label="Allow externally billed provider" hint="Dot does not report token usage or cost. Paperclip cannot enforce a provider spend ceiling; known company and agent budget limits still apply."
+        <ToggleField label={t("adapters.config.allowExternallyBilledProvider")} hint={t("adapters.config.dotDoesNotReportTokenUsageOrCostPaperclipCannotEnforceAProviderSpendCe7fdd15")}
           checked={runnerSchemaValue("allowUnmeteredProvider", false) === true} onChange={value => updateRunnerSchemaValue("allowUnmeteredProvider", value)} />
       </>}
       {runnerManaged && isMuse && <>
-        <Field configSection="adapter" label="Muse connection" hint="Pairing, receiver contact, background reply, and agent setup are verified separately.">
+        <Field configSection="adapter" label={t("adapters.config.museConnection")} hint={t("adapters.config.pairingReceiverContactBackgroundReplyAndAgentSetupAreVerifiedSeparately")}>
           <MuseRunnerConnection companyId={companyId} agentId={agentId} />
         </Field>
-        <ToggleField label="Allow externally billed provider" hint="Muse does not report usage or cost. Paperclip cannot enforce a Muse spend ceiling; known company and agent budget limits still apply."
+        <ToggleField label={t("adapters.config.allowExternallyBilledProvider")} hint={t("adapters.config.museDoesNotReportUsageOrCostPaperclipCannotEnforceAMuseSpendCeilingKno54f858")}
           checked={runnerSchemaValue("allowUnmeteredProvider", false) === true} onChange={value => updateRunnerSchemaValue("allowUnmeteredProvider", value)} />
       </>}
       {runnerManaged && !hideRunnerHarness && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") !== "grok" && (
-        <Field configSection="adapter" label="ACP agent" hint="Choose a qualified harness and enter its exact model ID.">
+        <Field configSection="adapter" label={t("adapters.config.acpAgent")} hint={t("adapters.config.chooseAQualifiedHarnessAndEnterItsExactModelID")}>
           <Select
             value={String(isCreate ? values!.adapterSchemaValues?.acpxAgent ?? "claude" : eff("adapterConfig", "acpxAgent", config.acpxAgent ?? "claude"))}
             onValueChange={(value) => {
@@ -355,12 +357,12 @@ export function CodexLocalConfigFields({
                 adapterSchemaValues: { ...values!.adapterSchemaValues, acpxAgent: profile.value, acpxSessionMode, piThinkingLevel } });
               else { mark("adapterConfig", "acpxAgent", profile.value); mark("adapterConfig", "acpxSessionMode", acpxSessionMode); mark("adapterConfig", "piThinkingLevel", piThinkingLevel); mark("adapterConfig", "model", profile.value === "claude" ? defaultAcpxClaudeModel : ""); }
             }}>
-            <SelectTrigger className="w-full" aria-label="ACP agent"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label={t("adapters.config.acpAgent")}><SelectValue /></SelectTrigger>
             <SelectContent>
               {PAPERCLIP_RUNNER_ACPX_PROFILES.map(profile => (
                 <SelectItem key={profile.value} value={profile.value} disabled={!profile.qualified}>
                   <AdapterMark type={profile.value === "cursor" ? "cursor" : `${profile.value}_local`} className="size-4" />
-                  {profile.label}{profile.qualified ? "" : " — qualification pending"}
+                  {profile.label}{profile.qualified ? "" : t("adapters.text.qualificationPending")}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -368,33 +370,33 @@ export function CodexLocalConfigFields({
         </Field>
       )}
       {runnerManaged && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") === "cursor" && (
-        <Field configSection="adapter" label="Cursor mode" hint="Select Cursor's session mode. Permissions and company approval rules still apply.">
-          <select className={inputClass} aria-label="Cursor mode"
+        <Field configSection="adapter" label={t("adapters.config.cursorMode")} hint={t("adapters.config.selectCursorSSessionModePermissionsAndCompanyApprovalRulesStillApply")}>
+          <select className={inputClass} aria-label={t("adapters.config.cursorMode")}
             value={String(runnerSchemaValue("acpxSessionMode", "agent"))}
             onChange={(event) => updateRunnerSchemaValue("acpxSessionMode", event.target.value)}>
             {!["agent", "plan", "ask"].includes(String(runnerSchemaValue("acpxSessionMode", "agent"))) && (
-              <option value={String(runnerSchemaValue("acpxSessionMode", "agent"))} disabled>Unsupported saved mode — select Agent, Plan, or Ask</option>
+              <option value={String(runnerSchemaValue("acpxSessionMode", "agent"))} disabled>{t("adapters.config.unsupportedSavedModeSelectAgentPlanOrAsk")}</option>
             )}
-            <option value="agent">Agent</option>
-            <option value="plan">Plan</option>
-            <option value="ask">Ask</option>
+            <option value="agent">{t("adapters.config.agent")}</option>
+            <option value="plan">{t("adapters.config.plan")}</option>
+            <option value="ask">{t("adapters.config.ask")}</option>
           </select>
         </Field>
       )}
       {runnerManaged && runnerProvider === "acpx" && runnerSchemaValue("acpxAgent", "claude") === "pi" && (
-        <Field configSection="adapter" label="Pi thinking level" hint="The runner verifies this exact level before each session can prompt. Changing it starts a new session.">
-          <select className={inputClass} aria-label="Pi thinking level" value={String(runnerSchemaValue("piThinkingLevel", "low"))}
+        <Field configSection="adapter" label={t("adapters.config.piThinkingLevel")} hint={t("adapters.config.theRunnerVerifiesThisExactLevelBeforeEachSessionCanPromptChangingItStartsANewSession")}>
+          <select className={inputClass} aria-label={t("adapters.config.piThinkingLevel")} value={String(runnerSchemaValue("piThinkingLevel", "low"))}
             onChange={(event) => updateRunnerSchemaValue("piThinkingLevel", event.target.value)}>
-            {!["off", "low", "high", "max"].includes(String(runnerSchemaValue("piThinkingLevel", "low"))) && <option value={String(runnerSchemaValue("piThinkingLevel", "low"))} disabled>Unsupported saved thinking level</option>}
-            <option value="off">Off</option><option value="low">Low</option><option value="high">High</option><option value="max">Max</option>
+            {!["off", "low", "high", "max"].includes(String(runnerSchemaValue("piThinkingLevel", "low"))) && <option value={String(runnerSchemaValue("piThinkingLevel", "low"))} disabled>{t("adapters.config.unsupportedSavedThinkingLevel")}</option>}
+            <option value="off">{t("adapters.config.off")}</option><option value="low">{t("adapters.config.low")}</option><option value="high">{t("adapters.config.high")}</option><option value="max">{t("adapters.config.max")}</option>
           </select>
         </Field>
       )}
       {runnerManaged && runnerProvider === "claude_managed" && (
         <>
           <Field
-            label="Managed Agent profile"
-            hint="Company-scoped qualified profile ID or key. Remote resource identity is loaded from the stored profile, not this agent config."
+            label={t("adapters.config.managedAgentProfile")}
+            hint={t("adapters.config.companyScopedQualifiedProfileIDOrKeyRemoteResourceIdentityIsLoadedFrom08aea0")}
           >
             <DraftInput
               value={String(runnerSchemaValue("managedProfileId", ""))}
@@ -407,8 +409,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Session spend ceiling (USD)"
-            hint="Optional per-agent hard ceiling. Leave 1.00 to use a conservative default."
+            label={t("adapters.config.sessionSpendCeilingUSD")}
+            hint={t("adapters.config.optionalPerAgentHardCeilingLeave100ToUseAConservativeDefault")}
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("maxSessionListCostUsd", 1))}
@@ -421,8 +423,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <ToggleField
-            label="Acknowledge managed retention"
-            hint="Claude Managed is a stateful beta service and is not eligible for ZDR or HIPAA modes."
+            label={t("adapters.config.acknowledgeManagedRetention")}
+            hint={t("adapters.config.claudeManagedIsAStatefulBetaServiceAndIsNotEligibleForZDROrHIPAAModes")}
             checked={
               runnerSchemaValue("managedAgentsRetentionAcknowledged", false) ===
               true
@@ -439,8 +441,8 @@ export function CodexLocalConfigFields({
       {runnerManaged && runnerProvider === "aws_agentcore" && (
         <>
           <Field
-            label="AgentCore profile"
-            hint="Company-scoped qualified profile ID or key. Harness, Memory, IAM, and context-store identity come from the stored profile."
+            label={t("adapters.config.agentcoreProfile")}
+            hint={t("adapters.config.companyScopedQualifiedProfileIDOrKeyHarnessMemoryIAMAndContextStoreIde5a5af1")}
           >
             <DraftInput
               value={String(runnerSchemaValue("agentCoreProfileId", ""))}
@@ -453,8 +455,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Estimated session ceiling (USD)"
-            hint="Paperclip estimate; AWS does not provide a per-session currency hard stop."
+            label={t("adapters.config.estimatedSessionCeilingUSD")}
+            hint={t("adapters.config.paperclipEstimateAWSDoesNotProvideAPerSessionCurrencyHardStop")}
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("maxEstimatedSessionCostUsd", 1))}
@@ -467,8 +469,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Maximum iterations"
-            hint="Qualified range is 1–8. Invalid values fail closed to 8."
+            label={t("adapters.config.maximumIterations")}
+            hint={t("adapters.config.qualifiedRangeIs18InvalidValuesFailClosedTo8")}
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("maxIterations", 8))}
@@ -482,8 +484,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field
-            label="Maximum output tokens"
-            hint="Qualified range is 1–4096."
+            label={t("adapters.config.maximumOutputTokens")}
+            hint={t("adapters.config.qualifiedRangeIs14096")}
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("maxOutputTokens", 4_096))}
@@ -497,8 +499,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <Field configSection="runPolicy"
-            label="Invocation timeout (seconds)"
-            hint="Qualified range is 1–300 seconds."
+            label={t("adapters.config.invocationTimeoutSeconds")}
+            hint={t("adapters.config.qualifiedRangeIs1300Seconds")}
           >
             <DraftNumberInput
               value={Number(runnerSchemaValue("timeoutSeconds", 300))}
@@ -512,8 +514,8 @@ export function CodexLocalConfigFields({
             />
           </Field>
           <ToggleField
-            label="Acknowledge 90-day Memory retention"
-            hint="The qualified AgentCore profile retains short-term Memory events for exactly 90 days."
+            label={t("adapters.config.acknowledge90DayMemoryRetention")}
+            hint={t("adapters.config.theQualifiedAgentCoreProfileRetainsShortTermMemoryEventsForExactly90Days")}
             checked={
               runnerSchemaValue("agentCoreRetentionAcknowledged", false) ===
               true
@@ -526,8 +528,8 @@ export function CodexLocalConfigFields({
       )}
       {runnerManaged && !isExternal && runnerPermissionCapability.configurable && (runnerPermissionCapability.options.length > 1 || runnerPermissionModeUnsupported) && (
         <Field
-          label="Permission mode"
-          hint={`${runnerPermissionCapability.description} The selected mode does not widen Paperclip's workspace, network, credential, or planning boundaries.`}
+          label={t("adapters.config.permissionMode")}
+          hint={t("adapters.text.permissionBoundaries", { description: t(`adapters.permissions.${runnerProvider}.description`, { defaultValue: runnerPermissionCapability.description }) })}
         >
           <Select
             value={
@@ -556,41 +558,40 @@ export function CodexLocalConfigFields({
               }
             }}
           >
-            <SelectTrigger aria-label="Permission mode" className="w-full font-sans">
+            <SelectTrigger aria-label={t("adapters.config.permissionMode")} className="w-full font-sans">
               <SelectValue>
                 {runnerPermissionModeUnsupported
-                  ? "Unsupported saved mode — select a qualified mode"
-                  : runnerPermissionCapability.options.find((option) => option.value === runnerPermissionMode)?.label}
+                  ? t("adapters.config.unsupportedSavedModeSelectAQualifiedMode")
+                  : t(`adapters.permissions.${runnerProvider}.${runnerPermissionMode}`, { defaultValue: runnerPermissionCapability.options.find((option) => option.value === runnerPermissionMode)?.label ?? runnerPermissionMode })}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {runnerPermissionModeUnsupported && (
                 <SelectItem value="__unsupported__" disabled>
-                  Unsupported saved mode — select a qualified mode
+                  {t("adapters.config.unsupportedSavedModeSelectAQualifiedMode")}
                 </SelectItem>
               )}
               {runnerPermissionCapability.options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t(`adapters.permissions.${runnerProvider}.${option.value}`, { defaultValue: option.label })}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           {runnerPermissionModeUnsupported && runnerProvider === "codex" && (
             <p className="mt-1 text-xs text-destructive" role="alert">
-              This saved Codex mode cannot start or recover a Paperclip Runner
-              run. Select Automatic (isolated) to remediate it.
+              {t("adapters.config.thisSavedCodexModeCannotStartOrRecoverAPaperclipRunnerRunSelectAutomat875ab1")}
             </p>
           )}
         </Field>
       )}
       {runnerManaged && !isExternal && !isCursorCloud && (
         <Field configSection="runPolicy"
-          label="Runner lifecycle"
-          hint="Automatic keeps Codex and OpenCode warm on this computer for 5 minutes after a run, so a follow-up starts faster, and runs other harnesses turn by turn. Turn by turn suspends after each run. Warm keeps the same provider process available between governed runs."
+          label={t("adapters.config.runnerLifecycle")}
+          hint={t("adapters.config.automaticKeepsCodexAndOpenCodeWarmOnThisComputerFor5MinutesAfterARunSo860505")}
         >
           <SelectPopover
-            aria-label="Runner lifecycle"
+            aria-label={t("adapters.config.runnerLifecycle")}
             value={runnerLifecycleMode}
             onValueChange={(next) => {
               const value = next === "warm" || next === "per_turn" ? next : undefined;
@@ -599,17 +600,17 @@ export function CodexLocalConfigFields({
                 : mark("adapterConfig", "lifecycleMode", value);
             }}
             options={[
-              { value: "automatic", label: "Automatic" },
-              { value: "per_turn", label: "Turn by turn" },
-              { value: "warm", label: "Warm session" },
+              { value: "automatic", label: t("adapters.config.automatic") },
+              { value: "per_turn", label: t("adapters.config.turnByTurn") },
+              { value: "warm", label: t("adapters.config.warmSession") },
             ]}
           />
         </Field>
       )}
       {runnerManaged && !isExternal && !isCursorCloud && runnerLifecycleMode === "warm" && (
         <Field configSection="runPolicy"
-          label="Warm idle timeout (ms)"
-          hint="After this much inactivity, runnerd checkpoints and suspends the provider session. The maximum is 24 hours."
+          label={t("adapters.config.warmIdleTimeoutMs")}
+          hint={t("adapters.config.afterThisMuchInactivityRunnerdCheckpointsAndSuspendsTheProviderSessionTheMaximumIs24Hours")}
         >
           {isCreate ? (
             <input
@@ -649,8 +650,8 @@ export function CodexLocalConfigFields({
         <>
           {!managedSandboxOnly && (
             <Field configSection="advanced"
-              label="ACP server command"
-              hint="Optional override for the Codex ACP server command. Defaults to the package-local codex-acp binary."
+              label={t("adapters.config.acpServerCommand")}
+              hint={t("adapters.config.optionalOverrideForTheCodexACPServerCommandDefaultsToThePackageLocalCodexAcpBinary")}
             >
               <DraftInput
                 value={
@@ -674,11 +675,11 @@ export function CodexLocalConfigFields({
             </Field>
           )}
           <Field configSection="runPolicy"
-            label="ACP session mode"
-            hint="Persistent keeps ACP session state between runs. One-shot starts fresh each run."
+            label={t("adapters.config.acpSessionMode")}
+            hint={t("adapters.config.persistentKeepsACPSessionStateBetweenRunsOneShotStartsFreshEachRun")}
           >
             <SelectPopover
-              aria-label="ACP session mode"
+              aria-label={t("adapters.config.acpSessionMode")}
               value={
                 isCreate
                   ? (values!.codexAcpMode ?? "persistent")
@@ -696,17 +697,17 @@ export function CodexLocalConfigFields({
                   : mark("adapterConfig", "mode", value);
               }}
               options={[
-                { value: "persistent", label: "Persistent" },
+                { value: "persistent", label: t("adapters.config.persistent") },
                 { value: "oneshot", label: "One-shot" },
               ]}
             />
           </Field>
           <Field
-            label="ACP non-interactive permissions"
-            hint="Fallback if the ACP agent asks for input outside an interactive session."
+            label={t("adapters.config.acpNonInteractivePermissions")}
+            hint={t("adapters.config.fallbackIfTheACPAgentAsksForInputOutsideAnInteractiveSession")}
           >
             <SelectPopover
-              aria-label="ACP non-interactive permissions"
+              aria-label={t("adapters.config.acpNonInteractivePermissions")}
               value={
                 isCreate
                   ? (values!.codexAcpNonInteractivePermissions ?? "deny")
@@ -723,15 +724,15 @@ export function CodexLocalConfigFields({
                   : mark("adapterConfig", "nonInteractivePermissions", value);
               }}
               options={[
-                { value: "deny", label: "Deny" },
-                { value: "fail", label: "Fail" },
+                { value: "deny", label: t("adapters.config.deny") },
+                { value: "fail", label: t("adapters.config.fail") },
               ]}
             />
           </Field>
           {!managedSandboxOnly && (
             <Field
-              label="ACP state directory"
-              hint="Optional ACP session state directory. Defaults to Paperclip-managed organization/agent scoped storage."
+              label={t("adapters.config.acpStateDirectory")}
+              hint={t("adapters.config.optionalACPSessionStateDirectoryDefaultsToPaperclipManagedOrganizationAgentScopedStorage")}
             >
               <div className="flex items-center gap-2">
                 <DraftInput
@@ -758,8 +759,8 @@ export function CodexLocalConfigFields({
             </Field>
           )}
           <Field configSection="runPolicy"
-            label="ACP warm process idle ms"
-            hint="Defaults to 0, which closes the ACP process after each run while retaining persistent session state."
+            label={t("adapters.config.acpWarmProcessIdleMs")}
+            hint={t("adapters.config.defaultsTo0WhichClosesTheACPProcessAfterEachRunWhileRetainingPersistentSessionState")}
           >
             {isCreate ? (
               <input
@@ -788,7 +789,7 @@ export function CodexLocalConfigFields({
         </>
       )}
       {!runnerManaged && !hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label={t("adapters.config.agentInstructionsFile")} hint={t(instructionsFileHint)}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
@@ -820,7 +821,7 @@ export function CodexLocalConfigFields({
       {!runnerManaged && (
         <>
           <ToggleField
-            label="Bypass sandbox"
+            label={t("adapters.config.bypassSandbox")}
             hint={help.dangerouslyBypassSandbox}
             checked={
               isCreate
@@ -838,7 +839,7 @@ export function CodexLocalConfigFields({
             }
           />
           <ToggleField
-            label="Enable search"
+            label={t("adapters.config.enableSearch")}
             hint={help.search}
             checked={
               isCreate
@@ -852,7 +853,7 @@ export function CodexLocalConfigFields({
             }
           />
           <ToggleField
-            label="Fast mode"
+            label={t("adapters.config.fastMode")}
             hint={help.fastMode}
             checked={fastModeEnabled}
             onChange={(v) =>

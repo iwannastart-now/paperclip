@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 
@@ -26,7 +27,7 @@ describe("agent detail tabs", () => {
     const confirm = vi.fn().mockReturnValue(false);
 
     expect(confirmAgentConfigNavigation(true, confirm)).toBe(false);
-    expect(confirm).toHaveBeenCalledWith(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE);
+    expect(confirm).toHaveBeenCalledWith(t(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE));
 
     confirm.mockReturnValue(true);
     expect(confirmAgentConfigNavigation(true, confirm)).toBe(true);

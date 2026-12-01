@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useId } from "react";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { AGENT_ROLES, type CreateGrokInvitation, type DotPairing, type GrokConnection } from "@paperclipai/shared";
@@ -23,8 +24,9 @@ export interface GrokBotSetupContentProps {
   onCredentials: (url: string, key: string) => void;
   onBack: () => void; onExit: () => void; onNext: () => void; onRetry: () => void;
 }
-const steps = ["Identify Bot", "Connect access", "Enable assignments", "Verify"];
+const steps = ["agents.grokSetup.identifyBot", "agents.grokSetup.connectAccess", "agents.grokSetup.enableAssignments", "agents.grokSetup.verify"];
 export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
+  const { t } = useTranslation();
   const pairingCodeId = useId();
   const binding = p.connection?.binding;
   const routine = binding?.routine;
@@ -42,55 +44,55 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">
         <AdapterMark type="grok_bot" className="size-10" />
-        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? "Your Grok Bot is connected" : "Connect your Grok Bot"}</DialogTitle>
-        <DialogDescription className="text-sm leading-relaxed">{ready ? `${p.details.botName} can receive assignments and work with ${p.companyName}.` : `Bring an existing Bot into ${p.companyName}. It continues to run in Grok Bot.`}</DialogDescription>
+        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? t("agents.grokSetup.yourGrokBotIsConnected") : t("agents.grokSetup.connectYourGrokBot")}</DialogTitle>
+        <DialogDescription className="text-sm leading-relaxed">{ready ? t("agents.grokText.ready", { bot: p.details.botName, company: p.companyName }) : t("agents.grokText.bringBot", { company: p.companyName })}</DialogDescription>
       </div>
-      <ol aria-label="Grok Bot setup" className="grid grid-cols-4 gap-2 text-xs text-muted-foreground">
-        {steps.map((label, index) => <li key={label} aria-current={p.step === index ? "step" : undefined} className={p.step === index ? "font-medium text-foreground" : ""}>{index + 1}. {label}</li>)}
+      <ol aria-label={t("agents.grokSetup.grokBotSetup")} className="grid grid-cols-4 gap-2 text-xs text-muted-foreground">
+        {steps.map((label, index) => <li key={label} aria-current={p.step === index ? "step" : undefined} className={p.step === index ? "font-medium text-foreground" : ""}>{index + 1}. {t(label)}</li>)}
       </ol>
-      {p.error && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{p.error}</p><Button variant="outline" disabled={p.busy} onClick={p.onRetry}>Try again</Button></div>}
-      {p.loading ? <p role="status" className="text-sm text-muted-foreground">Restoring saved setup…</p> : p.approvalHref ? <p className="text-sm text-muted-foreground">An organization admin needs to approve this agent. Setup is saved and will resume after approval.</p> : <>
+      {p.error && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{p.error}</p><Button variant="outline" disabled={p.busy} onClick={p.onRetry}>{t("agents.detail.tryAgain")}</Button></div>}
+      {p.loading ? <p role="status" className="text-sm text-muted-foreground">{t("agents.grokSetup.restoringSavedSetup")}</p> : p.approvalHref ? <p className="text-sm text-muted-foreground">{t("agents.grokSetup.anOrganizationAdminNeedsToApproveThisAgentSetupIsSavedAndWillResumeAfterApproval")}</p> : <>
         {p.step === 0 && <div className="space-y-4">
-          <label className="block space-y-2 text-sm"><span>Paperclip name</span><Input value={p.details.name} disabled={p.created} onChange={e => p.onDetails({ ...p.details, name: e.target.value })} autoComplete="off" maxLength={100} /></label>
-          <label className="block space-y-2 text-sm"><span>Bot name in Grok</span><Input value={p.details.botName} disabled={p.created} onChange={e => p.onDetails({ ...p.details, botName: e.target.value })} autoComplete="off" maxLength={100} /></label>
-          <p className="text-xs text-muted-foreground">Use the name shown in the Grok Bot desktop app. Bot web links may no longer work.</p>
-          <label className="block space-y-2 text-sm"><span>Role</span><NativeSelect disabled={p.created} value={p.details.role ?? "general"} onChange={e => p.onDetails({ ...p.details, role: e.target.value as CreateGrokInvitation["role"] })}>{AGENT_ROLES.map(role => <option key={role} value={role}>{role.replaceAll("_", " ")}</option>)}</NativeSelect></label>
-          <label className="block space-y-2 text-sm"><span>Manager</span><NativeSelect disabled={p.created} value={p.details.reportsTo ?? ""} onChange={e => p.onDetails({ ...p.details, reportsTo: e.target.value || null })}><option value="">No manager</option>{p.managers.map(manager => <option key={manager.id} value={manager.id}>{manager.name}</option>)}</NativeSelect></label>
+          <label className="block space-y-2 text-sm"><span>{t("agents.grokSetup.paperclipName")}</span><Input value={p.details.name} disabled={p.created} onChange={e => p.onDetails({ ...p.details, name: e.target.value })} autoComplete="off" maxLength={100} /></label>
+          <label className="block space-y-2 text-sm"><span>{t("agents.grokSetup.botNameInGrok")}</span><Input value={p.details.botName} disabled={p.created} onChange={e => p.onDetails({ ...p.details, botName: e.target.value })} autoComplete="off" maxLength={100} /></label>
+          <p className="text-xs text-muted-foreground">{t("agents.grokSetup.useTheNameShownInTheGrokBotDesktopAppBotWebLinksMayNoLongerWork")}</p>
+          <label className="block space-y-2 text-sm"><span>{t("agents.properties.role")}</span><NativeSelect disabled={p.created} value={p.details.role ?? "general"} onChange={e => p.onDetails({ ...p.details, role: e.target.value as CreateGrokInvitation["role"] })}>{AGENT_ROLES.map(role => <option key={role} value={role}>{role.replaceAll("_", " ")}</option>)}</NativeSelect></label>
+          <label className="block space-y-2 text-sm"><span>{t("agents.grokSetup.manager")}</span><NativeSelect disabled={p.created} value={p.details.reportsTo ?? ""} onChange={e => p.onDetails({ ...p.details, reportsTo: e.target.value || null })}><option value="">{t("agents.manager.noManager")}</option>{p.managers.map(manager => <option key={manager.id} value={manager.id}>{manager.name}</option>)}</NativeSelect></label>
         </div>}
         {p.step === 1 && <div className="space-y-4 text-sm">
-          <p>Copy the connection instructions into your Bot’s chat. Add the custom MCP plugin and complete its browser authorization.</p>
-          {p.connection?.resourceUrl && <AgentSetupPrompt prompt={buildGrokAccessPrompt(p.connection.resourceUrl, p.details.botName)} label="Copy connection instructions" title="Connect Paperclip access" description="Send these instructions to your Bot. The pairing code stays in your browser." />}
+          <p>{t("agents.grokSetup.copyTheConnectionInstructionsIntoYourBotSChatAddTheCustomMCPPluginAndCa24eed")}</p>
+          {p.connection?.resourceUrl && <AgentSetupPrompt prompt={buildGrokAccessPrompt(p.connection.resourceUrl, p.details.botName)} label={t("agents.grokSetup.copyConnectionInstructions")} title={t("agents.grokSetup.connectPaperclipAccess")} description={t("agents.grokSetup.sendTheseInstructionsToYourBotThePairingCodeStaysInYourBrowser")} />}
           {!binding?.connected && p.pairing && <div className="space-y-2">
-            <label htmlFor={pairingCodeId}>One-use pairing code</label>
+            <label htmlFor={pairingCodeId}>{t("agents.grokSetup.oneUsePairingCode")}</label>
             <div className="flex items-center gap-2">
               <Input id={pairingCodeId} value={p.pairing.pairingCode} readOnly type="password" autoComplete="off" />
-              <CopyText text={p.pairing.pairingCode} ariaLabel="Copy pairing code" className={buttonVariants({ variant: "outline", size: "sm" })}>Copy code</CopyText>
+              <CopyText text={p.pairing.pairingCode} ariaLabel={t("agents.grokSetup.copyPairingCode")} className={buttonVariants({ variant: "outline", size: "sm" })}>{t("agents.config.copyCode")}</CopyText>
             </div>
-            <p className="text-xs text-muted-foreground">Copy this code into Paperclip’s authorization page. Do not paste it into Bot chat. Expires {new Date(p.pairing.expiresAt).toLocaleTimeString()}.</p>
+            <p className="text-xs text-muted-foreground">{t("agents.grokText.pairingExpiry", { time: new Date(p.pairing.expiresAt).toLocaleTimeString() })}</p>
           </div>}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? "Agent access connected." : "Watching for authorization. This connection works as the named agent."}</p>
-          <p className="text-xs text-muted-foreground">Grok plugins are account-wide. Linking one Bot does not isolate its credentials from other Bots on your account.</p>
+          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? t("agents.grokSetup.agentAccessConnected") : t("agents.grokSetup.watchingForAuthorizationThisConnectionWorksAsTheNamedAgent")}</p>
+          <p className="text-xs text-muted-foreground">{t("agents.grokSetup.grokPluginsAreAccountWideLinkingOneBotDoesNotIsolateItsCredentialsFromfc6724")}</p>
         </div>}
         {p.step === 2 && <div className="space-y-4 text-sm">
-          <p>Ask your Bot to create a webhook-only routine, then open its Webhook panel in the desktop app.</p>
-          {binding && <AgentSetupPrompt prompt={buildGrokRoutinePrompt(binding.id, p.details.botName)} label="Copy routine instructions" title="Enable assignments" description="Send this to the connected Bot. The routine wakes it when Paperclip work changes." />}
-          <p className="text-xs text-muted-foreground">If clicking the routine does nothing, use the “Webhook URL” navigation link the Bot supplies.</p>
-          {routine?.configured && !p.editingCredentials && !p.webhookUrl && !p.webhookKey ? <div className="space-y-2"><p role="status" className="text-muted-foreground">Routine credentials are stored. Continue to verify both directions.</p>{p.onEditCredentials && <Button variant="outline" onClick={p.onEditCredentials} disabled={p.busy}>Replace routine credentials</Button>}</div> : <>
-            <label className="block space-y-2"><span>Webhook URL</span><Input value={p.webhookUrl} onChange={e => p.onCredentials(e.target.value, p.webhookKey)} type="password" autoComplete="off" spellCheck={false} /></label>
-            <label className="block space-y-2"><span>Webhook key</span><Input value={p.webhookKey} onChange={e => p.onCredentials(p.webhookUrl, e.target.value)} type="password" autoComplete="off" spellCheck={false} /></label>
+          <p>{t("agents.grokSetup.askYourBotToCreateAWebhookOnlyRoutineThenOpenItsWebhookPanelInTheDesktopApp")}</p>
+          {binding && <AgentSetupPrompt prompt={buildGrokRoutinePrompt(binding.id, p.details.botName)} label={t("agents.grokSetup.copyRoutineInstructions")} title="agents.grokSetup.enableAssignments" description={t("agents.grokSetup.sendThisToTheConnectedBotTheRoutineWakesItWhenPaperclipWorkChanges")} />}
+          <p className="text-xs text-muted-foreground">{t("agents.grokSetup.ifClickingTheRoutineDoesNothingUseTheWebhookURLNavigationLinkTheBotSupplies")}</p>
+          {routine?.configured && !p.editingCredentials && !p.webhookUrl && !p.webhookKey ? <div className="space-y-2"><p role="status" className="text-muted-foreground">{t("agents.grokSetup.routineCredentialsAreStoredContinueToVerifyBothDirections")}</p>{p.onEditCredentials && <Button variant="outline" onClick={p.onEditCredentials} disabled={p.busy}>{t("agents.grokSetup.replaceRoutineCredentials")}</Button>}</div> : <>
+            <label className="block space-y-2"><span>{t("adapters.config.webhookURL")}</span><Input value={p.webhookUrl} onChange={e => p.onCredentials(e.target.value, p.webhookKey)} type="password" autoComplete="off" spellCheck={false} /></label>
+            <label className="block space-y-2"><span>{t("agents.grokSetup.webhookKey")}</span><Input value={p.webhookKey} onChange={e => p.onCredentials(p.webhookUrl, e.target.value)} type="password" autoComplete="off" spellCheck={false} /></label>
           </>}
-          <p className="text-xs text-muted-foreground">Copy these fields directly from Grok into Paperclip. Credentials are stored securely and are never included in instructions.</p>
+          <p className="text-xs text-muted-foreground">{t("agents.grokSetup.copyTheseFieldsDirectlyFromGrokIntoPaperclipCredentialsAreStoredSecure1de4d4")}</p>
         </div>}
-        {p.step === 3 && <section aria-label="Grok connection checks" className="space-y-4 text-sm">
-          {[{ label: "Assignment delivered", done: delivered }, { label: "Reply received", done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? "Complete" : "Waiting"}</span></p>)}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? "Recovery needed. Inspect Grok’s activity in this agent’s configuration before another delivery." : ready ? "Both directions verified. Your Bot is ready for tasks." : replied ? "Both directions verified. Paperclip is finishing agent setup." : exchange?.status === "rejected" ? "The routine rejected delivery. Check its URL and key, then try again." : delivered ? "The routine accepted delivery. Waiting for an authenticated reply to Paperclip." : "Send a harmless challenge. This creates no task."}</p>
-          <p className="text-xs text-muted-foreground">Grok runs externally. Usage and spending are not reported. Paperclip contact does not prove the Bot is continuously available.</p>
+        {p.step === 3 && <section aria-label={t("agents.grokSetup.grokConnectionChecks")} className="space-y-4 text-sm">
+          {[{ label: t("agents.grokSetup.assignmentDelivered"), done: delivered }, { label: t("agents.grokSetup.replyReceived"), done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? t("agents.grokSetup.complete") : t("agents.grokSetup.waiting")}</span></p>)}
+          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? t("agents.grokSetup.recoveryNeededInspectGrokSActivityInThisAgentSConfigurationBeforeAnotherDelivery") : ready ? t("agents.grokSetup.bothDirectionsVerifiedYourBotIsReadyForTasks") : replied ? t("agents.grokSetup.bothDirectionsVerifiedPaperclipIsFinishingAgentSetup") : exchange?.status === "rejected" ? t("agents.grokSetup.theRoutineRejectedDeliveryCheckItsURLAndKeyThenTryAgain") : delivered ? t("agents.grokSetup.theRoutineAcceptedDeliveryWaitingForAnAuthenticatedReplyToPaperclip") : t("agents.grokSetup.sendAHarmlessChallengeThisCreatesNoTask")}</p>
+          <p className="text-xs text-muted-foreground">{t("agents.grokSetup.grokRunsExternallyUsageAndSpendingAreNotReportedPaperclipContactDoesNo7b840f")}</p>
         </section>}
       </>}
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
-      <div className="flex items-center gap-2"><Button variant="ghost" onClick={p.onBack} disabled={p.busy}>Back</Button><Button variant="ghost" onClick={p.onExit} disabled={p.busy}>Save &amp; exit</Button></div>
-      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>Review approval</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? "Saving…" : ready ? "Done" : p.step === 3 ? pending ? "Waiting for reply…" : replied ? "Finishing setup…" : "Verify connection" : "Continue"}</Button>}
+      <div className="flex items-center gap-2"><Button variant="ghost" onClick={p.onBack} disabled={p.busy}>{t("common.back")}</Button><Button variant="ghost" onClick={p.onExit} disabled={p.busy}>{t("agents.grokSetup.saveExit")}</Button></div>
+      {p.approvalHref ? <Button asChild><Link to={p.approvalHref} onClick={p.onExit}>{t("agents.grokSetup.reviewApproval")}</Link></Button> : <Button onClick={p.onNext} disabled={nextDisabled}>{p.busy ? "Saving…" : ready ? t("agents.grokSetup.done") : p.step === 3 ? pending ? t("agents.grokSetup.waitingForReply") : replied ? t("agents.grokSetup.finishingSetup") : t("agents.grokSetup.verifyConnection") : t("agents.grokSetup.continue")}</Button>}
     </div>
   </>;
 }

@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { brandChipBadge } from "@/lib/status-colors";
@@ -17,6 +18,7 @@ export function BuiltInLifecycleChip({
   compact?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation();
   if (status !== "needs_setup" && status !== "pending_approval") return null;
   const isPendingApproval = status === "pending_approval";
   return (
@@ -29,11 +31,11 @@ export function BuiltInLifecycleChip({
       )}
       title={
         isPendingApproval
-          ? "Waiting on board hire approval before the feature can run"
-          : "Needs adapter/model setup before the feature can run"
+          ? t("agents.builtInBadges.waitingOnBoardHireApprovalBeforeTheFeatureCanRun")
+          : t("agents.builtInBadges.needsAdapterModelSetupBeforeTheFeatureCanRun")
       }
     >
-      {isPendingApproval ? (compact ? "Approval" : "Pending approval") : compact ? "Setup" : "Needs setup"}
+      {isPendingApproval ? (compact ? t("agents.builtInBadges.approval") : t("agents.builtInBadges.pendingApproval")) : compact ? t("agents.builtInBadges.setup") : t("agents.builtInBadges.needsSetup")}
     </Badge>
   );
 }

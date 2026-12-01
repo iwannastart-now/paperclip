@@ -1,5 +1,5 @@
 import { Trans } from "react-i18next";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { usePrimaryAgentPresentation } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
@@ -73,7 +73,7 @@ function AgentChatsContent({ companyId, userId, enabled, loaded, agents, chats, 
       <h1 className="text-xl font-semibold">{t("chat.who")}</h1>
       <p className="text-sm leading-relaxed text-muted-foreground">{t("chat.intro")}</p>
     </div>
-    {error ? <QueryErrorState error={error} action="load your chats" onRetry={() => { agentsView.retry(); chatsView.retry(); sessionView.retry(); }} />
+    {error ? <QueryErrorState error={error} action={t("agents.actions.loadYourChats")} onRetry={() => { agentsView.retry(); chatsView.retry(); sessionView.retry(); }} />
       : agents.isPending || session.isPending ? <p role="status" className="text-sm text-muted-foreground">{t("chat.loadingAgents")}</p>
       : <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {(agents.data ?? []).slice(0, 6).map(agent => <button key={agent.id} type="button" disabled={openingId !== null}

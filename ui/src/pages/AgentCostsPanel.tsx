@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, DollarSign, PlayCircle, ReceiptText } from "lucide-react";
@@ -23,6 +24,7 @@ export function agentModelCostRows(rows: readonly CostByAgentModel[] | undefined
 }
 
 export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: string; agentName: string; companyId: string }) {
+  const { t } = useTranslation();
   const { preset, setPreset, customFrom, setCustomFrom, customTo, setCustomTo, from, to, customReady } = useDateRange();
   const reportFrom = ["custom", "mtd", "ytd"].includes(preset) ? from || undefined : undefined;
   const reportTo = preset === "custom" ? to || undefined : preset;
@@ -47,7 +49,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cost period">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("agents.costs.costPeriod")}>
         {PRESET_KEYS.map((key) => (
           <Button key={key} variant={preset === key ? "secondary" : "ghost"} size="sm" onClick={() => setPreset(key)} aria-pressed={preset === key}>
             {PRESET_LABELS[key]}
@@ -56,30 +58,30 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
       </div>
       {preset === "custom" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
-          <input type="date" aria-label="From" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
-          <span className="text-sm text-muted-foreground">to</span>
-          <input type="date" aria-label="To" value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <input type="date" aria-label={t("agents.costs.from")} value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <span className="text-sm text-muted-foreground">{t("agents.costs.to")}</span>
+          <input type="date" aria-label={t("agents.costs.toe1216")} value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
         </div>
       ) : null}
       {!customReady ? (
-        <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+        <p className="text-sm text-muted-foreground">{t("agents.costs.selectAStartAndEndDateToLoadData")}</p>
       ) : spend.isLoading ? (
         <PageSkeleton variant="costs" />
       ) : spend.error && !spend.data ? (
-        <p role="alert" className="text-sm text-destructive">{agentName}'s costs could not be loaded. Please try again shortly.</p>
+        <p role="alert" className="text-sm text-destructive">{t("agents.dynamic.loadCostsFailed", { agent: agentName })}</p>
       ) : !row ? (
-        <EmptyState icon={DollarSign} message={`No cost events for ${agentName} in this period.`} />
+        <EmptyState icon={DollarSign} message={t("agents.dynamic.noCostEvents", { agent: agentName })} />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label="Spend" description={`${row.eventCount} ledger events`} />
-            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label="Tokens" description={`in ${formatTokens(row.inputTokens + row.cachedInputTokens)} (${formatTokens(row.cachedInputTokens)} cached) · out ${formatTokens(row.outputTokens)}`} />
-            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label="Runs" description={`${row.apiRunCount} api · ${row.subscriptionRunCount} subscription`} />
+            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label={t("agents.costs.spend")} description={t("agents.dynamic.ledgerEvents", { count: row.eventCount })} />
+            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label={t("agents.costs.tokens")} description={t("agents.dynamic.costTokens", { input: formatTokens(row.inputTokens + row.cachedInputTokens), cached: formatTokens(row.cachedInputTokens), output: formatTokens(row.outputTokens) })} />
+            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label={t("agents.costs.runs")} description={t("agents.dynamic.billingRuns", { api: row.apiRunCount, subscription: row.subscriptionRunCount })} />
           </div>
           <section className="space-y-3" aria-labelledby="agent-cost-models-heading">
-            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">By model</h3>
+            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">{t("agents.costs.byModel")}</h3>
             {models.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No model breakdown for this period.</p>
+              <p className="text-sm text-muted-foreground">{t("agents.costs.noModelBreakdownForThisPeriod")}</p>
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
                 {models.map((model) => {

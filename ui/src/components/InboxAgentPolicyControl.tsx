@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Inbox, LoaderCircle, Save } from "lucide-react";
@@ -120,7 +120,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
     return (
       <QueryErrorState
         error={policyView.error}
-        action="load the inbox agent policy"
+        action={t("agents.actions.loadTheInboxAgentPolicy")}
         onRetry={policyView.retry}
         retrying={policyView.isFetching}
       />
@@ -144,7 +144,7 @@ export function InboxAgentPolicyControl({ companyId }: { companyId: string | nul
       </div>
 
       <RadioCardGroup
-        ariaLabel="Inbox agent archiving policy"
+        ariaLabel={t("agents.actions.inboxAgentArchivingPolicy")}
         value={draft.mode}
         onValueChange={(value) => setDraft((current) => (current ? { ...current, mode: value as InboxAgentPolicyMode } : current))}
         options={MODE_OPTIONS.map(option => ({ ...option, title: t(option.title), description: option.description ? t(option.description) : undefined }))}

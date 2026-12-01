@@ -1,3 +1,4 @@
+import { t, useTranslation } from "@/i18n";
 import { useId } from "react";
 import { AGENT_ROLES, AGENT_ROLE_LABELS } from "@paperclipai/shared";
 import type { MuseInvitationDraft } from "@/lib/muse-invitation-draft";
@@ -17,11 +18,11 @@ export type DotConnectionState = {
 };
 
 const presets = [
-  { id: "dot", name: "Dot", adapter: "openai_dot", description: "Your Dot in ChatGPT" },
-  { id: "grok_bot", name: "Grok Bot", adapter: "grok_bot", description: "An existing Bot in Grok" },
-  { id: "muse", name: "Muse — Personal agent", adapter: "muse", description: "Your personal Muse at muse.ai" },
-  { id: "hermes", name: "Hermes", adapter: "hermes_gateway", description: "An existing Hermes agent" },
-  { id: "other", name: "Other", adapter: "http", description: "Any agent that can connect to Paperclip" },
+  { id: "dot", name: "Dot", adapter: "openai_dot", get description() { return t("agents.external.yourDotInChatGPT"); } },
+  { id: "grok_bot", name: "Grok Bot", adapter: "grok_bot", get description() { return t("agents.external.anExistingBotInGrok"); } },
+  { id: "muse", get name() { return t("agents.external.musePersonalAgent"); }, adapter: "muse", get description() { return t("agents.external.yourPersonalMuseAtMuseAi"); } },
+  { id: "hermes", name: "Hermes", adapter: "hermes_gateway", get description() { return t("agents.external.anExistingHermesAgent"); } },
+  { id: "other", get name() { return t("agents.external.other"); }, adapter: "http", get description() { return t("agents.external.anyAgentThatCanConnectToPaperclip"); } },
 ] as const;
 
 export function ExternalAgentPresetPicker({ onSelect, dotDisabledReason, grokDisabledReason, museEnabled = false }: { onSelect: (preset: ExternalAgentPreset) => void; dotDisabledReason?: string; grokDisabledReason?: string; museEnabled?: boolean }) {
@@ -42,24 +43,25 @@ export function ExternalAgentPresetPicker({ onSelect, dotDisabledReason, grokDis
 }
 
 const checks = [
-  { title: "Connected to Paperclip", description: "Your Dot has connected to this agent." },
-  { title: "Task updates enabled", description: "Your Dot is subscribed to new assignments and messages." },
-  { title: "Test event confirmed", description: "Your Dot received our test and replied to Paperclip." },
+  { get title() { return t("agents.external.connectedToPaperclip"); }, get description() { return t("agents.external.yourDotHasConnectedToThisAgent"); } },
+  { get title() { return t("agents.external.taskUpdatesEnabled"); }, get description() { return t("agents.external.yourDotIsSubscribedToNewAssignmentsAndMessages"); } },
+  { get title() { return t("agents.external.testEventConfirmed"); }, get description() { return t("agents.external.yourDotReceivedOurTestAndRepliedToPaperclip"); } },
 ];
 
 /** Controlled by server evidence in the invite controller, never by copying a prompt. */
 export function DotConnectionChecks({ state }: { state: DotConnectionState }) {
+  const { t } = useTranslation();
   const completed = { waiting: 0, connected: 1, subscribed: 2, testing: 2, finishing: 3, ready: 3 }[state.phase];
-  const message = state.problem === "agent_unavailable" ? "Connection checks passed, but this agent cannot receive tasks. Resolve the agent’s setup blocker in Paperclip."
-    : state.problem === "offline" ? "Connection updates paused. Reconnect to check the latest status."
-    : state.problem === "prompt_unavailable" ? "This setup prompt was replaced in another window. Create a fresh prompt to continue."
-    : state.problem === "event_timeout" ? "Your Dot connected, but hasn’t confirmed the test event. Ask it to check Paperclip, then retry."
-    : state.phase === "finishing" ? "Your Dot confirmed the test event. Paperclip is finishing agent setup."
-    : state.phase === "ready" ? "Your Dot is ready for tasks. Messages can travel both ways."
-    : state.phase === "waiting" ? "Watching for your Dot. Updates will appear here automatically."
-    : state.phase === "connected" ? "Your Dot connected. Waiting for it to enable task updates."
-    : "Waiting for your Dot to confirm a test event. No task will be created.";
-  return <section aria-label="Dot connection checks" className="space-y-4">
+  const message = state.problem === "agent_unavailable" ? t("agents.external.connectionChecksPassedButThisAgentCannotReceiveTasksResolveTheAgentSSe3d1c1c")
+    : state.problem === "offline" ? t("agents.external.connectionUpdatesPausedReconnectToCheckTheLatestStatus")
+    : state.problem === "prompt_unavailable" ? t("agents.external.thisSetupPromptWasReplacedInAnotherWindowCreateAFreshPromptToContinue")
+    : state.problem === "event_timeout" ? t("agents.external.yourDotConnectedButHasnTConfirmedTheTestEventAskItToCheckPaperclipThenRetry")
+    : state.phase === "finishing" ? t("agents.external.yourDotConfirmedTheTestEventPaperclipIsFinishingAgentSetup")
+    : state.phase === "ready" ? t("agents.external.yourDotIsReadyForTasksMessagesCanTravelBothWays")
+    : state.phase === "waiting" ? t("agents.external.watchingForYourDotUpdatesWillAppearHereAutomatically")
+    : state.phase === "connected" ? t("agents.external.yourDotConnectedWaitingForItToEnableTaskUpdates")
+    : t("agents.external.waitingForYourDotToConfirmATestEventNoTaskWillBeCreated");
+  return <section aria-label={t("agents.external.dotConnectionChecks")} className="space-y-4">
     <ol className="space-y-4">
       {checks.map((check, index) => {
         const done = index < completed;
@@ -72,7 +74,7 @@ export function DotConnectionChecks({ state }: { state: DotConnectionState }) {
           </span>
           <div className="min-w-0 pt-0.5">
             <p className={cn("text-sm", done || active || failed ? "font-medium" : "text-muted-foreground")}>
-              {check.title}<span className="sr-only">{done ? ": complete" : failed ? ": needs attention" : active ? ": in progress" : ": waiting"}</span>
+              {check.title}<span className="sr-only">{done ? t("agents.external.complete") : failed ? t("agents.external.needsAttention") : active ? t("agents.external.inProgress") : t("agents.external.waiting")}</span>
             </p>
             {done && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{check.description}</p>}
           </div>
@@ -95,26 +97,27 @@ export type MuseConnectionState = {
 
 /** Receiver contact is separate from an authenticated, independent worker reply. */
 export function MuseConnectionChecks({ state }: { state: MuseConnectionState }) {
+  const { t } = useTranslation();
   const milestones = [
-    { title: "Paired with Paperclip", done: state.paired, description: "Paperclip authorized the scoped Muse agent connection." },
-    { title: "Receiver detected", done: state.receiverDetected, description: "Paperclip observed a public receiver check. Only an authenticated reply confirms Muse can work." },
-    { title: "Background reply verified", done: state.backgroundReplyVerified, description: "Muse replied to an independent background test." },
+    { title: t("agents.external.pairedWithPaperclip"), done: state.paired, description: t("agents.external.paperclipAuthorizedTheScopedMuseAgentConnection") },
+    { title: t("agents.external.receiverDetected"), done: state.receiverDetected, description: t("agents.external.paperclipObservedAPublicReceiverCheckOnlyAnAuthenticatedReplyConfirmsMuseCanWork") },
+    { title: t("agents.external.backgroundReplyVerified"), done: state.backgroundReplyVerified, description: t("agents.external.museRepliedToAnIndependentBackgroundTest") },
   ];
   const checksPassed = milestones.every(item => item.done);
-  const message = state.problem === "offline" ? "Connection updates paused. Refresh to check the latest evidence."
-    : state.problem === "disconnected" ? "Disconnected. These are the last observed connection checks. Detector cleanup and worker stop evidence remain separate."
-    : state.problem === "connection_expired" ? "This Muse connection expired. Reconnect Muse with a fresh setup prompt. Previous checks do not restore access."
-    : state.problem === "disabled" ? "Muse is disabled. These are the last observed connection checks; new work cannot start."
-    : state.problem === "prompt_unavailable" ? "This setup prompt was replaced or expired. Create a fresh prompt to continue."
-    : state.problem === "agent_unavailable" ? "Connection checks passed. Resolve this agent’s setup or approval blocker before assigning tasks."
-    : state.problem === "no_recent_response" ? "No recent response. Open Muse to check the current conversation and hostname permission, then test again. Silence does not identify a permission problem."
-    : state.testing ? "Waiting for Muse to reply to the current background test."
-    : checksPassed && state.ready ? "Muse is ready for tasks. All connection checks and agent setup passed."
-    : checksPassed ? "All connection checks passed. Paperclip is finishing agent setup."
-    : !state.paired ? "Watching for Muse to pair. Copy the setup prompt into your current Muse conversation."
-    : !state.receiverDetected ? "Muse is paired. Waiting for the first persisted receiver contact."
-    : "Receiver detected. Waiting for Muse to reply to the background test.";
-  return <section aria-label="Muse connection checks" className="space-y-4">
+  const message = state.problem === "offline" ? t("agents.external.connectionUpdatesPausedRefreshToCheckTheLatestEvidence")
+    : state.problem === "disconnected" ? t("agents.external.disconnectedTheseAreTheLastObservedConnectionChecksDetectorCleanupAndW365aca")
+    : state.problem === "connection_expired" ? t("agents.external.thisMuseConnectionExpiredReconnectMuseWithAFreshSetupPromptPreviousChed71352")
+    : state.problem === "disabled" ? t("agents.external.museIsDisabledTheseAreTheLastObservedConnectionChecksNewWorkCannotStart")
+    : state.problem === "prompt_unavailable" ? t("agents.external.thisSetupPromptWasReplacedOrExpiredCreateAFreshPromptToContinue")
+    : state.problem === "agent_unavailable" ? t("agents.external.connectionChecksPassedResolveThisAgentSSetupOrApprovalBlockerBeforeAssigningTasks")
+    : state.problem === "no_recent_response" ? t("agents.external.noRecentResponseOpenMuseToCheckTheCurrentConversationAndHostnamePermis83ee90")
+    : state.testing ? t("agents.external.waitingForMuseToReplyToTheCurrentBackgroundTest")
+    : checksPassed && state.ready ? t("agents.external.museIsReadyForTasksAllConnectionChecksAndAgentSetupPassed")
+    : checksPassed ? t("agents.external.allConnectionChecksPassedPaperclipIsFinishingAgentSetup")
+    : !state.paired ? t("agents.external.watchingForMuseToPairCopyTheSetupPromptIntoYourCurrentMuseConversation")
+    : !state.receiverDetected ? t("agents.external.museIsPairedWaitingForTheFirstPersistedReceiverContact")
+    : t("agents.external.receiverDetectedWaitingForMuseToReplyToTheBackgroundTest");
+  return <section aria-label={t("agents.external.museConnectionChecks")} className="space-y-4">
     <ol className="space-y-4">
       {milestones.map(item => <li key={item.title} className="flex items-start gap-3">
         <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", item.done ? "bg-accent text-foreground" : "text-muted-foreground")}>
@@ -122,7 +125,7 @@ export function MuseConnectionChecks({ state }: { state: MuseConnectionState }) 
         </span>
         <div className="min-w-0 pt-0.5">
           <p className={cn("text-sm", item.done ? "font-medium" : "text-muted-foreground")}>
-            {item.title}<span className="sr-only">{item.done ? ": complete" : ": waiting"}</span>
+            {item.title}<span className="sr-only">{item.done ? t("agents.external.complete") : t("agents.external.waiting")}</span>
           </p>
           {item.done && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>}
         </div>
@@ -158,6 +161,7 @@ export function ExternalAgentInviteContent({
   onRetry: () => void;
   onNewPrompt: () => void;
 }) {
+  const { t } = useTranslation();
   const detailsId = useId();
   const muse = preset === "muse";
   const museDetails = muse && !!museDraft;
@@ -167,97 +171,97 @@ export function ExternalAgentInviteContent({
   const dot = preset === "dot";
   const ready = museReady || (dot && connection.phase === "ready" && !connection.problem);
   const connecting = dot && connection.phase !== "waiting";
-  const progressLabel = connection.problem === "agent_unavailable" ? "Agent unavailable"
-    : connection.problem === "offline" ? "Updates paused"
-    : connection.problem === "event_timeout" ? "Needs attention"
-    : connection.phase === "finishing" ? "Finishing setup…"
-    : connection.phase === "connected" ? "Connecting…" : "Confirming connection…";
+  const progressLabel = connection.problem === "agent_unavailable" ? t("agents.external.agentUnavailable")
+    : connection.problem === "offline" ? t("agents.external.updatesPaused")
+    : connection.problem === "event_timeout" ? t("agents.external.needsAttentiond6f57")
+    : connection.phase === "finishing" ? t("agents.external.finishingSetup")
+    : connection.phase === "connected" ? "Connecting…" : t("agents.external.confirmingConnection");
   return <>
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">
-        {muse && <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="size-4" />Back</Button>}
+        {muse && <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="size-4" />{t("common.back")}</Button>}
         {provider && <AdapterMark type={provider.adapter} className="size-10" />}
         <div className="space-y-2">
           <DialogTitle className="text-xl font-semibold tracking-tight">
-            {!provider ? "Invite an external agent" : muse ? ready ? "Muse is connected" : museDetails || museAwaitingInvitation ? "Invite your Muse" : "Connect your Muse" : dot ? ready ? "Your Dot is connected" : "Connect your Dot" : preset === "hermes" ? "Invite your Hermes agent" : "Invite your agent"}
+            {!provider ? t("agents.external.inviteAnExternalAgent") : muse ? ready ? t("agents.external.museIsConnected") : museDetails || museAwaitingInvitation ? t("agents.external.inviteYourMuse") : t("agents.external.connectYourMuse") : dot ? ready ? t("agents.external.yourDotIsConnected") : t("agents.external.connectYourDot") : preset === "hermes" ? t("agents.external.inviteYourHermesAgent") : t("agents.external.inviteYourAgent")}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
-            {!provider ? `Bring an agent you already use into ${companyName}.`
-              : muse ? museDetails ? `Give your personal Muse a name and role in ${companyName}.`
-              : museAwaitingInvitation ? "Muse requires an authenticated Paperclip instance with a public HTTPS URL and a company operator account."
-              : ready ? `Muse can receive assignments and work with ${companyName}.`
-              : !prompt && !museConnection?.paired ? "We’re checking whether this instance can prepare Muse setup."
-              : "Paste the setup prompt into your current Muse conversation. Complete Connect Paperclip if Muse asks, then approve this Paperclip hostname. Muse keeps the connection credential in its secure vault. The hostname permission applies to future requests."
-              : ready ? `Your Dot can now receive assignments and work with ${companyName}.`
-              : connection.problem === "agent_unavailable" ? "Your Dot is connected. This agent must be available in Paperclip before it can receive assignments."
-              : connection.phase === "finishing" ? "Your Dot has connected and confirmed task updates. Paperclip is preparing it for assignments."
-              : connecting ? "Your Dot has connected. We’re checking that task updates can travel both ways."
-              : dot ? "Copy the setup prompt and send it to your Dot in ChatGPT. Your Dot will connect itself; we’ll watch for it here."
-              : `Copy the invitation prompt and send it to your ${preset === "hermes" ? "Hermes " : ""}agent. Approve its join request in Paperclip when it’s ready.`}
+            {!provider ? t("agents.externalText.bringAgent", { company: companyName })
+              : muse ? museDetails ? t("agents.externalText.nameMuse", { company: companyName })
+              : museAwaitingInvitation ? t("agents.external.museRequiresAnAuthenticatedPaperclipInstanceWithAPublicHTTPSURLAndACompanyOperatorAccount")
+              : ready ? t("agents.externalText.museReady", { company: companyName })
+              : !prompt && !museConnection?.paired ? t("agents.external.weReCheckingWhetherThisInstanceCanPrepareMuseSetup")
+              : t("agents.external.pasteTheSetupPromptIntoYourCurrentMuseConversationCompleteConnectPaperbb93f2")
+              : ready ? t("agents.externalText.dotReady", { company: companyName })
+              : connection.problem === "agent_unavailable" ? t("agents.external.yourDotIsConnectedThisAgentMustBeAvailableInPaperclipBeforeItCanReceiveAssignments")
+              : connection.phase === "finishing" ? t("agents.external.yourDotHasConnectedAndConfirmedTaskUpdatesPaperclipIsPreparingItForAssignments")
+              : connecting ? t("agents.external.yourDotHasConnectedWeReCheckingThatTaskUpdatesCanTravelBothWays")
+              : dot ? t("agents.external.copyTheSetupPromptAndSendItToYourDotInChatGPTYourDotWillConnectItselfWeLlWatchForItHere")
+              : preset === "hermes" ? t("agents.externalText.inviteHermes") : t("agents.externalText.inviteAgent")}
           </DialogDescription>
         </div>
       </div>
-      {error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{error}</p>{!museAwaitingInvitation && <Button variant="outline" disabled={busy} onClick={onRetry}>Try again</Button>}</div>}
+      {error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{error}</p>{!museAwaitingInvitation && <Button variant="outline" disabled={busy} onClick={onRetry}>{t("agents.detail.tryAgain")}</Button>}</div>}
       {!provider ? <><ExternalAgentPresetPicker onSelect={onSelect} dotDisabledReason={dotDisabledReason} grokDisabledReason={grokDisabledReason} museEnabled={museEnabled} />
         {dotDisabledReason && <p className="text-sm text-muted-foreground">{dotDisabledReason}</p>}{grokDisabledReason && grokDisabledReason !== dotDisabledReason && <p className="text-sm text-muted-foreground">{grokDisabledReason}</p>}</>
-        : approvalHref ? <p className="text-sm text-muted-foreground">An organization admin needs to approve this agent before {muse ? "Muse" : "Dot"} can connect. This page will update after approval.</p>
-        : museAwaitingInvitation ? busy ? <p role="status" className="text-sm text-muted-foreground">Loading Muse invitation…</p> : null
-        : muse && busy && !museDetails && !prompt && !museConnection?.paired ? <p role="status" className="text-sm text-muted-foreground">Loading Muse setup…</p>
+        : approvalHref ? <p className="text-sm text-muted-foreground">{t("agents.externalText.approvalNeeded", { provider: muse ? "Muse" : "Dot" })}</p>
+        : museAwaitingInvitation ? busy ? <p role="status" className="text-sm text-muted-foreground">{t("agents.external.loadingMuseInvitation")}</p> : null
+        : muse && busy && !museDetails && !prompt && !museConnection?.paired ? <p role="status" className="text-sm text-muted-foreground">{t("agents.external.loadingMuseSetup")}</p>
         : museDetails ? <form id={detailsId} className="space-y-4" onSubmit={event => { event.preventDefault(); if (museDraft.name.trim() && !busy) onMuseContinue?.(); }}>
           <div className="space-y-2">
-            <label htmlFor={`${detailsId}-name`} className="text-sm font-medium">Agent name</label>
+            <label htmlFor={`${detailsId}-name`} className="text-sm font-medium">{t("agents.config.agentName")}</label>
             <Input id={`${detailsId}-name`} disabled={busy} autoFocus maxLength={100} value={museDraft.name} placeholder="Muse" onChange={event => onMuseDraftChange?.({ ...museDraft, name: event.target.value })} />
           </div>
           <div className="space-y-2">
-            <label htmlFor={`${detailsId}-role`} className="text-sm font-medium">Role</label>
+            <label htmlFor={`${detailsId}-role`} className="text-sm font-medium">{t("agents.properties.role")}</label>
             <select id={`${detailsId}-role`} disabled={busy} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={museDraft.role} onChange={event => {
               const role = AGENT_ROLES.find(value => value === event.target.value);
               if (role) onMuseDraftChange?.({ ...museDraft, role });
             }}>{AGENT_ROLES.map(role => <option key={role} value={role}>{AGENT_ROLE_LABELS[role]}</option>)}</select>
           </div>
-          <p className="text-xs text-muted-foreground">Muse uses its own approved tools. Provider usage and cost are unavailable to Paperclip.</p>
+          <p className="text-xs text-muted-foreground">{t("agents.external.museUsesItsOwnApprovedToolsProviderUsageAndCostAreUnavailableToPaperclip")}</p>
         </form>
         : muse && museConnection ? <>
           <MuseConnectionChecks state={museConnection} />
-          {museConnection.problem === "no_recent_response" && <Button variant="outline" disabled={busy} onClick={onRetry}>Test background reply</Button>}
-          {museConnection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>Refresh connection</Button>}
-          {!museConnection.paired && <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" className="inline-flex text-sm text-foreground underline underline-offset-4">Open Muse</a>}
-          <p className="text-xs text-muted-foreground">Receiver contact is persisted in batches and may lag. Setup never creates a task. Provider usage and cost are unavailable.</p>
+          {museConnection.problem === "no_recent_response" && <Button variant="outline" disabled={busy} onClick={onRetry}>{t("agents.external.testBackgroundReply")}</Button>}
+          {museConnection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>{t("agents.external.refreshConnection")}</Button>}
+          {!museConnection.paired && <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" className="inline-flex text-sm text-foreground underline underline-offset-4">{t("agents.external.openMuse")}</a>}
+          <p className="text-xs text-muted-foreground">{t("agents.external.receiverContactIsPersistedInBatchesAndMayLagSetupNeverCreatesATaskProv645f34")}</p>
         </>
-        : busy && !prompt && connection.phase === "waiting" ? <p role="status" className="text-sm text-muted-foreground">Preparing your invitation…</p> : dot ? <>
+        : busy && !prompt && connection.phase === "waiting" ? <p role="status" className="text-sm text-muted-foreground">{t("agents.external.preparingYourInvitation")}</p> : dot ? <>
         <div className="border-t pt-6"><DotConnectionChecks state={connection} />
-          {connection.phase === "waiting" && <p className="mt-4 text-xs text-muted-foreground">Dot uses your OpenAI account. Provider usage and cost aren’t reported to Paperclip.</p>}</div>
-        {connection.problem === "event_timeout" && <Button variant="outline" disabled={busy} onClick={onRetry}>Retry test event</Button>}
-        {connection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>Reconnect updates</Button>}
-      </> : <p className="text-sm leading-relaxed text-muted-foreground">The invitation includes everything your agent needs to join {companyName}. You can review its request before granting access.</p>}
+          {connection.phase === "waiting" && <p className="mt-4 text-xs text-muted-foreground">{t("agents.external.dotUsesYourOpenAIAccountProviderUsageAndCostArenTReportedToPaperclip")}</p>}</div>
+        {connection.problem === "event_timeout" && <Button variant="outline" disabled={busy} onClick={onRetry}>{t("agents.external.retryTestEvent")}</Button>}
+        {connection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>{t("agents.external.reconnectUpdates")}</Button>}
+      </> : <p className="text-sm leading-relaxed text-muted-foreground">{t("agents.externalText.invitationDescription", { company: companyName })}</p>}
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={muse ? onClose : provider ? onBack : onClose}>
-          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? "Close" : "Save & exit" : provider ? "Back" : "Cancel"}
+          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? t("agents.external.close") : t("agents.external.saveExit") : provider ? t("agents.external.back") : t("agents.external.cancel")}
         </Button>
       </div>
-      {provider && (approvalHref ? <Button asChild><Link to={approvalHref} onClick={onClose}>Review approval</Link></Button>
-        : museDetails ? <Button type="submit" form={detailsId} disabled={busy || !museDraft.name.trim()}>{busy ? "Preparing…" : "Continue"}</Button>
-        : ready ? <Button onClick={onClose}>Done</Button>
-        : museAwaitingInvitation ? <Button disabled={busy} onClick={onRetry}>{busy ? "Loading setup…" : "Refresh setup"}</Button>
-        : muse ? museConnection?.problem === "disconnected" || museConnection?.problem === "connection_expired" ? <Button disabled={busy} onClick={onNewPrompt}>Reconnect Muse</Button>
-          : museConnection?.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>Create a new prompt</Button>
-          : !museConnection?.paired && prompt ? <AgentSetupPrompt key={prompt} prompt={prompt} label="Copy setup prompt" title="Connect your Muse" agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description="Send this whole prompt to your current Muse conversation." align="end" className="min-w-0 shrink" onCopied={onCopied} />
-          : busy ? <Button disabled>Preparing…</Button>
-          : <Button asChild><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">Open Muse</a></Button>
+      {provider && (approvalHref ? <Button asChild><Link to={approvalHref} onClick={onClose}>{t("agents.external.reviewApproval")}</Link></Button>
+        : museDetails ? <Button type="submit" form={detailsId} disabled={busy || !museDraft.name.trim()}>{busy ? t("agents.external.preparing") : t("agents.external.continue")}</Button>
+        : ready ? <Button onClick={onClose}>{t("agents.select.done")}</Button>
+        : museAwaitingInvitation ? <Button disabled={busy} onClick={onRetry}>{busy ? t("agents.external.loadingSetup") : t("agents.external.refreshSetup")}</Button>
+        : muse ? museConnection?.problem === "disconnected" || museConnection?.problem === "connection_expired" ? <Button disabled={busy} onClick={onNewPrompt}>{t("agents.external.reconnectMuse")}</Button>
+          : museConnection?.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>{t("agents.external.createANewPrompt")}</Button>
+          : !museConnection?.paired && prompt ? <AgentSetupPrompt key={prompt} prompt={prompt} label={t("agents.external.copySetupPrompt")} title={t("agents.external.connectYourMuse")} agent={{ name: "Muse", icon: <Bot className="size-5" /> }} description={t("agents.external.sendThisWholePromptToYourCurrentMuseConversation")} align="end" className="min-w-0 shrink" onCopied={onCopied} />
+          : busy ? <Button disabled>{t("agents.external.preparing")}</Button>
+          : <Button asChild><a href="https://muse.ai" target="_blank" rel="noopener noreferrer">{t("agents.external.openMuse")}</a></Button>
         : connecting ? <Button disabled aria-live="polite">
           {!connection.problem && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
           {progressLabel}
         </Button>
-        : dot && connection.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>Create a new prompt</Button>
-        : !prompt || busy ? <Button disabled>{busy ? "Preparing…" : "Waiting for Dot…"}</Button>
+        : dot && connection.problem === "prompt_unavailable" ? <Button disabled={busy} onClick={onNewPrompt}>{t("agents.external.createANewPrompt")}</Button>
+        : !prompt || busy ? <Button disabled>{busy ? t("agents.external.preparing") : t("agents.external.waitingForDot")}</Button>
         : <AgentSetupPrompt
           key={preset}
           prompt={prompt}
-          label={dot ? "Copy setup prompt" : "Copy invitation prompt"}
-          title={dot ? "Connect your Dot" : "Invite your agent"}
-          description={dot ? "Send this whole prompt to your Dot in ChatGPT." : "Send this whole prompt to your agent."}
+          label={dot ? t("agents.external.copySetupPrompt") : t("agents.external.copyInvitationPrompt")}
+          title={dot ? t("agents.external.connectYourDot") : t("agents.external.inviteYourAgent")}
+          description={dot ? t("agents.external.sendThisWholePromptToYourDotInChatGPT") : t("agents.external.sendThisWholePromptToYourAgent")}
           agent={dot ? { name: "Dot", src: "/brands/adapters/openai-dot.svg" } : undefined}
           align="end"
           className="min-w-0 shrink"

@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { usePrimaryAgentPresentation } from "@/components/primary-agent/PrimaryAgentPresentation";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -159,7 +159,7 @@ function SidebarAgentItem({
       : pauseResumeLabel;
   const showBuiltInLifecycle = builtInStatus === "needs_setup" || builtInStatus === "pending_approval";
   const trailingLabel = [
-    showBuiltInLifecycle ? `Built-in agent ${builtInStatus.replace(/_/g, " ")}` : null,
+    showBuiltInLifecycle ? t("agents.sidebar.builtInStatus", { status: t(`agents.builtInState.${builtInStatus}`, { defaultValue: builtInStatus.replace(/_/g, " ") }) }) : null,
     hasInvalidOrgChain ? t("nav.invalidReportingChain") : null,
   ].filter(Boolean).join(", ") || undefined;
 

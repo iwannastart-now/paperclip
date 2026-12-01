@@ -1,5 +1,5 @@
 import { Trans } from "react-i18next";
-import { useTranslation } from "@/i18n";
+import { t, useTranslation } from "@/i18n";
 import { useCallback, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { agentChatsApi } from "@/api/agentChats";
@@ -106,7 +106,7 @@ export function AgentChat() {
       <QueryErrorState
         size="page"
         error={failed.error}
-        action="load this conversation"
+        action={t("agents.actions.loadThisConversation")}
         onRetry={failed.retry}
         retrying={failed.isFetching}
       />

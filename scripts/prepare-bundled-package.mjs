@@ -386,7 +386,14 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   rmSync(destinationDir, { recursive: true, force: true });
   mkdirSync(destinationDir, { recursive: true });
   for (const entry of sourcePackage.files ?? []) {
-    cpSync(resolve(sourceDir, entry), resolve(destinationDir, entry), { recursive: true });
+    const sourceEntry = resolve(sourceDir, entry);
+    if (entry === "ui-dist" && !existsSync(sourceEntry)) {
+      // Git-ref installs bundle the server without running its prepack hook, so ui-dist is not
+      // prepared yet. Run the same script prepack uses (builds @paperclipai/ui, copies ui/dist).
+      const prepareUiDist = resolve(sourceRoot, "scripts", "prepare-server-ui-dist.sh");
+      if (existsSync(prepareUiDist)) execFileSync("bash", [prepareUiDist], { cwd: sourceRoot, stdio: "inherit" });
+    }
+    cpSync(sourceEntry, resolve(destinationDir, entry), { recursive: true });
   }
   for (const entry of ["README.md", "LICENSE", "LICENSE.md"]) {
     const sourcePath = resolve(sourceDir, entry);

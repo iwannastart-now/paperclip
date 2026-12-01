@@ -9,5 +9,9 @@
       "switchTo": "Switch language to {{language}}",
       "description": "Change the interface language."
     }
+  },
+  "language": {
+    "switchTo": "Ganti bahasa ke {{language}}",
+    "description": "Ubah bahasa antarmuka."
   }
 }
